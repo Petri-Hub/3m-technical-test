@@ -12,7 +12,7 @@
 
 ## About
 
-> **TL;DR:** employees open support tickets, and support agents claim, work and resolve them through a fixed workflow with a full audit trail. One FastAPI process owns a SQLite file and pushes the id of each change over a live stream to a React app served from GitHub Pages, which refetches what changed.
+> **TL;DR:** employees open support tickets, a support agent claims each one, and as its assignee works it through a fixed workflow to resolution, with a full audit trail. One FastAPI process owns a SQLite file and pushes the id of each change over a live stream to a React app served from GitHub Pages, which refetches what changed.
 
 ## How it works
 
@@ -29,7 +29,7 @@ flowchart LR
   api -- "reads and writes" --> db
 ```
 
-**A ticket moves through four statuses.** An employee opens a ticket with a title, description, category and priority, and it starts as Open. A support agent claims it, which moves it to In progress and makes them its assignee, then resolves it and finally closes it. A resolved ticket can go back to In progress if the fix didn't hold, and a closed one is final. Every move is recorded in the ticket's history with who made it and when.
+**A ticket moves through four statuses.** An employee opens a ticket with a title, description, category and priority, and it starts as Open. A support agent claims it, which moves it to In progress and makes them its assignee. The assignee works it, resolves it and finally closes it. A resolved ticket can go back to In progress if the fix didn't hold, and a closed one is final. Every move is recorded in the ticket's history with who made it and when.
 
 **Each side sees what it needs.** Employees see only the tickets they opened. Support agents see the whole queue, filter and sort it, and are the only ones who change a ticket's status. Both sign in with an email and password, and a demo mode signs in with one click.
 
@@ -77,7 +77,7 @@ The brief leaves some product questions open. [REQUIREMENTS.md](docs/REQUIREMENT
 
 - **There are accounts, though the brief doesn't ask for them,** because the two roles have different powers and the history must say who did what. A demo mode signs in with one click.
 - **Employees see only their own tickets.** Support agents see all tickets, and only they change status. Sign-up creates employees; support accounts come from the seed data.
-- **The workflow moves forward, and a resolved ticket can reopen.** Claiming a ticket assigns it to the agent, and a closed ticket is final.
+- **The workflow moves forward, and a resolved ticket can reopen.** Claiming a ticket makes the agent its assignee, and a closed ticket is final.
 - **Priority sorts by urgency, Urgent first,** not alphabetically. Categories are IT, Facilities, HR and Other.
 - **The workload is small:** tens to a few hundred people and at most a few hundred tickets a week.
 
@@ -142,7 +142,7 @@ The layout the code is landing in:
 ## With more time
 
 - **Revocable sessions,** with short-lived access tokens and refresh tokens.
-- **Reassigning tickets** between agents. Today the agent who claims a ticket keeps it.
+- **Reassigning tickets.** Today whoever claims a ticket stays its assignee.
 - **Resolution confirmation,** so the employee accepts a fix before the ticket closes.
 - **Comments and attachments** on tickets.
 - **Business-hour SLAs** and notifications on status changes.
