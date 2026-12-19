@@ -10,7 +10,7 @@ Time spent on the assessment, per working session, in Brasília time (BRT, UTC�
 
 ## 📅 Timeline
 
-What happened when, in BRT. Each working session is a row in the table and a bar here; keep both in sync.
+Each working session is a row in the table and a bar here.
 
 ```mermaid
 gantt
@@ -19,21 +19,9 @@ gantt
     axisFormat %H:%M
     todayMarker off
 
-    section Thinking
-    Read the brief, sketched the whiteboard, dictated the plan :done, think, 2026-12-19 15:50, 2026-12-19 17:10
-
-    section Planning
-    Requirements and first decisions           :done, req, 2026-12-19 17:10, 2026-12-19 17:40
-    Decision records, roadmap, testing plan    :done, adr, after req, 2026-12-19 17:56
-    Adversarial review of the plan             :done, r1, 2026-12-19 17:56, 2026-12-19 18:03
-    Docs restructured for human readers        :done, docs, 2026-12-19 18:03, 2026-12-19 18:24
-    C4 views, charts and plain language        :done, c4, after docs, 2026-12-19 18:36
-    Design direction                           :active, design, 2026-12-19 18:36, 45m
-
-    section Decisions
-    First message to the agents                :milestone, 2026-12-19 17:10, 0m
-    FastAPI confirmed                          :milestone, 2026-12-19 17:58, 0m
-    Split hosting and integer ids              :milestone, 2026-12-19 18:14, 0m
+    Thinking and dictation :done, 2026-12-19 15:50, 2026-12-19 17:10
+    Planning and docs      :done, 2026-12-19 17:10, 2026-12-19 18:36
+    Design direction       :active, 2026-12-19 18:36, 45m
 ```
 
 How the start was established: the project folder was created at 15:50:11 BRT, the earliest trace of the work. The first message to the agents followed at 17:10:05 BRT, after about 80 minutes of thinking and dictation.
