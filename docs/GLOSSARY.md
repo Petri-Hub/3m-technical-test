@@ -45,7 +45,7 @@ This glossary defines the domain and technical vocabulary used across the Helpde
 
 ## 🔗 Related
 
-- [Requirements](REQUIREMENTS.md) — original functional scope and domain vocabulary from the brief.
-- [Data](DATA.md) — physical tables, columns, indexes and seed dataset.
-- [API](API.md) — REST endpoints, Problem Details types and SSE message format.
-- [ADRs index](adrs/README.md) — full list of architecture decisions.
+- [REQUIREMENTS.md](REQUIREMENTS.md) — Original functional scope and domain vocabulary from the brief.
+- [DATA.md](DATA.md) — Physical tables, columns, indexes and seed dataset.
+- [API.md](API.md) — REST endpoints, Problem Details types and SSE message format.
+- [adrs/README.md](adrs/README.md) — Full list of architecture decisions.

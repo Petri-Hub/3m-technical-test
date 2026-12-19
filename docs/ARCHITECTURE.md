@@ -280,10 +280,10 @@ Four decisions evolved from that sketch during planning and review:
 
 ## 🔗 Related
 
-- [Requirements](REQUIREMENTS.md) — functional scope, brief vocabulary and explicit assumptions.
-- [Data](DATA.md) — full schema, indexes, SQLite settings, migrations and seed dataset.
-- [API](API.md) — endpoint contract, query parameters, Problem Details and SSE format.
-- [Testing](TESTING.md) — test layers, conventions and coverage floors.
-- [Roadmap](ROADMAP.md) — delivery packages, dependencies and open decisions.
-- [Glossary](GLOSSARY.md) — shared domain and technical terms.
-- [ADRs](adrs/README.md) — complete register of architectural decisions.
+- [REQUIREMENTS.md](REQUIREMENTS.md) — Functional scope, brief vocabulary and explicit assumptions.
+- [DATA.md](DATA.md) — Full schema, indexes, SQLite settings, migrations and seed dataset.
+- [API.md](API.md) — Endpoint contract, query parameters, Problem Details and SSE format.
+- [TESTING.md](TESTING.md) — Test layers, conventions and coverage floors.
+- [ROADMAP.md](ROADMAP.md) — Delivery packages, dependencies and open decisions.
+- [GLOSSARY.md](GLOSSARY.md) — Shared domain and technical terms.
+- [adrs/README.md](adrs/README.md) — Complete register of architectural decisions.

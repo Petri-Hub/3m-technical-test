@@ -46,6 +46,6 @@ We intentionally omit every item below until its listed trigger arrives.
 
 ## 🔗 Related
 
-- [Requirements](../REQUIREMENTS.md) — scope boundaries and explicit assumptions.
-- [Roadmap](../ROADMAP.md) — Later list capturing deferred product and platform work.
-- [ADRs index](README.md) — full list of positive architectural choices.
+- [REQUIREMENTS.md](../REQUIREMENTS.md) — Scope boundaries and explicit assumptions.
+- [ROADMAP.md](../ROADMAP.md) — Later list capturing deferred product and platform work.
+- [README.md](README.md) — Full list of positive architectural choices.

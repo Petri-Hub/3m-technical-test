@@ -49,10 +49,10 @@ The brief requires a ticket list filtered by status, category or priority and so
 
 ## 🔗 Related
 
-- [Data](../DATA.md) — physical tables and full index catalog.
-- [API](../API.md) — `GET /api/v1/tickets` query parameters and response shape.
-- [SQLite on one instance](0002-sqlite-single-instance.md) — single-writer SQLite design.
-- [Frontend and API contract](0008-frontend-stack-and-api-contract.md) — filters and sort in URL, cursor kept out of URL.
+- [DATA.md](../DATA.md) — Physical tables and full index catalog.
+- [API.md](../API.md) — `GET /api/v1/tickets` query parameters and response shape.
+- [0002-sqlite-single-instance.md](0002-sqlite-single-instance.md) — Single-writer SQLite design.
+- [0008-frontend-stack-and-api-contract.md](0008-frontend-stack-and-api-contract.md) — Filters and sort in URL, cursor kept out of URL.
 
 ## 🔁 Revisit
 

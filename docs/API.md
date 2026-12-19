@@ -178,8 +178,8 @@ data: {"ticket_id": 1042, "version": 2}
 
 ## 🔗 Related
 
-- [Data](DATA.md) — underlying SQLite schema, priority ranks and indexes.
-- [Architecture](ARCHITECTURE.md) — request flow diagram and OpenAPI-to-Orval workflow.
-- [Concurrency and live updates](adrs/0004-concurrency-and-live-updates.md) — optimistic locking and SSE design.
-- [Ids and pagination](adrs/0005-identifiers-and-pagination.md) — integer ids and keyset cursor pagination.
-- [Authentication and abuse protection](adrs/0006-authentication-and-abuse-protection.md) — JWT cookies, CORS, Origin checks and rate limits.
+- [DATA.md](DATA.md) — Underlying SQLite schema, priority ranks and indexes.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — Request flow diagram and OpenAPI-to-Orval workflow.
+- [0004-concurrency-and-live-updates.md](adrs/0004-concurrency-and-live-updates.md) — Optimistic locking and SSE design.
+- [0005-identifiers-and-pagination.md](adrs/0005-identifiers-and-pagination.md) — Integer ids and keyset cursor pagination.
+- [0006-authentication-and-abuse-protection.md](adrs/0006-authentication-and-abuse-protection.md) — JWT cookies, CORS, Origin checks and rate limits.

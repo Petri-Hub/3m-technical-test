@@ -41,11 +41,11 @@ The brief allows any database or file-based store as long as we justify the choi
 
 ## 🔗 Related
 
-- [Data](../DATA.md) — tables, indexes, pragmas and migration details.
-- [Concurrency and live updates](0004-concurrency-and-live-updates.md) — optimistic concurrency and in-memory SSE broker.
-- [Ids and pagination](0005-identifiers-and-pagination.md) — composite indexes serving cursor pagination.
-- [Authentication and abuse protection](0006-authentication-and-abuse-protection.md) — in-memory rate limiter.
-- [What we left out](0010-what-we-left-out.md) — deferred infrastructure choices.
+- [DATA.md](../DATA.md) — Tables, indexes, pragmas and migration details.
+- [0004-concurrency-and-live-updates.md](0004-concurrency-and-live-updates.md) — Optimistic concurrency and in-memory SSE broker.
+- [0005-identifiers-and-pagination.md](0005-identifiers-and-pagination.md) — Composite indexes serving cursor pagination.
+- [0006-authentication-and-abuse-protection.md](0006-authentication-and-abuse-protection.md) — In-memory rate limiter.
+- [0010-what-we-left-out.md](0010-what-we-left-out.md) — Deferred infrastructure choices.
 
 ## 🔁 Revisit
 
