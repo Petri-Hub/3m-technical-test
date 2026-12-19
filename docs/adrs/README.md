@@ -2,7 +2,7 @@
 
 ## 🎯 In short
 
-This folder holds one numbered record per consequential architectural decision in Helpdesk. When a decision changes, a new ADR supersedes the old one while the original stays in place with its status updated so the full reasoning history remains readable. Routine choices that are obvious from code and have no meaningful alternative do not get an ADR.
+> This folder holds one numbered record per consequential architectural decision in Helpdesk. When a decision changes, a new ADR supersedes the old one while the original stays in place with its status updated so the full reasoning history remains readable. Routine choices that are obvious from code and have no meaningful alternative do not get an ADR.
 
 ## ✅ Decision index
 
@@ -30,7 +30,7 @@ Statuses: `✅ Accepted` (agreed and active) · `📝 Proposed` (written, pendin
 
 ## 🎯 In short
 
-Two or three sentences stating the decision and why it matters.
+> Two or three sentences stating the decision and why it matters.
 
 ## 🧭 Context
 

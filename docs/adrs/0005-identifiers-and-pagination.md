@@ -4,7 +4,7 @@
 
 ## 🎯 In short
 
-All three tables use sequential integer primary keys (`INTEGER PRIMARY KEY` in SQLite, identity columns on Postgres later), so a ticket's database `id` is the same `#1042` identifier people speak and share. Ticket lists use forward-only ("load more") keyset cursor pagination backed by composite indexes matching each filter and sort combination.
+> All three tables use sequential integer primary keys (`INTEGER PRIMARY KEY` in SQLite, identity columns on Postgres later), so a ticket's database `id` is the same `#1042` identifier people speak and share. Ticket lists use forward-only ("load more") keyset cursor pagination backed by composite indexes matching each filter and sort combination.
 
 ## 🧭 Context
 

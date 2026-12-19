@@ -2,11 +2,11 @@
 
 ## 🎯 In short
 
-This guide defines how documentation in this repository is written, formatted and organized. Both human contributors and AI agents follow these rules so every document reads quickly, stays consistent and renders cleanly on GitHub. Structure comes first: short opening summaries, scannable lead-ins, small diagrams and grouped links.
+> This guide defines how documentation in this repository is written, formatted and organized. Both human contributors and AI agents follow these rules so every document reads quickly, stays consistent and renders cleanly on GitHub. Structure comes first: short opening summaries, scannable lead-ins, small diagrams and grouped links.
 
 ## ✅ Core rules
 
-- **Open with "🎯 In short".** Every document begins with its H1 title followed by a short `## 🎯 In short` paragraph of two to four plain sentences stating what the document covers and its main conclusions, before any table or list.
+- **Open with "🎯 In short".** Every document begins with its H1 title followed by a short `## 🎯 In short` paragraph of two to four plain sentences stating what the document covers and its main conclusions, before any table or list. Write that paragraph as a quote, with each line starting with `>`.
 - **Lead with bold phrases.** Start list items and short paragraphs with a bold phrase that summarizes the rest of the point. Example: **One instance on purpose.** SQLite, the event broker and the rate limiter all assume one process.
 - **Keep prose plain and direct.** Write natural English with short sentences and active voice. Put one idea in each paragraph. Skip marketing words, filler phrases and exclamation marks.
 - **Say what things are, not their ids.** Prose names the thing ('the end-to-end tests', 'the hosting decision'), never a package, requirement or record id. Ids appear only in the roadmap tables and charts, the requirement tables, the ADR index and ADR titles. In prose, links to decision records use the record's short name as text; Related sections use file names.
@@ -79,7 +79,7 @@ Every file in `docs/adrs/` follows the same section order so readers can scan de
 
 ## 🎯 In short
 
-Two or three sentences stating the choice and why it matters.
+> Two or three sentences stating the choice and why it matters.
 
 ## 🧭 Context
 

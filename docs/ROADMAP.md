@@ -2,7 +2,7 @@
 
 ## 🎯 In short
 
-This roadmap orders every work package from initial planning to final QA against the **Sunday 2026-12-20 end-of-day (BRT)** deadline. The initial adversarial plan review is complete and its design updates are already reflected across `docs/`. Work splits into two isolated tracks: a `🔵 Main` track delivering all required functionality and end-to-end verification, and a `🟡 Bonus` track for optional enhancements built only after their main-track dependencies merge.
+> This roadmap orders every work package from initial planning to final QA against the **Sunday 2026-12-20 end-of-day (BRT)** deadline. The initial adversarial plan review is complete and its design updates are already reflected across `docs/`. Work splits into two isolated tracks: a `🔵 Main` track delivering all required functionality and end-to-end verification, and a `🟡 Bonus` track for optional enhancements built only after their main-track dependencies merge.
 
 ## 🔄 How the work flows
 

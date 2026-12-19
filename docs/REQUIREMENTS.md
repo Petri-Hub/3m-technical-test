@@ -2,7 +2,7 @@
 
 ## 🎯 In short
 
-This document records the project scope distilled from the assessment brief and pairs every open question in the brief with an explicit engineering assumption. Helpdesk is a simplified internal support-ticket portal where employees submit requests and the support team tracks and resolves them through a defined workflow. When another document disagrees with this file about what must be built, this file wins.
+> This document records the project scope distilled from the assessment brief and pairs every open question in the brief with an explicit engineering assumption. Helpdesk is a simplified internal support-ticket portal where employees submit requests and the support team tracks and resolves them through a defined workflow. When another document disagrees with this file about what must be built, this file wins.
 
 > [!IMPORTANT]
 > **Source verification.** Distilled from "Avaliação Técnica — Desenvolvedor Full-Stack", a two-page brief in Brazilian Portuguese received on 2026-12-19. The PDF is not kept in this repository. Its extracted text was compared against the rendered pages and its metadata, scripts, annotations and embedded files were inspected: it holds no hidden or off-page content, so everything below comes from the visible text.

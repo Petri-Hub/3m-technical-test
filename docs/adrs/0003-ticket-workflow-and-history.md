@@ -4,7 +4,7 @@
 
 ## 🎯 In short
 
-Allowed ticket status transitions live in a single transition table covering `OPEN → IN_PROGRESS → RESOLVED → CLOSED` plus reopen (`RESOLVED → IN_PROGRESS`). Only `OPEN → IN_PROGRESS` claims and assigns the ticket, while an append-only `ticket_events` table records `CREATED` and `STATUS_CHANGED` events in the same transaction as every state change.
+> Allowed ticket status transitions live in a single transition table covering `OPEN → IN_PROGRESS → RESOLVED → CLOSED` plus reopen (`RESOLVED → IN_PROGRESS`). Only `OPEN → IN_PROGRESS` claims and assigns the ticket, while an append-only `ticket_events` table records `CREATED` and `STATUS_CHANGED` events in the same transaction as every state change.
 
 ## 🧭 Context
 
