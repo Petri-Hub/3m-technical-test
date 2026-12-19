@@ -58,7 +58,7 @@ flowchart LR
 |---|---|---|---|---|
 | **R1** | ✔️ | Adversarial review of the plan (requirements, ADRs, roadmap); fixes applied across `docs/` | — | Gemini Carbon, then Opus and Petri |
 | **D1** | ⏳ | 🎨 Design direction: write `docs/DESIGN.md` (visual style, theme tokens, light and dark modes) | — | Petri and Opus (before M2) |
-| **M0** | ⏳ | Repository bootstrap: git, GitHub, `AGENTS.md`, `CLAUDE.md`, Makefile, editor settings | — | Opus |
+| **M0** | ⏳ | Repository bootstrap: git, GitHub, `AGENTS.md`, Makefile, editor settings | — | Opus |
 | **M1** | ⏳ | API skeleton: `uv` project, app factory, settings, SQLite engine and pragmas, Alembic, `/health`, Problem Details, ruff, mypy, pytest, `import-linter`, Dockerfile | M0 | Neon |
 | **M2** | ⏳ | Web skeleton: Vite, React 19, strict TypeScript, React Compiler, Tailwind v4, shadcn theme from `docs/DESIGN.md`, TanStack Router and Query, ESLint with boundaries, Prettier, Vitest with MSW, Orval config | M0, D1 | Neon |
 | **M3** | ⏳ | Contract and foundation: finalize `docs/API.md`, Pydantic schemas (including Problem Details for `422`), stubbed routes, SQLAlchemy models, initial migration, `core/security.py` (`current_principal`, `require_support`), exported `openapi.json`, generated client, web app shell (layout, router, providers, auth context) | M1, M2 | Opus designs, Neon implements |
