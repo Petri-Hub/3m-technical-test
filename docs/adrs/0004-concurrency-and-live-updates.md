@@ -33,7 +33,7 @@ sequenceDiagram
 
 - **Optimistic concurrency in the database.** Every transition submits the ticket `version` the client observed. Inside a `BEGIN IMMEDIATE` transaction, the update executes `UPDATE tickets SET ..., version = version + 1 WHERE id = :id AND version = :expected`. Zero updated rows produces `409 Conflict` (`/problems/version-conflict`) containing the current ticket and who changed it.
 - **Unified claim mechanism.** Claiming a ticket is the `OPEN → IN_PROGRESS` transition. Both concurrent claimants send the same version; one succeeds and the second receives a `409` naming the winner. Future updates such as reassignment reuse the exact same check.
-- **Live updates over `GET /api/v1/events` (main track M6).** An in-memory broker pushes `ticket.created` and `ticket.updated` events after commit:
+- **Live updates over `GET /api/v1/events` (main track).** An in-memory broker pushes `ticket.created` and `ticket.updated` events after commit:
   - **Ids only.** Each message carries `{"ticket_id", "version"}`, never ticket fields. Clients invalidate matching TanStack Query caches and refetch through normal REST endpoints so authorization stays in one place.
   - **Role-scoped delivery.** Support connections receive all ticket events; employee connections receive events only for tickets they reported.
   - **Keep-alive and bounded queues.** The server sends a `: keep-alive` comment every 15 seconds. Each connection's queue holds about 100 events; if a slow client overflows the queue or its session JWT expires, the server closes the stream and the client reconnects and refetches.
@@ -45,7 +45,7 @@ sequenceDiagram
 - ✅ Data correctness never depends on SSE delivery; a dropped stream costs freshness, never consistency.
 - ✅ No pessimistic locks to hold, renew or clean up after abandoned tabs.
 - ✅ SQLite's serialized `BEGIN IMMEDIATE` writes make the conditional version check atomic.
-- ⚠️ The in-memory broker requires a single API process ([ADR-0002](0002-sqlite-single-instance.md)).
+- ⚠️ The in-memory broker requires a single API process (see [SQLite on one instance](0002-sqlite-single-instance.md)).
 - ⚠️ Optimistic UI requires explicit rollback and conflict messaging in the frontend.
 
 ## 🔀 Alternatives
@@ -60,5 +60,5 @@ sequenceDiagram
 
 - [API](../API.md) — `/api/v1/tickets/{id}/transitions`, `/problems/version-conflict` and `/api/v1/events` format.
 - [Architecture](../ARCHITECTURE.md) — end-to-end sequence diagram of a status transition.
-- [ADR-0002](0002-sqlite-single-instance.md) — `BEGIN IMMEDIATE` write serialization and single-instance invariant.
-- [ADR-0003](0003-ticket-workflow-and-history.md) — workflow edges and claim semantics.
+- [SQLite on one instance](0002-sqlite-single-instance.md) — `BEGIN IMMEDIATE` write serialization and single-instance invariant.
+- [Workflow and history](0003-ticket-workflow-and-history.md) — workflow edges and claim semantics.

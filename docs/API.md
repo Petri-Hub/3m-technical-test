@@ -2,10 +2,10 @@
 
 ## 🎯 In short
 
-This document specifies the HTTP REST and Server-Sent Events contract between the React SPA and the FastAPI backend. Every business endpoint lives under `/api/v1`, uses integer ids, authenticates with an httpOnly JWT cookie and returns RFC 9457 Problem Details on error. This file is a draft until package M3 finalizes it and exports `api/openapi.json` as the machine-readable source of truth.
+This document specifies the HTTP REST and Server-Sent Events contract between the React SPA and the FastAPI backend. Every business endpoint lives under `/api/v1`, uses integer ids, authenticates with an httpOnly JWT cookie and returns RFC 9457 Problem Details on error. This file is a draft until the contract is finalized and `api/openapi.json` is exported from FastAPI as the machine-readable source of truth.
 
 > [!NOTE]
-> **Draft until M3.** Package M3 finalizes this contract, exports `api/openapi.json` from FastAPI and generates the TypeScript client, TanStack Query hooks, Zod schemas and MSW handlers with Orval.
+> **Draft until the contract is generated from code.** Once the initial contract and app shell are in place, FastAPI exports `api/openapi.json` and Orval generates the TypeScript client, TanStack Query hooks, Zod schemas and MSW handlers.
 
 ## 🌐 Base URL and versioning
 
@@ -180,6 +180,6 @@ data: {"ticket_id": 1042, "version": 2}
 
 - [Data](DATA.md) — underlying SQLite schema, priority ranks and indexes.
 - [Architecture](ARCHITECTURE.md) — request flow diagram and OpenAPI-to-Orval workflow.
-- [ADR-0004](adrs/0004-concurrency-and-live-updates.md) — optimistic locking and SSE design.
-- [ADR-0005](adrs/0005-identifiers-and-pagination.md) — integer ids and keyset cursor pagination.
-- [ADR-0006](adrs/0006-authentication-and-abuse-protection.md) — JWT cookies, CORS, Origin checks and rate limits.
+- [Concurrency and live updates](adrs/0004-concurrency-and-live-updates.md) — optimistic locking and SSE design.
+- [Ids and pagination](adrs/0005-identifiers-and-pagination.md) — integer ids and keyset cursor pagination.
+- [Authentication and abuse protection](adrs/0006-authentication-and-abuse-protection.md) — JWT cookies, CORS, Origin checks and rate limits.

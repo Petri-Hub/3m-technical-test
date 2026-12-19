@@ -4,11 +4,11 @@
 
 ## 🎯 In short
 
-The frontend is a strict TypeScript React 19 SPA built with Vite, Tailwind CSS v4, shadcn/ui, TanStack Router and TanStack Query, with its entire HTTP client, Zod schemas and MSW test handlers generated from `api/openapi.json` by Orval. Filters and sort live in typed URL search parameters while pagination cursors stay in memory, and theme tokens come from `docs/DESIGN.md` written before M2.
+The frontend is a strict TypeScript React 19 SPA built with Vite, Tailwind CSS v4, shadcn/ui, TanStack Router and TanStack Query, with its entire HTTP client, Zod schemas and MSW test handlers generated from `api/openapi.json` by Orval. Filters and sort live in typed URL search parameters while pagination cursors stay in memory, and theme tokens come from `docs/DESIGN.md` written before the web skeleton is built.
 
 ## 🧭 Context
 
-The brief requires React (TR-1) and a RESTful API we design (TR-3), and highlights user experience. Helpdesk is an internal tool where SEO does not matter, while responsiveness and reliability do. Hand-written API clients silently drift from backend schemas, especially when multiple agents edit frontend and backend code in parallel.
+The brief requires a React frontend and a RESTful API we design, and highlights user experience. Helpdesk is an internal tool where SEO does not matter, while responsiveness and reliability do. Hand-written API clients silently drift from backend schemas, especially when multiple agents edit frontend and backend code in parallel.
 
 ## ✅ Decision
 
@@ -16,7 +16,7 @@ The brief requires React (TR-1) and a RESTful API we design (TR-3), and highligh
 
 - **React 19 and strict TypeScript.** Zero plain JavaScript source files.
 - **Vite with React Compiler 1.0.** Fast builds, route-level code splitting and automatic memoization without hand-written `useMemo` boilerplate.
-- **Tailwind CSS v4 and shadcn/ui.** Accessible UI primitives copied into `web/src/shared/ui/` and themed through CSS variables supporting light, dark and system modes. Theme tokens come from `docs/DESIGN.md`, written by Petri and the orchestrating agent in package D1 before M2.
+- **Tailwind CSS v4 and shadcn/ui.** Accessible UI primitives copied into `web/src/shared/ui/` and themed through CSS variables supporting light, dark and system modes. Theme tokens come from `docs/DESIGN.md`, written before the web skeleton is built.
 - **TanStack Query v5 and TanStack Router.** TanStack Query owns all server state, optimistic status updates and caching. TanStack Router validates and persists **filters and sort** in typed URL search parameters so filtered views can be shared and back navigation works; the pagination **cursor does not live in the URL**.
 - **React Hook Form with Zod.** Forms validate against Zod schemas generated from the API contract.
 
@@ -30,7 +30,7 @@ The brief requires React (TR-1) and a RESTful API we design (TR-3), and highligh
 
 ### Performance and testing
 
-- **Lean bundles and optimistic UX.** Routes split into separate chunks, heavy dependencies are avoided, and status transitions render optimistically ([ADR-0004](0004-concurrency-and-live-updates.md)).
+- **Lean bundles and optimistic UX.** Routes split into separate chunks, heavy dependencies are avoided, and status transitions render optimistically (see [Concurrency and live updates](0004-concurrency-and-live-updates.md)).
 - **Contract-backed tests.** Vitest and Testing Library test components and hooks against MSW handlers generated from the same OpenAPI document.
 
 ## ⚖️ Consequences
@@ -49,12 +49,12 @@ The brief requires React (TR-1) and a RESTful API we design (TR-3), and highligh
 | **React Router** | More widespread, but URL search parameters are untyped strings, and filter/sort state is this app's primary client state. |
 | **Redux or Zustand** | Nearly all application state is server state, which TanStack Query already manages. |
 | **Hand-written fetch client** | Less initial tooling, but TypeScript types silently drift out of sync with FastAPI. |
-| **Storybook** | Unneeded overhead for one small app; see [ADR-0010](0010-what-we-left-out.md). |
+| **Storybook** | Unneeded overhead for one small app; see [What we left out](0010-what-we-left-out.md). |
 
 ## 🔗 Related
 
 - [Architecture](../ARCHITECTURE.md) — stack badges and quality gates.
 - [API](../API.md) — OpenAPI contract and `422` Problem Details alignment.
 - [Testing](../TESTING.md) — Vitest, Testing Library and generated MSW conventions.
-- [Roadmap](../ROADMAP.md) — D1 design direction before M2 and M3 contract generation.
-- [ADR-0005](0005-identifiers-and-pagination.md) — why cursors stay out of the URL.
+- [Roadmap](../ROADMAP.md) — design direction before the web skeleton and contract generation.
+- [Ids and pagination](0005-identifiers-and-pagination.md) — why cursors stay out of the URL.

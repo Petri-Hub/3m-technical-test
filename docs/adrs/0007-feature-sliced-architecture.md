@@ -8,7 +8,7 @@ Both `api/` and `web/` are organized by feature (`auth` and `tickets`) rather th
 
 ## 🧭 Context
 
-Much of the codebase is implemented by parallel coding agents and judged for clean, production-like organization (D-4). Implicit folder conventions drift quickly across parallel branches. Because Helpdesk is a focused HTTP-and-SQLite application with no secondary storage or transport adapters to swap behind interfaces, simple, tool-checked boundaries beat abstract layering.
+Much of the codebase is implemented by parallel coding agents and judged for clean, production-like organization. Implicit folder conventions drift quickly across parallel branches. Because Helpdesk is a focused HTTP-and-SQLite application with no secondary storage or transport adapters to swap behind interfaces, simple, tool-checked boundaries beat abstract layering.
 
 ## ✅ Decision
 
@@ -61,6 +61,6 @@ web/src/
 ## 🔗 Related
 
 - [Architecture](../ARCHITECTURE.md) — repository layout and quality gates table.
-- [ADR-0001](0001-backend-framework.md) — FastAPI and SQLAlchemy stack inside these modules.
-- [ADR-0006](0006-authentication-and-abuse-protection.md) — JWT claims decoded by `core/security.py`.
-- [ADR-0010](0010-what-we-left-out.md) — why hexagonal architecture was deferred.
+- [Backend framework](0001-backend-framework.md) — FastAPI and SQLAlchemy stack inside these modules.
+- [Authentication and abuse protection](0006-authentication-and-abuse-protection.md) — JWT claims decoded by `core/security.py`.
+- [What we left out](0010-what-we-left-out.md) — why hexagonal architecture was deferred.

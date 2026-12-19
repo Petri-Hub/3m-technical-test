@@ -91,7 +91,7 @@ erDiagram
 > [!NOTE]
 > **Append-only audit trail.** Rows in `ticket_events` are inserted in the same transaction as the `tickets` write and are never updated or deleted. Time in status is derived from the gap between consecutive `occurred_at` timestamps.
 
-## 🚀 Indexes
+## ⚡ Indexes
 
 Every secondary index on `tickets` exists to serve a specific list query and its keyset cursor.
 
@@ -104,11 +104,11 @@ Every secondary index on `tickets` exists to serve a specific list query and its
 | `tickets` | `(reporter_id, id)` | Employee's own ticket list, sorted newest first |
 | `ticket_events` | `(ticket_id, id)` | Chronological history on the ticket detail view |
 
-Filtering by `category` or `priority` without a matching leading column scans at this table size. The k6 load test (B1) checks whether those queries stay fast under load and triggers a revisit if needed.
+Filtering by `category` or `priority` without a matching leading column scans at this table size. The k6 load test on the bonus track checks whether those queries stay fast under load and triggers a revisit if needed.
 
 ## 📌 SQLite settings and migrations
 
-Wait-free reads and safe concurrent claims depend on applying the same pragmas to every new connection in SQLAlchemy's connect event.
+Readers that never wait for writers and safe concurrent claims depend on applying the same pragmas to every new connection in SQLAlchemy's connect event.
 
 | Setting | Purpose |
 |---|---|
@@ -123,7 +123,7 @@ Wait-free reads and safe concurrent claims depend on applying the same pragmas t
 - **Explicit relationship loading.** SQLAlchemy models set `lazy="raise"` so hidden queries and async lazy-load errors fail loudly in tests.
 - **UTC everywhere on disk.** Every timestamp is stored in UTC; the browser formats dates in the viewer's local time zone.
 
-## 🧪 Seed dataset (M10)
+## 🌱 Seed dataset
 
 The seed script populates a lived-in workspace so anyone opening the local or hosted demo sees realistic queues and histories immediately.
 
@@ -145,6 +145,6 @@ The seed script populates a lived-in workspace so anyone opening the local or ho
 
 - [Architecture](ARCHITECTURE.md) — high-level system diagram and data overview.
 - [API](API.md) — request models, query parameters and response shapes backed by these tables.
-- [ADR-0002](adrs/0002-sqlite-single-instance.md) — SQLite pragmas, `BEGIN IMMEDIATE` and Postgres migration path.
-- [ADR-0003](adrs/0003-ticket-workflow-and-history.md) — workflow state machine and append-only `ticket_events`.
-- [ADR-0005](adrs/0005-identifiers-and-pagination.md) — integer primary keys, priority ranks and keyset cursor pagination.
+- [SQLite on one instance](adrs/0002-sqlite-single-instance.md) — SQLite pragmas, `BEGIN IMMEDIATE` and Postgres migration path.
+- [Workflow and history](adrs/0003-ticket-workflow-and-history.md) — workflow state machine and append-only `ticket_events`.
+- [Ids and pagination](adrs/0005-identifiers-and-pagination.md) — integer primary keys, priority ranks and keyset cursor pagination.

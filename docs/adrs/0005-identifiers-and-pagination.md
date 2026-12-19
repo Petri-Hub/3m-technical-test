@@ -8,7 +8,7 @@ All three tables use sequential integer primary keys (`INTEGER PRIMARY KEY` in S
 
 ## 🧭 Context
 
-FR-2 and FR-3 require a ticket list filtered by status, category or priority and sorted by creation date or priority. Live updates mean tickets arrive and change status while agents browse, and the bonus Kanban board loads columns incrementally. Because Helpdesk is an internal single-instance app where every read is authorized, identifiers do not need to resist public enumeration.
+The brief requires a ticket list filtered by status, category or priority and sorted by creation date or priority. Live updates mean tickets arrive and change status while agents browse, and the bonus Kanban board loads columns incrementally. Because Helpdesk is an internal single-instance app where every read is authorized, identifiers do not need to resist public enumeration.
 
 ## ✅ Decision
 
@@ -51,9 +51,9 @@ FR-2 and FR-3 require a ticket list filtered by status, category or priority and
 
 - [Data](../DATA.md) — physical tables and full index catalog.
 - [API](../API.md) — `GET /api/v1/tickets` query parameters and response shape.
-- [ADR-0002](0002-sqlite-single-instance.md) — single-writer SQLite design.
-- [ADR-0008](0008-frontend-stack-and-api-contract.md) — filters and sort in URL, cursor kept out of URL.
+- [SQLite on one instance](0002-sqlite-single-instance.md) — single-writer SQLite design.
+- [Frontend and API contract](0008-frontend-stack-and-api-contract.md) — filters and sort in URL, cursor kept out of URL.
 
 ## 🔁 Revisit
 
-Revisit the index set after running the bonus k6 load test (B1) to verify whether category-only filters or combined filters need additional indexes.
+Revisit the index set after running the k6 load test on the bonus track to verify whether category-only filters or combined filters need additional indexes.

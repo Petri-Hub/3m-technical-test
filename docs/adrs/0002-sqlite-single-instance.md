@@ -8,7 +8,7 @@ Helpdesk persists all data in a single SQLite file on a persistent volume in WAL
 
 ## 🧭 Context
 
-The brief allows any database or file-based store as long as the choice is justified (TR-4). Helpdesk is an internal portal for a small company: tens to a few hundred users and at most a few hundred tickets per week. Reads dominate because support agents keep ticket queues open all day while writes arrive sporadically.
+The brief allows any database or file-based store as long as we justify the choice. Helpdesk is an internal portal for a small company: tens to a few hundred users and at most a few hundred tickets per week. Reads dominate because support agents keep ticket queues open all day while writes arrive sporadically.
 
 ## ✅ Decision
 
@@ -37,16 +37,16 @@ The brief allows any database or file-based store as long as the choice is justi
 | **Postgres** | The right choice once multiple instances exist; until then it adds a server to operate with no benefit, and SQLAlchemy keeps migration cheap. |
 | **MongoDB** | Embedding history in a ticket document fits the detail view, but filtering by reporter and assignee and keeping user references consistent are relational problems, and it adds another server. |
 | **JSON files** | No ACID transactions, no safe concurrent writes and no indexes; we would rebuild a fragile database by hand. |
-| **Search engine (Elasticsearch)** | Unneeded overhead with no text search requirement; see [ADR-0010](0010-what-we-left-out.md). |
+| **Search engine (Elasticsearch)** | Unneeded overhead with no text search requirement; see [What we left out](0010-what-we-left-out.md). |
 
 ## 🔗 Related
 
 - [Data](../DATA.md) — tables, indexes, pragmas and migration details.
-- [ADR-0004](0004-concurrency-and-live-updates.md) — optimistic concurrency and in-memory SSE broker.
-- [ADR-0005](0005-identifiers-and-pagination.md) — composite indexes serving cursor pagination.
-- [ADR-0006](0006-authentication-and-abuse-protection.md) — in-memory rate limiter.
-- [ADR-0010](0010-what-we-left-out.md) — deferred infrastructure choices.
+- [Concurrency and live updates](0004-concurrency-and-live-updates.md) — optimistic concurrency and in-memory SSE broker.
+- [Ids and pagination](0005-identifiers-and-pagination.md) — composite indexes serving cursor pagination.
+- [Authentication and abuse protection](0006-authentication-and-abuse-protection.md) — in-memory rate limiter.
+- [What we left out](0010-what-we-left-out.md) — deferred infrastructure choices.
 
 ## 🔁 Revisit
 
-The volume assumptions above are estimates, not measurements. The bonus k6 load test (B1) measures list latency under concurrent load and either validates SQLite or triggers a move to Postgres.
+The volume assumptions above are estimates, not measurements. The k6 load test on the bonus track measures list latency under concurrent load and either validates SQLite or triggers a move to Postgres.

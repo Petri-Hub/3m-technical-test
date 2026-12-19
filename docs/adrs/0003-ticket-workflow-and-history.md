@@ -8,7 +8,7 @@ Allowed ticket status transitions live in a single transition table covering `OP
 
 ## 🧭 Context
 
-FR-4 specifies the workflow Open → In progress → Resolved → Closed, and FR-5 requires a status history on the detail view. The brief leaves backward moves, reopening, assignment and closure rules open. Event sourcing was also considered for maintaining history.
+The brief specifies the workflow Open → In progress → Resolved → Closed and requires a status history on the detail view. The brief leaves backward moves, reopening, assignment and closure rules open. Event sourcing was also considered for maintaining history.
 
 ## ✅ Decision
 
@@ -52,9 +52,9 @@ stateDiagram-v2
 
 ## 🔗 Related
 
-- [Requirements](../REQUIREMENTS.md) — FR-4, FR-5 and workflow assumptions.
+- [Requirements](../REQUIREMENTS.md) — status management, ticket detail and workflow assumptions.
 - [Data](../DATA.md) — `tickets` and `ticket_events` column definitions.
-- [ADR-0004](0004-concurrency-and-live-updates.md) — version checks on claims and transitions.
+- [Concurrency and live updates](0004-concurrency-and-live-updates.md) — version checks on claims and transitions.
 - [Roadmap](../ROADMAP.md) — Later items for resolution confirmation and reassignment.
 
 ## 🔁 Revisit

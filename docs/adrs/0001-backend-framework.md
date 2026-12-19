@@ -8,11 +8,11 @@ We build the API with FastAPI, SQLAlchemy 2, Alembic and Pydantic v2 on Python 3
 
 ## 🧭 Context
 
-The brief permits FastAPI, Flask or Django (TR-2). The backend must enforce strict input validation, export an OpenAPI schema that generates the frontend client, and hold many idle Server-Sent Events connections open without unnecessary framework overhead.
+The brief lets us pick FastAPI, Flask or Django. The backend must enforce strict input validation, export an OpenAPI schema that generates the frontend client, and hold many idle Server-Sent Events connections open without unnecessary framework overhead.
 
 ## ✅ Decision
 
-- **FastAPI on Python 3.14, served by Uvicorn.** Python 3.14 is the current stable line with full prebuilt wheel support across every dependency.
+- **FastAPI on Python 3.14, served by Uvicorn.** Python 3.14 has been the stable line for over a year.
 - **SQLAlchemy 2 with async sessions.** Typed `Mapped[...]` models run over `aiosqlite`. Relationships default to `lazy="raise"`, forcing explicit loading so there are no hidden queries, N+1 loops or async lazy-load failures.
 - **Alembic in batch mode.** Migrations run with batch mode enabled because SQLite rebuilds tables when altering columns or constraints.
 - **Separate Pydantic v2 contract models.** Request and response schemas live apart from SQLAlchemy ORM models because the HTTP contract and storage schema evolve for different reasons.
@@ -39,6 +39,6 @@ The brief permits FastAPI, Flask or Django (TR-2). The backend must enforce stri
 ## 🔗 Related
 
 - [Architecture](../ARCHITECTURE.md) — backend stack overview and quality gates.
-- [ADR-0004](0004-concurrency-and-live-updates.md) — SSE streaming requirements.
-- [ADR-0007](0007-feature-sliced-architecture.md) — enforced feature layout for FastAPI.
-- [ADR-0008](0008-frontend-stack-and-api-contract.md) — OpenAPI-to-Orval client generation.
+- [Concurrency and live updates](0004-concurrency-and-live-updates.md) — SSE streaming requirements.
+- [Feature slices](0007-feature-sliced-architecture.md) — enforced feature layout for FastAPI.
+- [Frontend and API contract](0008-frontend-stack-and-api-contract.md) — OpenAPI-to-Orval client generation.

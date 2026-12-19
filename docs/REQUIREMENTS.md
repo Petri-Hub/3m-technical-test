@@ -61,15 +61,15 @@ Several product details are left open by the brief. None of them is a requiremen
 
 | Area | Left open by the brief | Our assumption | Decided in |
 |---|---|---|---|
-| **Visibility** | Support sees all tickets; employee visibility is unspecified. | Employees see only their own tickets; support agents see all tickets. | [ADR-0006](adrs/0006-authentication-and-abuse-protection.md) |
-| **Identity** | Authentication is not required, yet two roles have different powers. | Email and password accounts with two roles (`EMPLOYEE`, `SUPPORT`), authenticated by an httpOnly JWT cookie. | [ADR-0006](adrs/0006-authentication-and-abuse-protection.md) |
-| **Workflow edges** | Unspecified whether tickets move backwards, skip steps or reopen, or who closes them. | Linear flow `OPEN → IN_PROGRESS → RESOLVED → CLOSED`, plus reopen `RESOLVED → IN_PROGRESS`. `CLOSED` is final. Both roles may create tickets; any support agent may make any allowed transition. | [ADR-0003](adrs/0003-ticket-workflow-and-history.md) |
-| **Categories** | Given "for example": fixed list or support-managed. | Fixed enum of `IT`, `FACILITIES`, `HR` and `OTHER` *(our addition)*. | [ADR-0006](adrs/0006-authentication-and-abuse-protection.md), [ADR-0010](adrs/0010-what-we-left-out.md) |
-| **"Date" for sorting** | Creation date or last update. | Creation date, newest first by default (`id DESC`, because integer ids follow creation order). | [ADR-0005](adrs/0005-identifiers-and-pagination.md) |
-| **Assignment** | Not mentioned; natural addition for support queues. | Claiming (`OPEN → IN_PROGRESS`) sets the acting agent as assignee; reopening keeps the existing assignee. | [ADR-0003](adrs/0003-ticket-workflow-and-history.md), [ADR-0004](adrs/0004-concurrency-and-live-updates.md) |
-| **Multi-value filters** | Single or multiple filter values unspecified. | `status`, `category` and `priority` each accept several values: OR within a filter, AND across filters. | [ADR-0005](adrs/0005-identifiers-and-pagination.md) |
-| **Unmentioned features** | Comments, attachments, SLAs, notifications and text search are absent. | Out of scope on purpose and listed in the Later section of [ROADMAP.md](ROADMAP.md). | [ADR-0010](adrs/0010-what-we-left-out.md) |
-| **Volume** | "A small company" is the only sizing hint. | Small internal workload: tens to a few hundred users and at most a few hundred tickets per week. | [ADR-0002](adrs/0002-sqlite-single-instance.md) |
+| **Visibility** | Support sees all tickets; employee visibility is unspecified. | Employees see only their own tickets; support agents see all tickets. | [Authentication and abuse protection](adrs/0006-authentication-and-abuse-protection.md) |
+| **Identity** | Authentication is not required, yet two roles have different powers. | Email and password accounts with two roles (`EMPLOYEE`, `SUPPORT`), authenticated by an httpOnly JWT cookie. | [Authentication and abuse protection](adrs/0006-authentication-and-abuse-protection.md) |
+| **Workflow edges** | Unspecified whether tickets move backwards, skip steps or reopen, or who closes them. | Linear flow `OPEN → IN_PROGRESS → RESOLVED → CLOSED`, plus reopen `RESOLVED → IN_PROGRESS`. `CLOSED` is final. Both roles may create tickets; any support agent may make any allowed transition. | [Workflow and history](adrs/0003-ticket-workflow-and-history.md) |
+| **Categories** | Given "for example": fixed list or support-managed. | Fixed enum of `IT`, `FACILITIES`, `HR` and `OTHER` *(our addition)*. | [What we left out](adrs/0010-what-we-left-out.md) |
+| **"Date" for sorting** | Creation date or last update. | Creation date, newest first by default (`id DESC`, because integer ids follow creation order). | [Ids and pagination](adrs/0005-identifiers-and-pagination.md) |
+| **Assignment** | Not mentioned; natural addition for support queues. | Claiming (`OPEN → IN_PROGRESS`) sets the acting agent as assignee; reopening keeps the existing assignee. | [Workflow and history](adrs/0003-ticket-workflow-and-history.md), [Concurrency and live updates](adrs/0004-concurrency-and-live-updates.md) |
+| **Multi-value filters** | Single or multiple filter values unspecified. | `status`, `category` and `priority` each accept several values: OR within a filter, AND across filters. | [Ids and pagination](adrs/0005-identifiers-and-pagination.md) |
+| **Unmentioned features** | Comments, attachments, SLAs, notifications and text search are absent. | Out of scope on purpose and listed in the Later section of [ROADMAP.md](ROADMAP.md). | [What we left out](adrs/0010-what-we-left-out.md) |
+| **Volume** | "A small company" is the only sizing hint. | Small internal workload: tens to a few hundred users and at most a few hundred tickets per week. | [SQLite on one instance](adrs/0002-sqlite-single-instance.md) |
 
 ## 🔗 Related
 

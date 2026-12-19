@@ -17,14 +17,14 @@ We intentionally omit every item below until its listed trigger arrives.
 | Left out | Why | What would bring it back |
 |---|---|---|
 | **Elasticsearch or OpenSearch** | No full-text search is required, and a search cluster would cost more to run than the entire app. | Full-text search over thousands of tickets — and SQLite FTS5 still comes first. |
-| **Postgres** | Unneeded server while one instance handles the load ([ADR-0002](0002-sqlite-single-instance.md)). | Requiring a second API instance. |
+| **Postgres** | Unneeded server while one instance handles the load (see [SQLite on one instance](0002-sqlite-single-instance.md)). | Requiring a second API instance. |
 | **Redis and message queues** | Nothing is asynchronous or shared across processes. | A second API instance or background jobs such as outbound email notifications. |
 | **Kubernetes and microservices** | One focused service runs cleanly in a single container. | Multiple teams deploying independent services. |
-| **Event sourcing** | Append-only `ticket_events` already delivers history and auditability without replay machinery ([ADR-0003](0003-ticket-workflow-and-history.md)). | Need to rebuild historical states or project events into new read models. |
-| **Clean or hexagonal architecture** | One database and one HTTP interface leave nothing to swap behind ports ([ADR-0007](0007-feature-sliced-architecture.md)). | A second concrete implementation behind an interface. |
-| **WebSockets** | Updates flow one way from server to client ([ADR-0004](0004-concurrency-and-live-updates.md)). | Bidirectional client streams such as live chat on a ticket. |
-| **JWT revocation and refresh tokens** | Short 8-hour `HttpOnly` cookies suffice for an internal prototype ([ADR-0006](0006-authentication-and-abuse-protection.md)). | Longer session lifetimes or a security requirement to sign users out remotely. |
-| **Next.js and server rendering** | Internal tool with no SEO requirement, and the brief asks for React ([ADR-0008](0008-frontend-stack-and-api-contract.md)). | Public pages that search engines must index. |
+| **Event sourcing** | Append-only `ticket_events` already delivers history and auditability without replay machinery (see [Workflow and history](0003-ticket-workflow-and-history.md)). | Need to rebuild historical states or project events into new read models. |
+| **Clean or hexagonal architecture** | One database and one HTTP interface leave nothing to swap behind ports (see [Feature slices](0007-feature-sliced-architecture.md)). | A second concrete implementation behind an interface. |
+| **WebSockets** | Updates flow one way from server to client (see [Concurrency and live updates](0004-concurrency-and-live-updates.md)). | Bidirectional client streams such as live chat on a ticket. |
+| **JWT revocation and refresh tokens** | Short 8-hour `HttpOnly` cookies suffice for an internal prototype (see [Authentication and abuse protection](0006-authentication-and-abuse-protection.md)). | Longer session lifetimes or a security requirement to sign users out remotely. |
+| **Next.js and server rendering** | Internal tool with no SEO requirement, and the brief asks for React (see [Frontend and API contract](0008-frontend-stack-and-api-contract.md)). | Public pages that search engines must index. |
 | **Storybook** | One small app whose components are verified by Vitest and Testing Library. | A shared design system consumed across multiple apps. |
 | **Sentry (error-tracking SaaS)** | OpenTelemetry already records errors with trace context. | Production rollout with on-call alerting. |
 | **PostHog (product analytics)** | Prototype with no product adoption questions yet. | Measuring feature adoption after launch. |
