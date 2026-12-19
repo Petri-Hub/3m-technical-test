@@ -17,7 +17,7 @@
 ## How it works
 
 <p align="center">
-  <img src="docs/images/how-it-works.svg" alt="Employees and support agents use the web app, a static React site on GitHub Pages. It calls the FastAPI service over REST with a session cookie. Inside the API host's one container, FastAPI handles auth, tickets and the workflow, publishes each change to an in-memory live-updates broker that streams it back to every open screen over SSE, and uses an in-memory rate limiter for sign-in. It reads and writes one SQLite file on a persistent volume and can send traces to an optional OpenTelemetry collector. The web folder is published to GitHub Pages and the api folder is built into the image the host runs." />
+  <img src="docs/images/how-it-works.svg" alt="Employees and support agents use the web app, a static React site on GitHub Pages. It calls the FastAPI service over REST with a session cookie, and FastAPI streams live changes back over SSE. FastAPI handles auth, tickets and the workflow inside the API host's one container, reads and writes one SQLite file on a persistent volume, and can send traces to an optional OpenTelemetry collector." />
 </p>
 
 **A ticket moves through four statuses.** An employee opens a ticket with a title, description, category and priority, and it starts as Open. A support agent claims it, which moves it to In progress and makes them its assignee. The assignee works it, resolves it and finally closes it. A resolved ticket can go back to In progress if the fix didn't hold, and a closed one is final. Every move is recorded in the ticket's history with who made it and when.
