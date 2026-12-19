@@ -15,7 +15,7 @@ flowchart LR
 
   employee -- "Opens and follows tickets" --> helpdesk
   agent -- "Claims, works and resolves tickets" --> helpdesk
-  helpdesk -. "Sends traces and metrics · OTLP" .-> otel
+  helpdesk -. "Sends traces · OTLP" .-> otel
 
   classDef person fill:#08427b,stroke:#052e56,color:#fff
   classDef system fill:#1168bd,stroke:#0b4884,color:#fff
@@ -26,7 +26,7 @@ flowchart LR
 ```
 
 - **Two user roles.** Employees submit tickets and follow their own requests; support agents see every ticket and move it through the workflow.
-- **Optional observability.** OpenTelemetry traces and metrics export over OTLP whenever a collector is configured, without adding a required runtime dependency.
+- **Optional observability.** OpenTelemetry traces export over OTLP whenever a collector is configured, without adding a required runtime dependency.
 
 ## 🧱 Containers
 

@@ -35,8 +35,8 @@ These targets arrive with the API and web skeletons. Until then, this list is th
 
 | Command | What it does |
 |---|---|
-| `make dev` | Runs the full stack in Docker Compose with demo mode and seed data |
-| `make check` | Runs every gate: format, lint, types, import boundaries, contract drift, unit and integration tests |
+| `make dev` | Runs the full stack in Docker Compose with demo mode and seed data: the web app on `localhost:5173`, the API on `localhost:8000` |
+| `make check` | Runs every gate except the browser tests: format, lint, types, import boundaries, contract drift, unit and integration tests |
 | `make test` | Runs the API and web tests only |
 | `make openapi` | Exports `api/openapi.json` and regenerates the web client |
 | `make seed` | Loads the seed data into an empty database |
