@@ -8,7 +8,7 @@ Helpdesk uses email-and-password accounts with Argon2id hashes, stateless 8-hour
 
 ## 🧭 Context
 
-The brief does not require authentication, yet it grants employees and support agents distinct permissions (FR-1, FR-2, FR-4) and requires an audit trail of who changed each ticket's status (FR-5). The SPA and API live on sibling subdomains of `petri.zip` ([ADR-0009](0009-hosting-and-delivery.md)) — cross-origin, same-site — inside a small internal deployment with no external compliance regime.
+The brief does not require authentication, yet it gives employees and support agents distinct permissions for submitting, listing and updating tickets, and requires an audit trail of who changed each ticket's status. The SPA and API live on sibling subdomains of `petri.zip` (see the [hosting decision](0009-hosting-and-delivery.md)) — cross-origin, same-site — inside a small internal deployment with no external compliance regime.
 
 ## ✅ Decision
 
@@ -19,6 +19,19 @@ The brief does not require authentication, yet it grants employees and support a
 
 ### Passwords and sessions
 
+```mermaid
+sequenceDiagram
+    participant Browser as Browser<br/>(3m-test-website.petri.zip)
+    participant API as API<br/>(3m-test-api.petri.zip)
+
+    Browser->>API: POST /api/v1/auth/login (Origin: https://3m-test-website.petri.zip)
+    API->>API: Check Origin and rate limit, verify Argon2id hash
+    API-->>Browser: 200 OK + Set-Cookie (HttpOnly, Secure, SameSite=Strict)
+    Browser->>API: GET /api/v1/tickets (credentials: "include", cookie attached)
+    API->>API: Decode JWT into Principal (no database lookup)
+    API-->>Browser: 200 OK + CORS allowing only frontend origin with credentials
+```
+
 - **Argon2id hashing.** Passwords are hashed through `pwdlib` using OWASP's parameters (19 MiB memory, 2 iterations, parallelism 1) with an embedded random salt per hash. Password policy follows NIST SP 800-63B: 12 to 128 characters, no composition rules.
 - **Stateless JWT cookie.** An `HS256` token (secret from environment, 8-hour expiry, carrying `sub`, `role`, `iat`, `exp`) travels in a cookie set by the API: `HttpOnly; SameSite=Strict; Path=/` with no `Domain` attribute. The `Secure` flag is controlled by `COOKIE_SECURE` (`true` by default; `false` only for local HTTP development).
 - **Same-site cross-origin requests.** Because `SameSite` scopes to the registrable site rather than the origin, the browser sends the cookie from `3m-test-website.petri.zip` to `3m-test-api.petri.zip`. The SPA uses `credentials: "include"`, CORS permits only the frontend origin with credentials, and `EventSource` connects with `withCredentials: true`.
@@ -27,7 +40,7 @@ The brief does not require authentication, yet it grants employees and support a
 
 ### Authorization, input validation and rate limits
 
-- **Dependency-driven authorization.** FastAPI dependencies decode the JWT into a `Principal` without hitting the database ([ADR-0007](0007-feature-sliced-architecture.md)). Employees view only their own tickets; both roles may create tickets; support agents view all tickets and perform transitions.
+- **Dependency-driven authorization.** FastAPI dependencies decode the JWT into a `Principal` without hitting the database (see [Feature slices](0007-feature-sliced-architecture.md)). Employees view only their own tickets; both roles may create tickets; support agents view all tickets and perform transitions.
 - **Strict input handling.** Every request schema sets `extra="forbid"`, trims strings and enforces length limits (title 3–120 characters, description 1–5000). Categories, priorities, statuses, sort fields and filters are enums, request bodies have a size cap, server-owned fields are never read from clients, SQL runs strictly through bound ORM parameters, errors use RFC 9457 Problem Details (`application/problem+json`), and the UI renders ticket text as plain text, never HTML.
 - **Bounded in-memory rate limiting.** `limits` behind a FastAPI dependency caps `POST /api/v1/auth/login`, `POST /api/v1/auth/register` and `POST /api/v1/auth/demo-sign-in` at about five attempts per minute per IP address and per email. The in-memory store expires keys automatically so memory stays bounded. Uvicorn trusts `X-Forwarded-For` only from the reverse proxy in front of it so users do not share the proxy's IP bucket.
 
@@ -55,6 +68,6 @@ The brief does not require authentication, yet it grants employees and support a
 ## 🔗 Related
 
 - [API](../API.md) — auth endpoints, cookie headers, `Origin` check and Problem Details types.
-- [ADR-0002](0002-sqlite-single-instance.md) — single-instance assumption behind in-memory rate limiting.
-- [ADR-0007](0007-feature-sliced-architecture.md) — stateless `Principal` dependencies in `core/security.py`.
-- [ADR-0009](0009-hosting-and-delivery.md) — same-site subdomain topology enabling cookie auth.
+- [SQLite on one instance](0002-sqlite-single-instance.md) — single-instance assumption behind in-memory rate limiting.
+- [Feature slices](0007-feature-sliced-architecture.md) — stateless `Principal` dependencies in `core/security.py`.
+- [Hosting and delivery](0009-hosting-and-delivery.md) — same-site subdomain topology enabling cookie auth.
