@@ -1,50 +1,60 @@
 # ADR-0008: Frontend stack and a generated API client
 
-- Status: Accepted
-- Date: 2026-12-19
+**Status:** ✅ Accepted · **Date:** 2026-12-19
 
-## Context
+## 🎯 In short
 
-The brief requires React (TR-1) and a RESTful API we design (TR-3), and it values user experience. The app is internal, so search engines don't matter, but load time and responsiveness do. Hand-written API clients drift from the backend, and agents make that drift worse.
+The frontend is a strict TypeScript React 19 SPA built with Vite, Tailwind CSS v4, shadcn/ui, TanStack Router and TanStack Query, with its entire HTTP client, Zod schemas and MSW test handlers generated from `api/openapi.json` by Orval. Filters and sort live in typed URL search parameters while pagination cursors stay in memory, and theme tokens come from `docs/DESIGN.md` written before M2.
 
-## Decision
+## 🧭 Context
 
-**Stack**
+The brief requires React (TR-1) and a RESTful API we design (TR-3), and highlights user experience. Helpdesk is an internal tool where SEO does not matter, while responsiveness and reliability do. Hand-written API clients silently drift from backend schemas, especially when multiple agents edit frontend and backend code in parallel.
 
-- React 19 with TypeScript in strict mode. No JavaScript source files.
-- Vite as the build tool, with React Compiler 1.0 so memoization isn't written by hand.
-- Tailwind CSS v4 and shadcn/ui components, copied into `shared/ui` and themed with CSS variables. Light, dark and system themes, defined in `docs/DESIGN.md`.
-- TanStack Query v5 for server state and TanStack Router for typed routes. Filters, sort and cursor live in typed, validated URL search parameters, so a filtered view can be shared and the back button works.
-- React Hook Form with Zod for forms.
+## ✅ Decision
 
-**Contract-first client**
+### Stack
 
-1. FastAPI generates the OpenAPI 3.1 document, and a script exports it to `api/openapi.json`, which is committed.
-2. Orval v8 reads that file and generates the TanStack Query hooks, the TypeScript types, Zod schemas and MSW mocks into `web/src/api/`.
-3. CI regenerates both and fails when the result differs from what is committed, so contract drift breaks the build.
-4. Every route sets an explicit `operationId`, so the generated hook names read well, for example `useListTickets`.
-5. The SSE stream isn't described by OpenAPI. A small hand-written hook turns its events into query invalidations.
+- **React 19 and strict TypeScript.** Zero plain JavaScript source files.
+- **Vite with React Compiler 1.0.** Fast builds, route-level code splitting and automatic memoization without hand-written `useMemo` boilerplate.
+- **Tailwind CSS v4 and shadcn/ui.** Accessible UI primitives copied into `web/src/shared/ui/` and themed through CSS variables supporting light, dark and system modes. Theme tokens come from `docs/DESIGN.md`, written by Petri and the orchestrating agent in package D1 before M2.
+- **TanStack Query v5 and TanStack Router.** TanStack Query owns all server state, optimistic status updates and caching. TanStack Router validates and persists **filters and sort** in typed URL search parameters so filtered views can be shared and back navigation works; the pagination **cursor does not live in the URL**.
+- **React Hook Form with Zod.** Forms validate against Zod schemas generated from the API contract.
 
-**Performance**
+### Contract-first client pipeline
 
-- Routes are split into separate chunks, and no heavy dependencies are added.
-- Status changes are optimistic ([ADR-0004](0004-concurrency-and-live-updates.md)).
-- An initial-bundle budget gets checked once the main screens exist.
+1. **Export OpenAPI.** FastAPI generates the OpenAPI 3.1 schema and a script commits it to `api/openapi.json`.
+2. **Generate client artifacts.** Orval v8 reads `api/openapi.json` and emits TypeScript types, TanStack Query hooks, Zod schemas and MSW handlers into `web/src/api/`.
+3. **Block drift in CI.** CI regenerates both artifacts and fails the build if the output differs from committed files.
+4. **Readable hook names.** Every FastAPI route sets an explicit `operationId` so generated hooks read cleanly (for example, `useListTickets`).
+5. **Hand-written SSE hook.** Because OpenAPI does not describe Server-Sent Events, one small hook connects to `/api/v1/events` and invalidates matching TanStack Query keys.
 
-**Tests**: Vitest with Testing Library, and MSW handlers generated from the same contract.
+### Performance and testing
 
-## Consequences
+- **Lean bundles and optimistic UX.** Routes split into separate chunks, heavy dependencies are avoided, and status transitions render optimistically ([ADR-0004](0004-concurrency-and-live-updates.md)).
+- **Contract-backed tests.** Vitest and Testing Library test components and hooks against MSW handlers generated from the same OpenAPI document.
 
-- \+ A backend change that breaks the frontend fails CI before anyone runs the app.
-- \+ Client-side validation mirrors the server's limits, and the server stays the authority.
-- \+ shadcn components are our own code: no runtime UI library, and nothing to fight when restyling.
-- − Generated code sits in the repo and in diffs. It's marked as generated and skipped by lint.
-- − TanStack Router is less widespread than React Router. Its typed search parameters are the reason it was chosen.
+## ⚖️ Consequences
 
-## Alternatives
+- ✅ Breaking backend schema changes fail CI before anyone opens the browser.
+- ✅ Client-side form validation mirrors server limits automatically while the API remains authoritative.
+- ✅ Owned shadcn/ui components avoid third-party runtime CSS frameworks and simplify theming.
+- ⚠️ Generated files appear in git diffs; they are marked as generated and excluded from manual lint rules.
+- ⚠️ TanStack Router is less common than React Router, chosen specifically for first-class typed URL search parameters.
 
-- **Next.js:** server rendering and SEO aren't needed, and the brief asks for React. A static SPA also deploys to GitHub Pages.
-- **React Router:** more common, but URL search parameters are untyped strings, and filters are this app's main state.
-- **Redux or Zustand:** almost all state here is server state, which TanStack Query already owns.
-- **A hand-written fetch client:** less tooling, but types drift silently from the API.
-- **Storybook:** see [ADR-0010](0010-what-we-left-out.md).
+## 🔀 Alternatives
+
+| Option | Why not |
+|---|---|
+| **Next.js** | Server rendering and SEO are unnecessary for an internal portal, the brief asks for React, and a static SPA deploys directly to GitHub Pages. |
+| **React Router** | More widespread, but URL search parameters are untyped strings, and filter/sort state is this app's primary client state. |
+| **Redux or Zustand** | Nearly all application state is server state, which TanStack Query already manages. |
+| **Hand-written fetch client** | Less initial tooling, but TypeScript types silently drift out of sync with FastAPI. |
+| **Storybook** | Unneeded overhead for one small app; see [ADR-0010](0010-what-we-left-out.md). |
+
+## 🔗 Related
+
+- [Architecture](../ARCHITECTURE.md) — stack badges and quality gates.
+- [API](../API.md) — OpenAPI contract and `422` Problem Details alignment.
+- [Testing](../TESTING.md) — Vitest, Testing Library and generated MSW conventions.
+- [Roadmap](../ROADMAP.md) — D1 design direction before M2 and M3 contract generation.
+- [ADR-0005](0005-identifiers-and-pagination.md) — why cursors stay out of the URL.

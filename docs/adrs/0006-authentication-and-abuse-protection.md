@@ -1,63 +1,60 @@
 # ADR-0006: Authentication, input handling and rate limiting
 
-- Status: Accepted
-- Date: 2026-12-19
+**Status:** ✅ Accepted · **Date:** 2026-12-19
 
-## Context
+## 🎯 In short
 
-The brief doesn't require authentication, but it gives employees and support agents different powers (FR-1, FR-2, FR-4), and the status history needs to know who did what. The frontend and the API sit on two subdomains of one registrable domain ([ADR-0009](0009-hosting-and-delivery.md)), so they are cross-origin but same-site. The app is internal and small, with no compliance regime behind it.
+Helpdesk uses email-and-password accounts with Argon2id hashes, stateless 8-hour `HS256` JWT sessions in `HttpOnly; SameSite=Strict` cookies, strict CORS plus `Origin` header checks on every mutation, and in-memory rate limits across all auth endpoints. Demo sign-in is off by default in code and enabled only via `DEMO_MODE=true` in Docker Compose, `.env.example` and the hosted demo.
 
-## Decision
+## 🧭 Context
 
-**Accounts**
+The brief does not require authentication, yet it grants employees and support agents distinct permissions (FR-1, FR-2, FR-4) and requires an audit trail of who changed each ticket's status (FR-5). The SPA and API live on sibling subdomains of `petri.zip` ([ADR-0009](0009-hosting-and-delivery.md)) — cross-origin, same-site — inside a small internal deployment with no external compliance regime.
 
-- Email and password. Self-registration creates `EMPLOYEE` accounts only. `SUPPORT` accounts come from a seed command.
-- On the hosted demo, `DEMO_MODE=true` adds one-click sign-in as a seeded demo employee or demo agent, so reviewers need no password and none appears in the repository. It is off by default.
+## ✅ Decision
 
-**Passwords**
+### Accounts and demo mode
 
-- Hashed with **Argon2id** through `pwdlib`, using OWASP's parameters: 19 MiB of memory, 2 iterations, parallelism 1. The library generates a random salt per hash and stores it inside the hash string.
-- Policy follows NIST SP 800-63B: at least 12 characters, at most 128, and no composition rules.
+- **Email and password accounts.** Self-registration creates `EMPLOYEE` accounts only; `SUPPORT` accounts come from the seed command.
+- **Controlled demo mode.** `DEMO_MODE=true` enables `POST /api/v1/auth/demo-sign-in` for one-click sign-in as a seeded demo employee or support agent, keeping passwords out of the repository. Demo mode is **off by default in code**, and **on** in Docker Compose, `.env.example` and the hosted demo.
 
-**Sessions**
+### Passwords and sessions
 
-- A stateless **JWT signed with HS256**. The secret comes from the environment, the token expires after **8 hours** (one work shift) and it carries `sub`, `role`, `iat` and `exp`.
-- It travels in a cookie set by the API: `HttpOnly; Secure; SameSite=Strict; Path=/`, with no `Domain` attribute. JavaScript can't read it, and other sites never send it.
-- The browser still sends it from the app subdomain to the API subdomain, because SameSite is about the site, not the origin. The client calls with `credentials: "include"`, CORS allows exactly the app's origin with credentials, and `EventSource` connects with `withCredentials`.
-- **CSRF:** SameSite=Strict blocks other sites. Sibling subdomains are same-site, so every mutation accepts only `application/json`, which forces a CORS preflight that only the app's origin passes.
-- **No revocation list.** A token copied out of the browser stays valid until it expires, which is hard to do with an httpOnly cookie. Revocation by `jti` and short-lived tokens with refresh are listed under Later in the roadmap.
+- **Argon2id hashing.** Passwords are hashed through `pwdlib` using OWASP's parameters (19 MiB memory, 2 iterations, parallelism 1) with an embedded random salt per hash. Password policy follows NIST SP 800-63B: 12 to 128 characters, no composition rules.
+- **Stateless JWT cookie.** An `HS256` token (secret from environment, 8-hour expiry, carrying `sub`, `role`, `iat`, `exp`) travels in a cookie set by the API: `HttpOnly; SameSite=Strict; Path=/` with no `Domain` attribute. The `Secure` flag is controlled by `COOKIE_SECURE` (`true` by default; `false` only for local HTTP development).
+- **Same-site cross-origin requests.** Because `SameSite` scopes to the registrable site rather than the origin, the browser sends the cookie from `3m-test-website.petri.zip` to `3m-test-api.petri.zip`. The SPA uses `credentials: "include"`, CORS permits only the frontend origin with credentials, and `EventSource` connects with `withCredentials: true`.
+- **CSRF and `Origin` enforcement.** `SameSite=Strict` blocks cross-site requests. To protect against sibling-subdomain requests and bodyless mutations such as logout (which bypass CORS preflight), every state-changing request (`POST`, `PUT`, `PATCH`, `DELETE`) must carry an `Origin` header matching the configured frontend origin or receive `403`. JSON endpoints also require `application/json`.
+- **No revocation list.** A stolen token remains valid until expiry, which is mitigated by `HttpOnly` storage and 8-hour lifetimes. Revocation by `jti` and refresh tokens are deferred to Later in [ROADMAP.md](../ROADMAP.md).
 
-**Authorization** runs in FastAPI dependencies. Employees see and create only their own tickets. Support agents see every ticket and are the only ones who change status.
+### Authorization, input validation and rate limits
 
-**Input handling**
+- **Dependency-driven authorization.** FastAPI dependencies decode the JWT into a `Principal` without hitting the database ([ADR-0007](0007-feature-sliced-architecture.md)). Employees view only their own tickets; both roles may create tickets; support agents view all tickets and perform transitions.
+- **Strict input handling.** Every request schema sets `extra="forbid"`, trims strings and enforces length limits (title 3–120 characters, description 1–5000). Categories, priorities, statuses, sort fields and filters are enums, request bodies have a size cap, server-owned fields are never read from clients, SQL runs strictly through bound ORM parameters, errors use RFC 9457 Problem Details (`application/problem+json`), and the UI renders ticket text as plain text, never HTML.
+- **Bounded in-memory rate limiting.** `limits` behind a FastAPI dependency caps `POST /api/v1/auth/login`, `POST /api/v1/auth/register` and `POST /api/v1/auth/demo-sign-in` at about five attempts per minute per IP address and per email. The in-memory store expires keys automatically so memory stays bounded. Uvicorn trusts `X-Forwarded-For` only from the reverse proxy in front of it so users do not share the proxy's IP bucket.
 
-- Every request model sets `extra="forbid"`, so unknown fields are rejected and a client can't set `status`, `reporter_id` or timestamps.
-- Strings are trimmed and length-capped: title 3–120 characters, description 1–5000.
-- Category, priority, status, sort and filter values are enums. Request bodies have a size cap.
-- Fields the server owns (reporter, initial status, timestamps in UTC) are never read from the client.
-- Queries go through the ORM with bound parameters only.
-- Errors use RFC 9457 Problem Details (`application/problem+json`), with a stable `type` per error kind.
-- The UI renders ticket text as plain text and never as HTML.
+> [!NOTE]
+> **Post-quantum posture.** Argon2id and `HS256` are symmetric constructions that quantum algorithms weaken only by a square root (Grover). The exposed parts would be RSA or elliptic-curve signatures, which we do not use, and TLS, which browsers already protect with hybrid post-quantum key exchange.
 
-**Rate limiting** runs in memory on the login and registration routes, about five attempts per minute per IP address and per email. The `limits` library sits behind a FastAPI dependency, which works because there is a single instance ([ADR-0002](0002-sqlite-single-instance.md)). Uvicorn trusts `X-Forwarded-For` only from the reverse proxy in front of it. Otherwise every user would share the proxy's IP address and its limit.
+## ⚖️ Consequences
 
-**About quantum computing**
+- ✅ Zero session-store lookups per request, tokens invisible to injected scripts and no hardcoded demo passwords in source control.
+- ✅ Validation rules live in Pydantic schemas so OpenAPI and generated frontend Zod validators enforce identical limits.
+- ✅ `Origin` verification closes the preflight gap on bodyless endpoints like logout.
+- ⚠️ Tokens cannot be revoked before their 8-hour expiry.
+- ⚠️ Cookie auth requires both apps under one registrable domain; unrelated domains (such as `github.io` and a separate API domain) would force Bearer tokens in `localStorage`.
+- ⚠️ In-memory rate limits reset when the API container restarts.
 
-- Shor's algorithm threatens public-key cryptography: RSA and elliptic curves, used for key exchange and signatures.
-- Password hashes face only Grover's algorithm, a square-root speedup on brute force that a slow, memory-hard function like Argon2id absorbs. bcrypt isn't broken either. Argon2id is simply OWASP's first choice, being memory-hard and free of bcrypt's 72-byte input limit.
-- In this stack, quantum matters for TLS, where browsers already negotiate hybrid post-quantum key exchange, and for token signing. HS256 is symmetric and keeps 128-bit security against Grover with a 256-bit secret, while RS256 or ES256 would be the exposed choice.
+## 🔀 Alternatives
 
-## Consequences
+| Option | Why not |
+|---|---|
+| **Server-side sessions** | Supports immediate revocation, but adds a session table or Redis lookup to every request; reasonable next step, not needed for this prototype. |
+| **Bearer token in `localStorage`** | Works across unrelated domains, but scripts can steal it on XSS and `EventSource` cannot attach custom `Authorization` headers. |
+| **OAuth / OIDC identity provider** | Right for an enterprise deployment with SSO, but unnecessary external infrastructure for a self-contained prototype. |
+| **bcrypt** | Still acceptable, but not OWASP's first choice and carries a 72-byte input truncation limit. |
 
-- \+ No session store, no token readable by injected scripts, and no password anywhere in the repository.
-- \+ Validation lives in the request models, so the OpenAPI document and the generated frontend client describe the same limits.
-- − A token can't be revoked before it expires.
-- − Cookie auth needs both apps on one registrable domain. Default URLs on two different sites, such as `github.io` and a host's own domain, would force a Bearer token kept in `localStorage`.
-- − Rate limits reset when the process restarts.
+## 🔗 Related
 
-## Alternatives
-
-- **Server-side sessions:** revocable, but they need a store and a lookup on every request. That's a reasonable next step, but not needed for an internal prototype.
-- **A Bearer token in `localStorage`:** works across any two sites, but injected scripts can read it, and `EventSource` can't send headers, so SSE would need a fetch-based client.
-- **OAuth or OIDC through an identity provider:** right for a real 3M-scale deployment with single sign-on, but out of reach for a self-contained prototype.
-- **bcrypt:** still acceptable, but not OWASP's first choice.
+- [API](../API.md) — auth endpoints, cookie headers, `Origin` check and Problem Details types.
+- [ADR-0002](0002-sqlite-single-instance.md) — single-instance assumption behind in-memory rate limiting.
+- [ADR-0007](0007-feature-sliced-architecture.md) — stateless `Principal` dependencies in `core/security.py`.
+- [ADR-0009](0009-hosting-and-delivery.md) — same-site subdomain topology enabling cookie auth.

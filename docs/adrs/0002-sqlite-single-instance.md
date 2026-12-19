@@ -1,35 +1,52 @@
 # ADR-0002: SQLite on a single instance
 
-- Status: Accepted
-- Date: 2026-12-19
+**Status:** ✅ Accepted · **Date:** 2026-12-19
 
-## Context
+## 🎯 In short
 
-The brief allows any database, or even files, as long as the choice is justified (TR-4). The product is an internal support portal for a small company: tens to a few hundred users, and at most a few hundred tickets a week. Reads dominate, because agents keep lists open all day while tickets arrive now and then.
+Helpdesk persists all data in a single SQLite file on a persistent volume in WAL mode, owned by one API process. Every write transaction starts with `BEGIN IMMEDIATE` to avoid `SQLITE_BUSY_SNAPSHOT` errors on concurrent claims, and startup runs a `VACUUM INTO` backup before applying Alembic migrations.
 
-## Decision
+## 🧭 Context
 
-- **SQLite**, stored as one file on a persistent volume, with `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000` and `synchronous=NORMAL`.
-- **Connection pooling stays simple.** SQLite runs in-process, so opening a connection costs almost nothing and a pool buys little. What matters is that every new connection gets the pragmas above, applied in the pool's connect event.
-- **Exactly one API process owns the file.** This is deliberate, and other decisions rely on it: the live-update broker ([ADR-0004](0004-concurrency-and-live-updates.md)) and the rate limiter ([ADR-0006](0006-authentication-and-abuse-protection.md)) keep their state in memory.
-- **Indexes match the list queries**, filtering by status and sorting by date or priority ([ADR-0005](0005-identifiers-and-pagination.md)). Writes get slightly slower in exchange, which suits a read-heavy app.
+The brief allows any database or file-based store as long as the choice is justified (TR-4). Helpdesk is an internal portal for a small company: tens to a few hundred users and at most a few hundred tickets per week. Reads dominate because support agents keep ticket queues open all day while writes arrive sporadically.
 
-## Consequences
+## ✅ Decision
 
-- \+ No database server to run, secure or pay for. Queries skip the network hop and return in microseconds.
-- \+ Backup is a copy of one file. Tests run against the real engine, with no mocks or containers.
-- \+ WAL lets readers keep reading while a writer commits.
-- − One writer at a time. That's fine at this write rate, and it also serializes the conditional updates that prevent double claims.
-- − One host: no horizontal scaling, and deploys have a few seconds of downtime while the volume moves to the new release.
-- − SQLite's types are loose. SQLAlchemy column types and Alembic migrations keep the schema strict and portable.
+- **Single SQLite file in WAL mode.** Stored on a persistent volume with `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000` and `synchronous=NORMAL`.
+- **`BEGIN IMMEDIATE` on every write transaction.** In WAL mode, a deferred transaction that reads and then writes fails immediately with `SQLITE_BUSY_SNAPSHOT` if another connection committed in between, and `busy_timeout` cannot recover from it. Without `BEGIN IMMEDIATE`, a double claim would return `500` instead of `409`.
+- **Pre-migration safety backup.** Before Alembic runs migrations on startup, the app writes a consistent snapshot with SQLite's `VACUUM INTO` so a failed migration leaves a clean copy on disk.
+- **Simple connection pooling.** Because SQLite runs in-process, opening a connection is nearly free and aggressive pooling buys little. Every new connection applies the pragmas above inside SQLAlchemy's pool connect event.
+- **One API process by design.** Exactly one process owns the file. The in-memory SSE broker and in-memory rate limiter rely on the same single-process invariant.
+- **Read-optimized indexes.** Composite indexes match the list queries' filter and sort patterns; slightly slower writes are a good trade in a read-heavy workload.
 
-**The way out**, if we ever need a second instance: move to Postgres (change the URL, run the Alembic migrations, copy the data), fan live updates out through Postgres `LISTEN/NOTIFY` or Redis, and move rate limits to Redis. For text search, SQLite's built-in FTS5 comes before any search engine.
+> [!TIP]
+> **Exit path to horizontal scale.** If a second API instance is ever required: switch the SQLAlchemy URL to Postgres, run the existing Alembic migrations, copy the data, move SSE fan-out to Postgres `LISTEN/NOTIFY` or Redis, and move rate limits to Redis. For text search, SQLite's built-in FTS5 comes before adding a search engine.
 
-## Alternatives
+## ⚖️ Consequences
 
-- **Postgres:** the right choice once there are several instances. Until then it's a server to run with nothing gained, and the ORM keeps the move cheap.
-- **MongoDB:** one document per ticket with its history embedded would fit the detail view. But filtering by reporter and assignee, and keeping users consistent across tickets, are relational problems, and it's another server to run.
-- **JSON files:** no transactions, no safe concurrent writes and no indexes. We would end up rebuilding a database by hand.
-- **A search engine** such as Elasticsearch: see [ADR-0010](0010-what-we-left-out.md).
+- ✅ No separate database server to provision, secure, patch or pay for; queries skip the network and complete in microseconds.
+- ✅ Backup is a single-file copy, and integration tests run against the real engine with no mocks or containers.
+- ✅ WAL mode allows concurrent readers while a writer commits, and `BEGIN IMMEDIATE` serializes conditional updates cleanly.
+- ⚠️ One writer at a time and one host: no horizontal scaling, and deploys incur a few seconds of downtime while the persistent volume moves to the new release.
+- ⚠️ SQLite enforces column types loosely; SQLAlchemy column types and Alembic migrations keep the schema strict and Postgres-portable.
 
-Revisit: the volumes above are assumptions, not measurements. The k6 load test on the bonus track measures latency under load and either confirms them or brings this ADR back.
+## 🔀 Alternatives
+
+| Option | Why not |
+|---|---|
+| **Postgres** | The right choice once multiple instances exist; until then it adds a server to operate with no benefit, and SQLAlchemy keeps migration cheap. |
+| **MongoDB** | Embedding history in a ticket document fits the detail view, but filtering by reporter and assignee and keeping user references consistent are relational problems, and it adds another server. |
+| **JSON files** | No ACID transactions, no safe concurrent writes and no indexes; we would rebuild a fragile database by hand. |
+| **Search engine (Elasticsearch)** | Unneeded overhead with no text search requirement; see [ADR-0010](0010-what-we-left-out.md). |
+
+## 🔗 Related
+
+- [Data](../DATA.md) — tables, indexes, pragmas and migration details.
+- [ADR-0004](0004-concurrency-and-live-updates.md) — optimistic concurrency and in-memory SSE broker.
+- [ADR-0005](0005-identifiers-and-pagination.md) — composite indexes serving cursor pagination.
+- [ADR-0006](0006-authentication-and-abuse-protection.md) — in-memory rate limiter.
+- [ADR-0010](0010-what-we-left-out.md) — deferred infrastructure choices.
+
+## 🔁 Revisit
+
+The volume assumptions above are estimates, not measurements. The bonus k6 load test (B1) measures list latency under concurrent load and either validates SQLite or triggers a move to Postgres.

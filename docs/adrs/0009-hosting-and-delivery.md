@@ -1,44 +1,66 @@
 # ADR-0009: Hosting and delivery
 
-- Status: Proposed. The frontend host, the domain and the branching model are agreed. The API host is decided near the end of the project.
-- Date: 2026-12-19
+**Status:** 📝 Proposed (API host open; all other delivery choices agreed) · **Date:** 2026-12-19
 
-## Context
+## 🎯 In short
 
-Reviewers in São Paulo will open the deployed app, and their first impression counts. It must have no cold starts, low latency and data that survives deploys. SQLite needs a persistent disk mounted into a single instance ([ADR-0002](0002-sqlite-single-instance.md)). Cookie auth needs the frontend and the API on one registrable domain ([ADR-0006](0006-authentication-and-abuse-protection.md)). Spending a few dollars a month is fine.
+The React SPA deploys statically to GitHub Pages under `3m-test-website.petri.zip` while the FastAPI + SQLite container runs on a sibling subdomain `3m-test-api.petri.zip`, keeping frontend and API release lifecycles independent while staying same-site for httpOnly cookie auth. This ADR remains Proposed solely because the São Paulo API host (AWS Lightsail with Terraform as current lean, Fly.io or Northflank) must be finalized by Sunday 2026-12-20 at 12:00 BRT.
 
-Render was the first idea and was dropped. Its free plan wipes the disk on every deploy and after 15 idle minutes, a cold start takes about a minute, and it has no South American region.
+## 🧭 Context
 
-## Decision
+Reviewers in São Paulo will test the live deployment, so first-load latency and reliability matter: no cold starts, low regional latency and persistent storage across deploys. SQLite requires a persistent disk mounted into a single instance ([ADR-0002](0002-sqlite-single-instance.md)), and `SameSite=Strict` cookie auth requires both apps under one registrable domain ([ADR-0006](0006-authentication-and-abuse-protection.md)). A few dollars per month in hosting cost is acceptable.
 
-**Agreed**
+Render was dropped after evaluation: its free tier wipes the disk on every deploy and after 15 idle minutes, incurs minute-long cold starts and lacks a South American region.
 
-- **Frontend on GitHub Pages**, built and published by GitHub Actions, under a subdomain of Petri's domain `petri.zip`. Deep links work by copying `index.html` to `404.html`, and the Content Security Policy goes in a `<meta>` tag, because Pages can't set response headers.
-- **API under a sibling subdomain** of `petri.zip`. Working names: `3m-test-website.petri.zip` for the app and `3m-test-api.petri.zip` for the API.
-- **One Docker image for the API**, published to GitHub Container Registry and tagged with the commit SHA. A deploy picks a tag, and a rollback redeploys the previous one. The app reads all configuration from environment variables, exposes `/health`, runs migrations on start and keeps its data under one mounted directory, so it runs unchanged on any of the candidate hosts.
-- **GitHub flow:** short-lived branches and pull requests into `main`, with CI required. Merging to `main` deploys. A `develop` branch that deploys nowhere would add a merge step and catch nothing.
+## ✅ Decision
 
-**Open: the API host.** All three candidates have a São Paulo region, a persistent disk and no cold starts.
+### Agreed
+
+- **Split deployment by lifecycle.** Petri decided to host the frontend and API separately because their lifecycles differ: a UI change must not redeploy or restart the API container.
+- **Version-skew discipline.** To keep the two independent deploys safe together, API changes stay backward compatible within `/api/v1` and the API always deploys before the frontend.
+- **Frontend on GitHub Pages.** Built and published by GitHub Actions under a subdomain of `petri.zip` (working name `3m-test-website.petri.zip`). Content Security Policy lives in a `<meta>` tag because GitHub Pages cannot set custom HTTP response headers.
+- **API on a sibling subdomain.** Runs under `petri.zip` (working name `3m-test-api.petri.zip`) — same site, different origins — so `HttpOnly; Secure; SameSite=Strict` cookies (no `Domain` attribute), strict CORS with credentials and `EventSource` with `withCredentials` work cleanly.
+- **Portable API container.** One Docker image published to GitHub Container Registry (GHCR) tagged with the commit SHA. Deploys pick an image tag and rollbacks redeploy the previous tag. Because the app reads all configuration from environment variables, exposes `/health`, backs up and migrates SQLite on start and stores data in one mounted directory, it runs unchanged on any candidate host.
+- **GitHub flow.** Short-lived feature branches merge into `main` through pull requests gated by CI; merging to `main` deploys.
+
+> [!NOTE]
+> **Deep links on GitHub Pages.** TanStack Router renders routes on the client only once `index.html` has loaded. When someone refreshes `/tickets/42` or opens a shared link, the browser requests that path from GitHub Pages, which has no rewrite rules and would otherwise return GitHub's own 404 page so React never starts. Copying `index.html` to `404.html` makes Pages serve the SPA for every unknown path (returning HTTP 404, which matters only to search engines).
+
+### Open: API host
+
+All three candidates offer a São Paulo region, persistent storage and zero cold starts.
 
 | Candidate | Monthly cost | For | Against |
 |---|---|---|---|
-| AWS Lightsail with Terraform (current lean) | About US$5 | Official Terraform provider, and the same cloud 3M uses. Daily snapshots | We run Docker, TLS with Caddy and OS updates. No built-in rollback. About 3–4 extra hours |
-| Fly.io in `gru` | About US$5 | Least work. Daily volume snapshots, rollback by image, `fly.toml` in the repo | Its Terraform provider is archived |
-| Northflank in São Paulo | About US$5.50 | Always on, scheduled snapshots, one-click rollback | Less known, and no official Terraform provider |
+| **AWS Lightsail with Terraform** *(current lean)* | ~US$5 | Official Terraform provider, familiar enterprise cloud, daily snapshots | We manage Docker, Caddy TLS and OS updates; no built-in rollback; ~3–4 extra hours |
+| **Fly.io (`gru`)** | ~US$5 | Least operational work, daily volume snapshots, image-tag rollbacks, `fly.toml` in repo | Official Terraform provider is archived |
+| **Northflank (São Paulo)** | ~US$5.50 | Always-on container, scheduled snapshots, one-click rollbacks | Less widely known, no official Terraform provider |
 
-## Consequences
+## ⚖️ Consequences
 
-- \+ The SPA is served free from a CDN, and the API image runs unchanged on any candidate host.
-- \+ Same-site subdomains allow httpOnly cookie auth.
-- − Two deploy targets and two pipelines.
-- − Pages can't send security headers, so the CSP is limited to what a `<meta>` tag allows: no `frame-ancestors`.
-- − **Risk with the `.zip` TLD:** some corporate networks block `.zip` domains because they look like file names in phishing. If a reviewer's network blocks it, the app won't load there. The fallback is another domain Petri owns. The design stays the same, only the DNS names change.
+- ✅ The React SPA serves free from GitHub's global CDN, and frontend releases never disturb active SSE connections or the SQLite volume.
+- ✅ The API container image is completely portable across all three candidate hosts.
+- ✅ Same-site subdomains enable `HttpOnly` cookie auth without exposing tokens to JavaScript.
+- ⚠️ Two deployment targets and two pipelines require maintaining backward compatibility across `/api/v1`.
+- ⚠️ GitHub Pages cannot send HTTP security headers, so the `<meta>` CSP omits directives such as `frame-ancestors`.
+- ⚠️ **`.zip` TLD blocking risk.** Some corporate networks block `.zip` domains because they resemble archive filenames used in phishing. Petri owns no other domain, so this risk is accepted; if blocking occurs, a neutral domain will be purchased and only DNS records will change.
 
-## Alternatives
+## 🔀 Alternatives
 
-- **One container serving both the SPA and the API:** a single origin and a single deploy. Set aside in favor of Pages for the frontend.
-- **Render:** see Context.
-- **Railway and Koyeb:** no São Paulo region.
-- **Git flow with `develop` and `main`:** see Decision.
+| Option | Why not |
+|---|---|
+| **Single container serving both SPA and API** | Simpler single origin and single deploy, but couples frontend releases to API restarts and loses free CDN hosting. |
+| **Render** | Free tier wipes disk on deploy and idle, suffers minute-long cold starts and lacks a South American region. |
+| **Railway and Koyeb** | Neither offers a São Paulo region. |
+| **Git flow (`develop` + `main`)** | Adds a ceremony branch that deploys nowhere and catches nothing beyond PR checks into `main`. |
 
-Revisit: choose the API host by **Sunday 2026-12-20 at 12:00 BRT** at the latest. DNS, TLS and the first deploy need half a day of buffer before the deadline.
+## 🔗 Related
+
+- [Architecture](../ARCHITECTURE.md) — system topology diagram and deep-link callout.
+- [ADR-0002](0002-sqlite-single-instance.md) — persistent volume and single-instance hosting constraints.
+- [ADR-0006](0006-authentication-and-abuse-protection.md) — same-site cookie auth, CORS and `Origin` checks.
+- [Roadmap](../ROADMAP.md) — M12 (CI/Pages), M14 (API deploy) and B3 (Terraform if Lightsail is chosen).
+
+## 🔁 Revisit
+
+Choose the API host by **Sunday 2026-12-20 at 12:00 BRT** at the latest so DNS, TLS and the first production deploy have half a day of buffer before the deadline. Once chosen, update this ADR's status to `✅ Accepted`.

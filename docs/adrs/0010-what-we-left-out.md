@@ -1,32 +1,51 @@
 # ADR-0010: What we left out, and what would bring it back
 
-- Status: Accepted
-- Date: 2026-12-19
+**Status:** ✅ Accepted · **Date:** 2026-12-19
 
-## Context
+## 🎯 In short
 
-The brief rewards engineering judgment, and knowing what not to build is part of it. Each item below was considered and set aside on purpose. Each says what would change our mind.
+Every moving part in Helpdesk maps directly to a requirement or an accepted ADR. This record lists the infrastructure, architectural patterns and product features we intentionally excluded, along with the concrete trigger that would justify introducing each one later.
 
-## Decision
+## 🧭 Context
+
+Strong engineering judgment includes knowing what not to build. Under a weekend deadline for a small internal support portal, speculative infrastructure adds failure modes, operational burden and cognitive noise without solving a real problem. Recording each deliberate omission explains why the stack stays lean.
+
+## ✅ Decision
+
+We intentionally omit every item below until its listed trigger arrives.
 
 | Left out | Why | What would bring it back |
 |---|---|---|
-| Elasticsearch or OpenSearch | No full-text search is required, and a search cluster would cost more to run than the whole app | Search over thousands of tickets. Even then, SQLite's FTS5 comes first |
-| Postgres | See [ADR-0002](0002-sqlite-single-instance.md) | A second API instance |
-| Redis, message queues | Nothing is asynchronous or shared between processes | A second instance, or background work such as email notifications |
-| Kubernetes, microservices | One small service runs well as one container | Several teams deploying independently |
-| Event sourcing | See [ADR-0003](0003-ticket-workflow-and-history.md) | Rebuilding past states or replaying events into new read models |
-| Clean or hexagonal architecture | See [ADR-0007](0007-feature-sliced-architecture.md) | A second implementation behind an interface |
-| WebSockets | See [ADR-0004](0004-concurrency-and-live-updates.md) | Clients that need to send a stream, such as chat on a ticket |
-| JWT revocation, refresh tokens | See [ADR-0006](0006-authentication-and-abuse-protection.md) | Longer sessions, or a security requirement to sign users out remotely |
-| Next.js, server rendering | Internal app, so no SEO, and the brief asks for React | Public pages that search engines must index |
-| Storybook | One small app, with components covered by tests | A shared design system used by several apps |
-| Sentry, error tracking SaaS | OpenTelemetry already captures errors as traces with context | A real production rollout with on-call |
-| PostHog, product analytics | A prototype with no product questions to answer yet | Measuring adoption after rollout |
-| Internationalization | Short on time, and the team works in English | A rollout to Portuguese- or Spanish-speaking users |
-| Comments, attachments, SLAs, notifications | Not in the brief | Each is a natural next feature, listed under Later in [ROADMAP.md](../ROADMAP.md) |
+| **Elasticsearch or OpenSearch** | No full-text search is required, and a search cluster would cost more to run than the entire app. | Full-text search over thousands of tickets — and SQLite FTS5 still comes first. |
+| **Postgres** | Unneeded server while one instance handles the load ([ADR-0002](0002-sqlite-single-instance.md)). | Requiring a second API instance. |
+| **Redis and message queues** | Nothing is asynchronous or shared across processes. | A second API instance or background jobs such as outbound email notifications. |
+| **Kubernetes and microservices** | One focused service runs cleanly in a single container. | Multiple teams deploying independent services. |
+| **Event sourcing** | Append-only `ticket_events` already delivers history and auditability without replay machinery ([ADR-0003](0003-ticket-workflow-and-history.md)). | Need to rebuild historical states or project events into new read models. |
+| **Clean or hexagonal architecture** | One database and one HTTP interface leave nothing to swap behind ports ([ADR-0007](0007-feature-sliced-architecture.md)). | A second concrete implementation behind an interface. |
+| **WebSockets** | Updates flow one way from server to client ([ADR-0004](0004-concurrency-and-live-updates.md)). | Bidirectional client streams such as live chat on a ticket. |
+| **JWT revocation and refresh tokens** | Short 8-hour `HttpOnly` cookies suffice for an internal prototype ([ADR-0006](0006-authentication-and-abuse-protection.md)). | Longer session lifetimes or a security requirement to sign users out remotely. |
+| **Next.js and server rendering** | Internal tool with no SEO requirement, and the brief asks for React ([ADR-0008](0008-frontend-stack-and-api-contract.md)). | Public pages that search engines must index. |
+| **Storybook** | One small app whose components are verified by Vitest and Testing Library. | A shared design system consumed across multiple apps. |
+| **Sentry (error-tracking SaaS)** | OpenTelemetry already records errors with trace context. | Production rollout with on-call alerting. |
+| **PostHog (product analytics)** | Prototype with no product adoption questions yet. | Measuring feature adoption after launch. |
+| **Internationalization (i18n)** | Tight timeline and English working UI. | Rollout to Portuguese- or Spanish-speaking teams. |
+| **Comments, attachments, SLAs, notifications** | Absent from the brief. | Natural next features tracked in the Later section of [ROADMAP.md](../ROADMAP.md). |
 
-## Consequences
+## ⚖️ Consequences
 
-- \+ Every moving part in the system answers a requirement in [REQUIREMENTS.md](../REQUIREMENTS.md) or an ADR.
-- − Some reviewers may expect one of these. This table is the answer.
+- ✅ Every dependency and service in the architecture answers a concrete requirement in [REQUIREMENTS.md](../REQUIREMENTS.md) or an ADR.
+- ✅ Clear exit criteria prevent both premature complexity now and architectural dead ends later.
+- ⚠️ A reviewer expecting enterprise components (such as Postgres, Redis or OIDC) might question their absence; this record provides the rationale up front.
+
+## 🔀 Alternatives
+
+| Option | Why not |
+|---|---|
+| **Add popular infrastructure speculatively** | Inflates setup time, hosting cost and failure surface without improving the product under the actual workload. |
+| **Omit these items without documenting them** | Leaves readers guessing whether an omission was deliberate engineering judgment or an oversight. |
+
+## 🔗 Related
+
+- [Requirements](../REQUIREMENTS.md) — scope boundaries and explicit assumptions.
+- [Roadmap](../ROADMAP.md) — Later list capturing deferred product and platform work.
+- [ADRs index](README.md) — full list of positive architectural choices.

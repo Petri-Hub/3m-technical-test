@@ -1,39 +1,62 @@
 # ADR-0003: Ticket workflow and an append-only history
 
-- Status: Accepted
-- Date: 2026-12-19
+**Status:** ✅ Accepted · **Date:** 2026-12-19
 
-## Context
+## 🎯 In short
 
-FR-4 defines the workflow Open → In progress → Resolved → Closed, and FR-5 asks for the status history. The brief says nothing about moving backwards or about who owns a ticket. Event sourcing was proposed as the way to keep the history.
+Allowed ticket status transitions live in a single transition table covering `OPEN → IN_PROGRESS → RESOLVED → CLOSED` plus reopen (`RESOLVED → IN_PROGRESS`). Only `OPEN → IN_PROGRESS` claims and assigns the ticket, while an append-only `ticket_events` table records `CREATED` and `STATUS_CHANGED` events in the same transaction as every state change.
 
-## Decision
+## 🧭 Context
 
-**The workflow is a transition table in one module**, the only place transitions are defined:
+FR-4 specifies the workflow Open → In progress → Resolved → Closed, and FR-5 requires a status history on the detail view. The brief leaves backward moves, reopening, assignment and closure rules open. Event sourcing was also considered for maintaining history.
 
-| From | To | When |
+## ✅ Decision
+
+```mermaid
+stateDiagram-v2
+    [*] --> OPEN : CREATED (reporter)
+    OPEN --> IN_PROGRESS : Claim (SUPPORT, sets assignee)
+    IN_PROGRESS --> RESOLVED : Resolve (SUPPORT)
+    RESOLVED --> CLOSED : Close (SUPPORT)
+    RESOLVED --> IN_PROGRESS : Reopen (SUPPORT, keeps assignee)
+    CLOSED --> [*]
+```
+
+- **Single transition table.** All allowed edges live in one backend module (`features/tickets/workflow.py`):
+
+| From | To | Rule |
 |---|---|---|
-| `OPEN` | `IN_PROGRESS` | An agent takes the ticket and becomes its assignee |
-| `IN_PROGRESS` | `RESOLVED` | The agent believes the problem is fixed |
-| `RESOLVED` | `CLOSED` | The resolution is confirmed |
-| `RESOLVED` | `IN_PROGRESS` | Reopen: the fix didn't work |
+| `OPEN` | `IN_PROGRESS` | Support agent claims the ticket and becomes its `assignee` |
+| `IN_PROGRESS` | `RESOLVED` | Any support agent marks the issue fixed |
+| `RESOLVED` | `CLOSED` | Any support agent closes the ticket; terminal state |
+| `RESOLVED` | `IN_PROGRESS` | Reopen: any support agent resumes work; existing `assignee` stays unchanged |
 
-- `CLOSED` is final. A recurring problem gets a new ticket.
-- Only `SUPPORT` users change status. Moving a ticket to `IN_PROGRESS` assigns it to the agent who moved it, which is how a ticket gets claimed ([ADR-0004](0004-concurrency-and-live-updates.md)).
+- **Creation and role permissions.** Both `EMPLOYEE` and `SUPPORT` users may create tickets, and the creator becomes the `reporter`. Any `SUPPORT` user may execute any allowed transition. `CLOSED` is final; a recurring issue gets a new ticket.
+- **Assignment semantics.** Only `OPEN → IN_PROGRESS` sets `assignee_id` to the acting agent. Reopening from `RESOLVED` to `IN_PROGRESS` preserves the existing `assignee_id`.
+- **Append-only `ticket_events` log.** Records `ticket_id`, `type` (`CREATED` or `STATUS_CHANGED`), `from_status` (`null` on `CREATED`), `to_status`, `actor_id` and `occurred_at` in UTC. Events are written in the same transaction as the `tickets` mutation and are never updated or deleted. The `tickets` row remains the source of truth for current state.
 
-**History is an append-only `ticket_events` table**: ticket, event type (`CREATED`, `STATUS_CHANGED`, `ASSIGNED`), previous and new status, actor, and time in UTC. Each event is written in the same transaction as the change it records, and events are never updated or deleted. The `tickets` row remains the source of truth for the current state.
+## ⚖️ Consequences
 
-## Consequences
+- ✅ The detail screen gets a complete audit trail — who changed what and when, plus time spent in each status from gaps between consecutive events.
+- ✅ The entire state machine fits in one small table covered 100% by unit tests.
+- ✅ Keeping `tickets` as current state avoids event-sourcing replay machinery while delivering identical history.
+- ⚠️ Every creation or transition writes two rows; both execute inside one `BEGIN IMMEDIATE` transaction owned exclusively by the ticket service.
 
-- \+ The detail view gets the full history: who did what and when, and how long the ticket sat in each status, from the gap between consecutive events.
-- \+ An audit trail comes for free, and the same events feed live updates.
-- \+ The rules sit in one small table that unit tests cover completely.
-- − Every change writes two rows. Both go in one transaction, and the ticket service is the only writer of either table.
+## 🔀 Alternatives
 
-## Alternatives
+| Option | Why not |
+|---|---|
+| **Event sourcing** | Rebuilding state from events adds projections, replay pipelines, schema versioning and snapshots without solving any requirement an append-only log misses. |
+| **Strictly linear workflow** | Matches the brief's arrows literally, but leaves no way to handle a fix that did not work. |
+| **Unrestricted transitions** | Maximum flexibility, but undermines the brief's requirement for a defined workflow. |
 
-- **Event sourcing**, where the current state is rebuilt from events: it brings projections, replays, event versioning and snapshots. An append-only log next to the current state gives the same history and audit trail without that machinery.
-- **Strictly linear:** exactly the brief's arrows, but it has no answer for a fix that didn't work.
-- **Any move allowed:** flexible, but then the "defined workflow" in the brief means nothing.
+## 🔗 Related
 
-Revisit: letting employees confirm or reject a resolution before it closes is a natural next step, in [ROADMAP.md](../ROADMAP.md) under Later.
+- [Requirements](../REQUIREMENTS.md) — FR-4, FR-5 and workflow assumptions.
+- [Data](../DATA.md) — `tickets` and `ticket_events` column definitions.
+- [ADR-0004](0004-concurrency-and-live-updates.md) — version checks on claims and transitions.
+- [Roadmap](../ROADMAP.md) — Later items for resolution confirmation and reassignment.
+
+## 🔁 Revisit
+
+Letting employees confirm or reject a resolution before a ticket moves to `CLOSED`, and allowing agents to reassign tickets, are tracked in the Later section of [ROADMAP.md](../ROADMAP.md).
