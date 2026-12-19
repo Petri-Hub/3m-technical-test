@@ -20,29 +20,37 @@
 ## How it works
 
 ```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> Open: employee opens it
+  Open --> InProgress: agent claims it
+  InProgress --> Resolved: agent resolves it
+  Resolved --> InProgress: fix didn't hold
+  Resolved --> Closed: agent closes it
+  Closed --> [*]
+  InProgress: In progress
+```
+
+**A ticket moves through four statuses.** An employee opens a ticket with a title, description, category and priority, and it starts as Open. A support agent claims it, which moves it to In progress and makes them its assignee, then resolves it and finally closes it. A resolved ticket can go back to In progress if the fix didn't hold, and a closed one is final. Every move is recorded in the ticket's history with who made it and when.
+
+**Each side sees what it needs.** Employees see only the tickets they opened. Support agents see the whole queue, filter and sort it, and are the only ones who change a ticket's status. Both sign in with an email and password, and a demo mode signs in with one click.
+
+```mermaid
 flowchart LR
   people["Employees and<br/>support agents"]
   web["Web app<br/>React 19 on GitHub Pages"]
   api["API<br/>FastAPI, one process"]
-  db[("SQLite<br/>one file, WAL mode")]
+  db[("SQLite<br/>one file")]
 
   people -- "HTTPS" --> web
   web -- "REST, session cookie" --> api
-  api -. "ids of changed tickets, SSE" .-> web
+  api -. "live changes, SSE" .-> web
   api -- "reads and writes" --> db
 ```
 
-**Two agents can claim the same ticket in the same second, and exactly one wins.** Each sends the ticket version it saw, the database applies only the first update, and the second agent gets a `409` naming who took the ticket, so their screen rolls back. Every other open screen receives the change over the live stream and refetches. [ARCHITECTURE.md](docs/ARCHITECTURE.md) shows the system in C4 views.
+**The web app is a static React app, and everything else happens in the API.** The browser loads the app from GitHub Pages and calls a REST API built with FastAPI. The API checks who is asking, applies the workflow rules and keeps every user, ticket and history entry in one SQLite file. [API.md](docs/API.md) lists the endpoints.
 
-The REST API, under `/api/v1`, with every error as RFC 9457 Problem Details ([API.md](docs/API.md)):
-
-```text
-POST /auth/register · /auth/login · /auth/logout · /auth/demo-sign-in    GET /auth/me
-GET  /tickets?status=&category=&priority=&sort=&order=&cursor=           POST /tickets
-GET  /tickets/{id}           ticket and its full history
-POST /tickets/{id}/transitions   { "to_status": "IN_PROGRESS", "version": 3 }
-GET  /events                 live stream of ticket changes
-```
+**Everyone works on the same live queue.** When a ticket changes, the API tells every open screen over a live stream, and each one reloads what it shows. If two agents claim the same ticket at once, the first one wins and the second is told who took it, so nobody works a ticket twice. [ARCHITECTURE.md](docs/ARCHITECTURE.md) goes deeper, in C4 views.
 
 ## Getting started
 
@@ -63,22 +71,20 @@ make e2e    # browser tests against the running stack
 
 ## Trade-offs
 
-Each row links to its decision record, with the alternatives and what would change our mind.
+| We chose | Over | Because | What it costs | Decision record |
+|---|---|---|---|---|
+| **SQLite on one instance** | Postgres | A small company's tickets fit in one file, with no database server to run | One host and one writer at a time, and none of Postgres' extensions | [0002-sqlite-single-instance.md](docs/adrs/0002-sqlite-single-instance.md) |
+| **FastAPI** | Django, Flask | Typed models give the validation and the API contract from the same code, and async suits live streams | No admin, auth or ORM in the box, so we pick and wire those ourselves | [0001-backend-framework.md](docs/adrs/0001-backend-framework.md) |
+| **Optimistic locking** | Locking a ticket while someone views it | Nothing to lock, expire or clean up | A conflict shows up only after the agent acts, so the UI has to roll back | [0004-concurrency-and-live-updates.md](docs/adrs/0004-concurrency-and-live-updates.md) |
+| **Live updates over SSE** | WebSockets, polling | Updates only flow from server to browser, over plain HTTP | An open connection per tab, and the API stays one process | [0004-concurrency-and-live-updates.md](docs/adrs/0004-concurrency-and-live-updates.md) |
+| **Append-only history** | Event sourcing | A full audit trail without rebuilding state from events | A ticket can't be replayed into its past states | [0003-ticket-workflow-and-history.md](docs/adrs/0003-ticket-workflow-and-history.md) |
+| **Integer ids and cursor pages** | UUIDs, page numbers | `#1042` is what people say, and pages stay stable while tickets arrive | Ids hint at how many tickets exist, and there's no jumping to page 7 | [0005-identifiers-and-pagination.md](docs/adrs/0005-identifiers-and-pagination.md) |
+| **A token in an httpOnly cookie** | Server sessions | No session store to run | A session can't be ended before it expires | [0006-authentication-and-abuse-protection.md](docs/adrs/0006-authentication-and-abuse-protection.md) |
+| **A client generated from the API contract** | A hand-written client | The web app can't drift from the API | One more build step, and generated code in diffs | [0008-frontend-stack-and-api-contract.md](docs/adrs/0008-frontend-stack-and-api-contract.md) |
+| **Separate hosting for web and API** | One container | A UI release never restarts the API | Two deploys that must stay compatible | [0009-hosting-and-delivery.md](docs/adrs/0009-hosting-and-delivery.md) |
+| **Feature slices** | Clean or hexagonal architecture | Nothing to swap, so no interfaces to maintain | Some thin files in small features | [0007-feature-sliced-architecture.md](docs/adrs/0007-feature-sliced-architecture.md) |
 
-| We chose | Over | Because | What it costs |
-|---|---|---|---|
-| [**SQLite on one instance**](docs/adrs/0002-sqlite-single-instance.md) | Postgres | A small company's tickets fit one file, there is no server to run, and tests use the real engine | One writer at a time and one host; backups need `VACUUM INTO`, since copying a live file can corrupt it |
-| [**FastAPI**](docs/adrs/0001-backend-framework.md) | Django, Flask | Typed models give validation and the OpenAPI contract from one source, and async holds open streams cheaply | No built-in auth, admin or structure, and async SQLAlchemy needs every load spelled out |
-| [**Optimistic locking**](docs/adrs/0004-concurrency-and-live-updates.md) | Locking a ticket while someone views it | No locks to expire or clean up after closed tabs | The UI must roll back and explain every conflict |
-| [**Live updates over SSE, ids only**](docs/adrs/0004-concurrency-and-live-updates.md) | WebSockets, polling | Updates flow one way, and clients refetch through the normal API, so authorization lives in one place | Each change triggers a refetch in every open tab, and the in-memory broker ties us to one process |
-| [**Append-only history**](docs/adrs/0003-ticket-workflow-and-history.md) | Event sourcing | A full audit trail and time in each status, without replaying events | Current state and history are separate writes that must share one transaction |
-| [**Integer ids and cursor pages**](docs/adrs/0005-identifiers-and-pagination.md) | UUIDs, offset pages | `#1042` is what people say out loud, and pages stay stable while tickets arrive | Signed-in users can estimate the ticket count, and there's no "jump to page 7" |
-| [**A stateless token in an httpOnly cookie**](docs/adrs/0006-authentication-and-abuse-protection.md) | Server sessions | No session store, and page scripts can't read the token | No revocation, and role changes wait up to 8 hours; web and API must share a parent domain |
-| [**A client generated from the API contract**](docs/adrs/0008-frontend-stack-and-api-contract.md) | A hand-written client | Types, form validation and test mocks can't drift from the API | Generated code in every contract diff, and the live stream's client stays hand-written |
-| [**Separate hosting for web and API**](docs/adrs/0009-hosting-and-delivery.md) | One container serving both | A UI release never restarts the API | CORS and Origin checks, a CSP limited to a meta tag, and deep links that load through a `404.html` copy |
-| [**Feature slices**](docs/adrs/0007-feature-sliced-architecture.md) | Clean or hexagonal architecture | Nothing sits behind an interface waiting to be swapped | Some thin files in small features |
-
-Kubernetes, Redis, Elasticsearch and other things we left out on purpose, with what would bring each back, are in the [what we left out](docs/adrs/0010-what-we-left-out.md) record.
+Kubernetes, Redis, Elasticsearch and the other things we left out on purpose, with what would bring each back, are in [0010-what-we-left-out.md](docs/adrs/0010-what-we-left-out.md).
 
 ## Assumptions
 
