@@ -57,7 +57,7 @@ flowchart LR
 | Id | Status | Package | Depends on | Owner |
 |---|---|---|---|---|
 | **R1** | ✔️ | Adversarial review of the plan (requirements, ADRs, roadmap); fixes applied across `docs/` | — | Gemini Carbon, then Opus and Petri |
-| **D1** | ⏳ | 🎨 Design direction: write `docs/DESIGN.md` (visual style, theme tokens, light and dark modes) | — | Petri and Opus (before M2) |
+| **D1** | ✔️ | 🎨 Design direction: write `docs/DESIGN.md` (visual style, theme tokens, light and dark modes) | — | Petri and Opus (before M2) |
 | **M0** | ⏳ | Repository bootstrap: git, GitHub, `AGENTS.md`, Makefile, editor settings | — | Opus |
 | **M1** | ⏳ | API skeleton: `uv` project, app factory, settings, SQLite engine and pragmas, Alembic, `/health`, Problem Details, ruff, mypy, pytest, `import-linter`, Dockerfile | M0 | Neon |
 | **M2** | ⏳ | Web skeleton: Vite, React 19, strict TypeScript, React Compiler, Tailwind v4, shadcn theme from `docs/DESIGN.md`, TanStack Router and Query, ESLint with boundaries, Prettier, Vitest with MSW, Orval config | M0, D1 | Neon |
@@ -102,7 +102,7 @@ gantt
 
     section Planning
     Requirements, decisions, review   :done, plan, 2026-12-19 15:50, 2026-12-19 19:00
-    Design direction (D1)             :d1, 2026-12-19 19:00, 45m
+    Design direction (D1)             :done, d1, 2026-12-19 19:00, 45m
 
     section Main · Saturday
     Bootstrap (M0)                    :m0, 2026-12-19 19:00, 30m
@@ -141,7 +141,6 @@ gantt
 |---|---|---|
 | **API host:** AWS Lightsail with Terraform (current lean), Fly.io or Northflank | Sunday 2026-12-20, 12:00 BRT | [Hosting and delivery](adrs/0009-hosting-and-delivery.md) |
 | **Final subdomain names:** working names are `helpdesk-web.petri.zip` and `helpdesk-api.petri.zip` (`.zip` risk accepted unless a neutral domain is purchased) | Before API deploy | [Hosting and delivery](adrs/0009-hosting-and-delivery.md) |
-| **Design direction:** visual style and light/dark tokens for `docs/DESIGN.md` | Before web skeleton | `docs/DESIGN.md` |
 | **Reviewer model:** model chosen for the adversarial code review before release | Before code review and QA | Final QA |
 
 ## 🔁 Later
