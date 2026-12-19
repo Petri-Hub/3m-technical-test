@@ -2,7 +2,7 @@
 
 ## 🎯 In short
 
-Helpdesk stores all state in three SQLite tables (`users`, `tickets` and `ticket_events`) inside a single database file on a persistent volume. Every primary key is a sequential integer, tickets carry an optimistic-lock `version` column, and every status change appends an immutable event row in the same transaction. All timestamps are stored in UTC and formatted in the viewer's local time in the browser.
+> Helpdesk stores all state in three SQLite tables (`users`, `tickets` and `ticket_events`) inside a single database file on a persistent volume. Every primary key is a sequential integer, tickets carry an optimistic-lock `version` column, and every status change appends an immutable event row in the same transaction. All timestamps are stored in UTC and formatted in the viewer's local time in the browser.
 
 ## 🗄️ Entity-relationship diagram
 

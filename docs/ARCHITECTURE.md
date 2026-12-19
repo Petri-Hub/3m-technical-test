@@ -2,7 +2,7 @@
 
 ## 🎯 In short
 
-Helpdesk is an internal portal where employees open support tickets and the support team works them through a fixed workflow. A React app served as static files from GitHub Pages talks to one FastAPI service, which keeps everything in a single SQLite file. The views below follow the C4 model, zooming in from who uses the system to what runs inside the API.
+> Helpdesk is an internal portal where employees open support tickets and the support team works them through a fixed workflow. A React app served as static files from GitHub Pages talks to one FastAPI service, which keeps everything in a single SQLite file. The views below follow the C4 model, zooming in from who uses the system to what runs inside the API.
 
 ## 🧭 System context
 

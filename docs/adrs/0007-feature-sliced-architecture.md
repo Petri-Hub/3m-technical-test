@@ -4,7 +4,7 @@
 
 ## 🎯 In short
 
-Both `api/` and `web/` are organized by feature (`auth` and `tickets`) rather than technical layer, with import rules enforced automatically by `import-linter` and `eslint-plugin-boundaries`. `core/security.py` decodes the session JWT into a stateless `Principal` without importing any feature or touching the database.
+> Both `api/` and `web/` are organized by feature (`auth` and `tickets`) rather than technical layer, with import rules enforced automatically by `import-linter` and `eslint-plugin-boundaries`. `core/security.py` decodes the session JWT into a stateless `Principal` without importing any feature or touching the database.
 
 ## 🧭 Context
 

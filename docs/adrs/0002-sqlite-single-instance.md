@@ -4,7 +4,7 @@
 
 ## 🎯 In short
 
-Helpdesk persists all data in a single SQLite file on a persistent volume in WAL mode, owned by one API process. Every write transaction starts with `BEGIN IMMEDIATE` to avoid `SQLITE_BUSY_SNAPSHOT` errors on concurrent claims, and startup runs a `VACUUM INTO` backup before applying Alembic migrations.
+> Helpdesk persists all data in a single SQLite file on a persistent volume in WAL mode, owned by one API process. Every write transaction starts with `BEGIN IMMEDIATE` to avoid `SQLITE_BUSY_SNAPSHOT` errors on concurrent claims, and startup runs a `VACUUM INTO` backup before applying Alembic migrations.
 
 ## 🧭 Context
 

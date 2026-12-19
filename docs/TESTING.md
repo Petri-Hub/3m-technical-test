@@ -2,7 +2,7 @@
 
 ## 🎯 In short
 
-This document defines the testing strategy and assigns each risk to the cheapest test layer that catches it reliably. Unit, integration and frontend component tests run under `make check` locally and on every pull request in CI. End-to-end Playwright tests are on the main track because they are the only layer that connects the real SPA to the real API.
+> This document defines the testing strategy and assigns each risk to the cheapest test layer that catches it reliably. Unit, integration and frontend component tests run under `make check` locally and on every pull request in CI. End-to-end Playwright tests are on the main track because they are the only layer that connects the real SPA to the real API.
 
 ## 🧪 Test levels
 

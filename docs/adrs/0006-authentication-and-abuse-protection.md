@@ -4,7 +4,7 @@
 
 ## 🎯 In short
 
-Helpdesk uses email-and-password accounts with Argon2id hashes, stateless 8-hour `HS256` JWT sessions in `HttpOnly; SameSite=Strict` cookies, strict CORS plus `Origin` header checks on every mutation, and in-memory rate limits across all auth endpoints. Demo sign-in is off by default in code and enabled only via `DEMO_MODE=true` in Docker Compose, `.env.example` and the hosted demo.
+> Helpdesk uses email-and-password accounts with Argon2id hashes, stateless 8-hour `HS256` JWT sessions in `HttpOnly; SameSite=Strict` cookies, strict CORS plus `Origin` header checks on every mutation, and in-memory rate limits across all auth endpoints. Demo sign-in is off by default in code and enabled only via `DEMO_MODE=true` in Docker Compose, `.env.example` and the hosted demo.
 
 ## 🧭 Context
 
