@@ -58,7 +58,7 @@ sequenceDiagram
 
 ## 🔗 Related
 
-- [API](../API.md) — `/api/v1/tickets/{id}/transitions`, `/problems/version-conflict` and `/api/v1/events` format.
-- [Architecture](../ARCHITECTURE.md) — end-to-end sequence diagram of a status transition.
-- [SQLite on one instance](0002-sqlite-single-instance.md) — `BEGIN IMMEDIATE` write serialization and single-instance invariant.
-- [Workflow and history](0003-ticket-workflow-and-history.md) — workflow edges and claim semantics.
+- [API.md](../API.md) — `/api/v1/tickets/{id}/transitions`, `/problems/version-conflict` and `/api/v1/events` format.
+- [ARCHITECTURE.md](../ARCHITECTURE.md) — End-to-end sequence diagram of a status transition.
+- [0002-sqlite-single-instance.md](0002-sqlite-single-instance.md) — `BEGIN IMMEDIATE` write serialization and single-instance invariant.
+- [0003-ticket-workflow-and-history.md](0003-ticket-workflow-and-history.md) — Workflow edges and claim semantics.

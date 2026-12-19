@@ -53,7 +53,7 @@ What we do, stated plainly with bold lead-ins.
 
 ## 🔗 Related
 
-- [Doc](../ARCHITECTURE.md) — why it connects.
+- [ARCHITECTURE.md](../ARCHITECTURE.md) — Why it connects.
 
 ## 🔁 Revisit
 
@@ -62,6 +62,6 @@ Optional: what metric, event or date makes us look at this again.
 
 ## 🔗 Related
 
-- [Writing guide](../WRITING.md) — formatting rules, emoji legend and prose standards.
-- [Architecture](../ARCHITECTURE.md) — high-level system view summarizing these decisions.
-- [Roadmap](../ROADMAP.md) — open decisions and delivery timeline.
+- [WRITING.md](../WRITING.md) — Formatting rules, emoji legend and prose standards.
+- [ARCHITECTURE.md](../ARCHITECTURE.md) — High-level system view summarizing these decisions.
+- [ROADMAP.md](../ROADMAP.md) — Open decisions and delivery timeline.

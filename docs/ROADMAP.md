@@ -167,8 +167,8 @@ Out of scope for this deadline. These items feed the README's "what we would imp
 
 ## 🔗 Related
 
-- [Requirements](REQUIREMENTS.md) — scope and deliverables driving the main track.
-- [Architecture](ARCHITECTURE.md) — system layout and quality gates enforced on every PR.
-- [Data](DATA.md) — schema and seed dataset specification.
-- [Testing](TESTING.md) — test layers for end-to-end, load and schema-fuzzing checks.
-- [ADRs](adrs/README.md) — decisions governing each package.
+- [REQUIREMENTS.md](REQUIREMENTS.md) — Scope and deliverables driving the main track.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — System layout and quality gates enforced on every PR.
+- [DATA.md](DATA.md) — Schema and seed dataset specification.
+- [TESTING.md](TESTING.md) — Test layers for end-to-end, load and schema-fuzzing checks.
+- [adrs/README.md](adrs/README.md) — Decisions governing each package.

@@ -143,8 +143,8 @@ The seed script populates a lived-in workspace so anyone opening the local or ho
 
 ## 🔗 Related
 
-- [Architecture](ARCHITECTURE.md) — high-level system diagram and data overview.
-- [API](API.md) — request models, query parameters and response shapes backed by these tables.
-- [SQLite on one instance](adrs/0002-sqlite-single-instance.md) — SQLite pragmas, `BEGIN IMMEDIATE` and Postgres migration path.
-- [Workflow and history](adrs/0003-ticket-workflow-and-history.md) — workflow state machine and append-only `ticket_events`.
-- [Ids and pagination](adrs/0005-identifiers-and-pagination.md) — integer primary keys, priority ranks and keyset cursor pagination.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — High-level system diagram and data overview.
+- [API.md](API.md) — Request models, query parameters and response shapes backed by these tables.
+- [0002-sqlite-single-instance.md](adrs/0002-sqlite-single-instance.md) — SQLite pragmas, `BEGIN IMMEDIATE` and Postgres migration path.
+- [0003-ticket-workflow-and-history.md](adrs/0003-ticket-workflow-and-history.md) — Workflow state machine and append-only `ticket_events`.
+- [0005-identifiers-and-pagination.md](adrs/0005-identifiers-and-pagination.md) — Integer primary keys, priority ranks and keyset cursor pagination.

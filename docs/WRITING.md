@@ -9,8 +9,8 @@ This guide defines how documentation in this repository is written, formatted an
 - **Open with "🎯 In short".** Every document begins with its H1 title followed by a short `## 🎯 In short` paragraph of two to four plain sentences stating what the document covers and its main conclusions, before any table or list.
 - **Lead with bold phrases.** Start list items and short paragraphs with a bold phrase that summarizes the rest of the point. Example: **One instance on purpose.** SQLite, the event broker and the rate limiter all assume one process.
 - **Keep prose plain and direct.** Write natural English with short sentences and active voice. Put one idea in each paragraph. Skip marketing words, filler phrases and exclamation marks.
-- **Say what things are, not their ids.** Prose names the thing ('the end-to-end tests', 'the hosting decision'), never a package, requirement or record id. Ids appear only in the roadmap tables and charts, the requirement tables, the ADR index and ADR titles. Links to decision records use the record's short name as text.
-- **Group cross-references at the bottom.** Place links to other documents in a `## 🔗 Related` section at the end of the file instead of scattering them across sentences. Keep an inline link only when a sentence cannot stand without it.
+- **Say what things are, not their ids.** Prose names the thing ('the end-to-end tests', 'the hosting decision'), never a package, requirement or record id. Ids appear only in the roadmap tables and charts, the requirement tables, the ADR index and ADR titles. In prose, links to decision records use the record's short name as text; Related sections use file names.
+- **Group cross-references at the bottom.** Place links to other documents in a `## 🔗 Related` section at the end of the file instead of scattering them across sentences. Keep an inline link only when a sentence cannot stand without it. Each entry starts with the file name as the link text, then what the reader finds there: `- [ARCHITECTURE.md](ARCHITECTURE.md) — System overview.` Capitalised docs come first, then decision records.
 - **AGENTS.md is the exception.** It is a terse operating manual: it keeps the opening summary but skips heading emojis.
 - **Use tech badges in the stack overview.** In `ARCHITECTURE.md`, show each stack technology as a shields.io badge with its simple-icons logo (for example, `![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)`), followed by one line stating its role here.
 
@@ -104,7 +104,7 @@ What we do, stated plainly with bold lead-ins.
 
 ## 🔗 Related
 
-- [Related doc](../ARCHITECTURE.md) — why it connects.
+- [ARCHITECTURE.md](../ARCHITECTURE.md) — Why it connects.
 
 ## 🔁 Revisit
 
@@ -126,6 +126,6 @@ Before committing a documentation change, verify each item.
 
 ## 🔗 Related
 
-- [ADRs index](adrs/README.md) — decision register and copy-ready ADR template.
-- [Glossary](GLOSSARY.md) — shared domain and technical vocabulary used across all docs.
-- [Architecture](ARCHITECTURE.md) — system overview applying these conventions.
+- [adrs/README.md](adrs/README.md) — Decision register and copy-ready ADR template.
+- [GLOSSARY.md](GLOSSARY.md) — Shared domain and technical vocabulary used across all docs.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — System overview applying these conventions.

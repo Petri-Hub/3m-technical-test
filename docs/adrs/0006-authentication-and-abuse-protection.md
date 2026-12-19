@@ -67,7 +67,7 @@ sequenceDiagram
 
 ## 🔗 Related
 
-- [API](../API.md) — auth endpoints, cookie headers, `Origin` check and Problem Details types.
-- [SQLite on one instance](0002-sqlite-single-instance.md) — single-instance assumption behind in-memory rate limiting.
-- [Feature slices](0007-feature-sliced-architecture.md) — stateless `Principal` dependencies in `core/security.py`.
-- [Hosting and delivery](0009-hosting-and-delivery.md) — same-site subdomain topology enabling cookie auth.
+- [API.md](../API.md) — Auth endpoints, cookie headers, `Origin` check and Problem Details types.
+- [0002-sqlite-single-instance.md](0002-sqlite-single-instance.md) — Single-instance assumption behind in-memory rate limiting.
+- [0007-feature-sliced-architecture.md](0007-feature-sliced-architecture.md) — Stateless `Principal` dependencies in `core/security.py`.
+- [0009-hosting-and-delivery.md](0009-hosting-and-delivery.md) — Same-site subdomain topology enabling cookie auth.
