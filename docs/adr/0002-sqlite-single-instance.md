@@ -10,6 +10,7 @@ The brief allows any database, or even files, as long as the choice is justified
 ## Decision
 
 - **SQLite**, stored as one file on a persistent volume, with `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000` and `synchronous=NORMAL`.
+- **Connection pooling stays simple.** SQLite runs in-process, so opening a connection costs almost nothing and a pool buys little. What matters is that every new connection gets the pragmas above, applied in the pool's connect event.
 - **Exactly one API process owns the file.** This is deliberate, and other decisions rely on it: the live-update broker ([ADR-0004](0004-concurrency-and-live-updates.md)) and the rate limiter ([ADR-0006](0006-authentication-and-abuse-protection.md)) keep their state in memory.
 - **Indexes match the list queries**, filtering by status and sorting by date or priority ([ADR-0005](0005-identifiers-and-pagination.md)). Writes get slightly slower in exchange, which suits a read-heavy app.
 
@@ -27,6 +28,7 @@ The brief allows any database, or even files, as long as the choice is justified
 ## Alternatives
 
 - **Postgres:** the right choice once there are several instances. Until then it's a server to run with nothing gained, and the ORM keeps the move cheap.
+- **MongoDB:** one document per ticket with its history embedded would fit the detail view. But filtering by reporter and assignee, and keeping users consistent across tickets, are relational problems, and it's another server to run.
 - **JSON files:** no transactions, no safe concurrent writes and no indexes. We would end up rebuilding a database by hand.
 - **A search engine** such as Elasticsearch: see [ADR-0010](0010-what-we-left-out.md).
 

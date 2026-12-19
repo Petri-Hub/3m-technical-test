@@ -12,7 +12,7 @@ What we build, in what order, and who builds it. Deadline: **Sunday 2026-12-20, 
 
 | Id | Package | Depends on | Owner |
 |---|---|---|---|
-| R1 | Adversarial review of the plan: requirements, ADRs, this roadmap. Keep, cut or change before code starts | — | Reviewer model, then Opus and Petri |
+| R1 | Adversarial review of the plan: requirements, ADRs, this roadmap. Keep, cut or change before code starts | — | Gemini Carbon, then Opus and Petri |
 | M0 | Repository bootstrap: git, GitHub, `AGENTS.md`, `CLAUDE.md`, Makefile, editor settings | — | Opus |
 | M1 | API skeleton: uv project, app factory, settings, SQLite engine and pragmas, Alembic, `/health`, Problem Details, ruff, mypy, pytest, import-linter, Dockerfile | M0 | Neon |
 | M2 | Web skeleton: Vite, React 19, strict TypeScript, React Compiler, Tailwind v4, shadcn theme with dark mode, TanStack Router and Query, ESLint with boundaries, Prettier, Vitest with MSW, Orval config | M0 | Neon |
@@ -39,6 +39,7 @@ What we build, in what order, and who builds it. Deadline: **Sunday 2026-12-20, 
 | B2 | Playwright smoke tests (create a ticket, move its status, see the history) run in CI against Docker Compose | M9 | Neon |
 | B3 | Kanban board: drag and drop that follows the state machine, with paginated columns | M9 | Neon |
 | B4 | Terraform for the API host, only if AWS Lightsail is chosen | [ADR-0009](adr/0009-hosting-and-delivery.md) | Neon |
+| B5 | Schemathesis fuzzing of every endpoint from the OpenAPI document, as described in [TESTING.md](TESTING.md). Docs: <https://schemathesis.readthedocs.io> | M4, M5 | Neon |
 
 ## Timeline
 
@@ -72,7 +73,6 @@ Not for this deadline. These feed the README's "what we would improve with more 
 | Decision | Needed by | Where |
 |---|---|---|
 | API host: AWS Lightsail with Terraform (current lean), Fly.io or Northflank | Sunday 12:00 | [ADR-0009](adr/0009-hosting-and-delivery.md) |
-| Final subdomain names, and the fallback if the `.zip` TLD is blocked | M14 | [ADR-0009](adr/0009-hosting-and-delivery.md) |
-| Product name shown in the UI (working name: Helpdesk) | M2 | — |
+| Final subdomain names. There's no fallback domain, so the `.zip` risk is accepted unless we buy one | M14 | [ADR-0009](adr/0009-hosting-and-delivery.md) |
 | Visual direction for `docs/DESIGN.md` | M2 | — |
-| The model and scope for the adversarial reviews | R1 | — |
+| The model for the code review before release | R2 | — |

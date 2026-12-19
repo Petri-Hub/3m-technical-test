@@ -84,3 +84,11 @@ Code inside `api/` and `web/` is sliced by feature, with boundaries enforced by 
 | End to end | Playwright against Docker Compose (bonus track) | |
 
 `make check` runs every gate locally, and CI runs the same command on every pull request.
+
+## Where it started
+
+The first sketch, drawn on a whiteboard before any code.
+
+![The first architecture sketch: React 19 and TypeScript on the left, an undecided Python backend in the middle, SQLite on the right, Orval bridging them, and the deploy and AI tooling notes around them](images/whiteboard.jpg)
+
+Three things changed after discussion. The backend box marked `???` became FastAPI ([ADR-0001](adr/0001-backend-framework.md)). Render became an open choice between hosts with a São Paulo region, and git flow became GitHub flow ([ADR-0009](adr/0009-hosting-and-delivery.md)).
