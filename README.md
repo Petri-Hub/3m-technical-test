@@ -147,7 +147,8 @@ The layout the code is landing in:
 - **Comments and attachments** on tickets.
 - **Business-hour SLAs** and notifications on status changes.
 - **Full-text search** with SQLite's built-in FTS5, before any search engine.
-- **Off-site backups,** and then Postgres with a second API instance, following the exit path in the [SQLite decision](docs/adrs/0002-sqlite-single-instance.md).
+- **Off-site backups.**
+- **Postgres and a second API instance,** if the load ever needs them.
 
 ## Where it started
 
