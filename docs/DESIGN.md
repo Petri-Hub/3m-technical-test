@@ -2,7 +2,7 @@
 
 ## 🎯 In short
 
-Helpdesk looks calm and precise: square corners, 1px hairlines instead of shadows, small uppercase mono labels, and a single warm accent. Light mode leads, and dark mode comes from the same tokens. It is built on shadcn/ui's Lyra style (boxy and sharp) with Tailwind v4 theme variables, so the whole look lives in a short list of tokens rather than in each component.
+> Helpdesk looks calm and precise: square corners, 1px hairlines instead of shadows, small uppercase mono labels, and a single warm accent. Light mode leads, and dark mode comes from the same tokens. It is built on shadcn/ui's Lyra style (boxy and sharp) with Tailwind v4 theme variables, so the whole look lives in a short list of tokens rather than in each component.
 
 ## 🧭 Direction
 
