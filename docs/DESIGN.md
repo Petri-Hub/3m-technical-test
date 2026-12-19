@@ -115,6 +115,6 @@ Tokens follow shadcn's variable names and live in one theme file in the web app.
 
 ## 🔗 Related
 
-- [Frontend and API contract](adrs/0008-frontend-stack-and-api-contract.md): the stack that implements these tokens.
-- [Architecture](ARCHITECTURE.md): where the web app sits.
-- [Requirements](REQUIREMENTS.md): the screens the brief asks for.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — Where the web app sits.
+- [REQUIREMENTS.md](REQUIREMENTS.md) — The screens the brief asks for.
+- [0008-frontend-stack-and-api-contract.md](adrs/0008-frontend-stack-and-api-contract.md) — The stack that implements these tokens.
