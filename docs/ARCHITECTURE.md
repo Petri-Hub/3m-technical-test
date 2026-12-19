@@ -145,12 +145,12 @@ flowchart LR
 
   subgraph github["GitHub"]
     actions["<b>GitHub Actions</b><br/><i>[CI and delivery]</i>"]
-    pages["<b>GitHub Pages</b><br/><i>[Static hosting and CDN]</i><br/>3m-test-website.petri.zip"]
+    pages["<b>GitHub Pages</b><br/><i>[Static hosting and CDN]</i><br/>helpdesk-web.petri.zip"]
     ghcr["<b>Container registry</b><br/><i>[GHCR]</i><br/>API image tagged by commit"]
   end
 
   subgraph host["API host · São Paulo region"]
-    api["<b>API container</b><br/><i>[Docker: FastAPI and Uvicorn]</i><br/>3m-test-api.petri.zip"]
+    api["<b>API container</b><br/><i>[Docker: FastAPI and Uvicorn]</i><br/>helpdesk-api.petri.zip"]
     vol[("<b>Persistent volume</b><br/><i>[SQLite file and backups]</i>")]
   end
 

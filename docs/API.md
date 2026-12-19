@@ -10,7 +10,7 @@ This document specifies the HTTP REST and Server-Sent Events contract between th
 ## 🌐 Base URL and versioning
 
 - **Versioned prefix.** All application routes live under `/api/v1`. Only `/health` sits at the root.
-- **Same-site split origins.** In production, the SPA runs on `3m-test-website.petri.zip` and calls the API on `3m-test-api.petri.zip` (working names).
+- **Same-site split origins.** In production, the SPA runs on `helpdesk-web.petri.zip` and calls the API on `helpdesk-api.petri.zip` (working names).
 - **Backward compatibility during deploys.** API changes stay backward compatible within `/api/v1`, and the API always deploys before the frontend.
 
 ## 🔒 Authentication and browser security

@@ -140,7 +140,7 @@ gantt
 | Decision | Needed by | Where |
 |---|---|---|
 | **API host:** AWS Lightsail with Terraform (current lean), Fly.io or Northflank | Sunday 2026-12-20, 12:00 BRT | [Hosting and delivery](adrs/0009-hosting-and-delivery.md) |
-| **Final subdomain names:** working names are `3m-test-website.petri.zip` and `3m-test-api.petri.zip` (`.zip` risk accepted unless a neutral domain is purchased) | Before API deploy | [Hosting and delivery](adrs/0009-hosting-and-delivery.md) |
+| **Final subdomain names:** working names are `helpdesk-web.petri.zip` and `helpdesk-api.petri.zip` (`.zip` risk accepted unless a neutral domain is purchased) | Before API deploy | [Hosting and delivery](adrs/0009-hosting-and-delivery.md) |
 | **Design direction:** visual style and light/dark tokens for `docs/DESIGN.md` | Before web skeleton | `docs/DESIGN.md` |
 | **Reviewer model:** model chosen for the adversarial code review before release | Before code review and QA | Final QA |
 

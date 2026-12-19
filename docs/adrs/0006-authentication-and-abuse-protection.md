@@ -21,10 +21,10 @@ The brief does not require authentication, yet it gives employees and support ag
 
 ```mermaid
 sequenceDiagram
-    participant Browser as Browser<br/>(3m-test-website.petri.zip)
-    participant API as API<br/>(3m-test-api.petri.zip)
+    participant Browser as Browser<br/>(helpdesk-web.petri.zip)
+    participant API as API<br/>(helpdesk-api.petri.zip)
 
-    Browser->>API: POST /api/v1/auth/login (Origin: https://3m-test-website.petri.zip)
+    Browser->>API: POST /api/v1/auth/login (Origin: https://helpdesk-web.petri.zip)
     API->>API: Check Origin and rate limit, verify Argon2id hash
     API-->>Browser: 200 OK + Set-Cookie (HttpOnly, Secure, SameSite=Strict)
     Browser->>API: GET /api/v1/tickets (credentials: "include", cookie attached)
@@ -34,7 +34,7 @@ sequenceDiagram
 
 - **Argon2id hashing.** Passwords are hashed through `pwdlib` using OWASP's parameters (19 MiB memory, 2 iterations, parallelism 1) with an embedded random salt per hash. Password policy follows NIST SP 800-63B: 12 to 128 characters, no composition rules.
 - **Stateless JWT cookie.** An `HS256` token (secret from environment, 8-hour expiry, carrying `sub`, `role`, `iat`, `exp`) travels in a cookie set by the API: `HttpOnly; SameSite=Strict; Path=/` with no `Domain` attribute. The `Secure` flag is controlled by `COOKIE_SECURE` (`true` by default; `false` only for local HTTP development).
-- **Same-site cross-origin requests.** Because `SameSite` scopes to the registrable site rather than the origin, the browser sends the cookie from `3m-test-website.petri.zip` to `3m-test-api.petri.zip`. The SPA uses `credentials: "include"`, CORS permits only the frontend origin with credentials, and `EventSource` connects with `withCredentials: true`.
+- **Same-site cross-origin requests.** Because `SameSite` scopes to the registrable site rather than the origin, the browser sends the cookie from `helpdesk-web.petri.zip` to `helpdesk-api.petri.zip`. The SPA uses `credentials: "include"`, CORS permits only the frontend origin with credentials, and `EventSource` connects with `withCredentials: true`.
 - **CSRF and `Origin` enforcement.** `SameSite=Strict` blocks cross-site requests. To protect against sibling-subdomain requests and bodyless mutations such as logout (which bypass CORS preflight), every state-changing request (`POST`, `PUT`, `PATCH`, `DELETE`) must carry an `Origin` header matching the configured frontend origin or receive `403`. JSON endpoints also require `application/json`.
 - **No revocation list.** A stolen token remains valid until expiry, which is mitigated by `HttpOnly` storage and 8-hour lifetimes. Revocation by `jti` and refresh tokens are deferred to Later in [ROADMAP.md](../ROADMAP.md).
 

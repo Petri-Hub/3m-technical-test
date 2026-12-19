@@ -4,7 +4,7 @@
 
 ## 🎯 In short
 
-The React SPA deploys statically to GitHub Pages under `3m-test-website.petri.zip` while the FastAPI + SQLite container runs on a sibling subdomain `3m-test-api.petri.zip`, keeping frontend and API release lifecycles independent while staying same-site for httpOnly cookie auth. This ADR remains Proposed solely because the São Paulo API host (AWS Lightsail with Terraform as current lean, Fly.io or Northflank) must be finalized by Sunday 2026-12-20 at 12:00 BRT.
+The React SPA deploys statically to GitHub Pages under `helpdesk-web.petri.zip` while the FastAPI + SQLite container runs on a sibling subdomain `helpdesk-api.petri.zip`, keeping frontend and API release lifecycles independent while staying same-site for httpOnly cookie auth. This ADR remains Proposed solely because the São Paulo API host (AWS Lightsail with Terraform as current lean, Fly.io or Northflank) must be finalized by Sunday 2026-12-20 at 12:00 BRT.
 
 ## 🧭 Context
 
@@ -18,8 +18,8 @@ Render was dropped after evaluation: its free tier wipes the disk on every deplo
 
 - **Split deployment by lifecycle.** We decided to host the frontend and API separately because their lifecycles differ: a UI change must not redeploy or restart the API container.
 - **Version-skew discipline.** To keep the two independent deploys safe together, API changes stay backward compatible within `/api/v1` and the API always deploys before the frontend.
-- **Frontend on GitHub Pages.** Built and published by GitHub Actions under a subdomain of `petri.zip` (working name `3m-test-website.petri.zip`). Content Security Policy lives in a `<meta>` tag because GitHub Pages cannot set custom HTTP response headers.
-- **API on a sibling subdomain.** Runs under `petri.zip` (working name `3m-test-api.petri.zip`) — same site, different origins — so `HttpOnly; Secure; SameSite=Strict` cookies (no `Domain` attribute), strict CORS with credentials and `EventSource` with `withCredentials` work cleanly.
+- **Frontend on GitHub Pages.** Built and published by GitHub Actions under a subdomain of `petri.zip` (working name `helpdesk-web.petri.zip`). Content Security Policy lives in a `<meta>` tag because GitHub Pages cannot set custom HTTP response headers.
+- **API on a sibling subdomain.** Runs under `petri.zip` (working name `helpdesk-api.petri.zip`) — same site, different origins — so `HttpOnly; Secure; SameSite=Strict` cookies (no `Domain` attribute), strict CORS with credentials and `EventSource` with `withCredentials` work cleanly.
 - **Portable API container.** One Docker image published to GitHub Container Registry (GHCR) tagged with the commit SHA. Deploys pick an image tag and rollbacks redeploy the previous tag. Because the app reads all configuration from environment variables, exposes `/health`, backs up and migrates SQLite on start and stores data in one mounted directory, it runs unchanged on any candidate host.
 - **GitHub flow.** Short-lived feature branches merge into `main` through pull requests gated by CI; merging to `main` deploys.
 
