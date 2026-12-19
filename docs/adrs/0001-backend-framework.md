@@ -38,7 +38,8 @@ The brief lets us pick FastAPI, Flask or Django. The backend must enforce strict
 
 ## 🔗 Related
 
-- [ARCHITECTURE.md](../ARCHITECTURE.md) — Backend stack overview and quality gates.
+- [ARCHITECTURE.md](../ARCHITECTURE.md) — High-level API container and component views.
+- [DETAILS.md](../DETAILS.md#-quality-gates) — Quality gates enforced on the API and web app.
 - [0004-concurrency-and-live-updates.md](0004-concurrency-and-live-updates.md) — SSE streaming requirements.
 - [0007-feature-sliced-architecture.md](0007-feature-sliced-architecture.md) — Enforced feature layout for FastAPI.
 - [0008-frontend-stack-and-api-contract.md](0008-frontend-stack-and-api-contract.md) — OpenAPI-to-Orval client generation.

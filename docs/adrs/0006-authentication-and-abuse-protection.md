@@ -44,8 +44,7 @@ sequenceDiagram
 - **Strict input handling.** Every request schema sets `extra="forbid"`, trims strings and enforces length limits (title 3–120 characters, description 1–5000). Categories, priorities, statuses, sort fields and filters are enums, request bodies have a size cap, server-owned fields are never read from clients, SQL runs strictly through bound ORM parameters, errors use RFC 9457 Problem Details (`application/problem+json`), and the UI renders ticket text as plain text, never HTML.
 - **Bounded in-memory rate limiting.** `limits` behind a FastAPI dependency caps `POST /api/v1/auth/login`, `POST /api/v1/auth/register` and `POST /api/v1/auth/demo-sign-in` at about five attempts per minute per IP address and per email. The in-memory store expires keys automatically so memory stays bounded. Uvicorn trusts `X-Forwarded-For` only from the reverse proxy in front of it so users do not share the proxy's IP bucket.
 
-> [!NOTE]
-> **Post-quantum posture.** Argon2id and `HS256` are symmetric constructions that quantum algorithms weaken only by a square root (Grover). The exposed parts would be RSA or elliptic-curve signatures, which we do not use, and TLS, which browsers already protect with hybrid post-quantum key exchange.
+The post-quantum posture of Argon2id, `HS256` and TLS is recorded in [DETAILS.md](../DETAILS.md#-post-quantum-posture).
 
 ## ⚖️ Consequences
 
@@ -68,6 +67,7 @@ sequenceDiagram
 ## 🔗 Related
 
 - [API.md](../API.md) — Auth endpoints, cookie headers, `Origin` check and Problem Details types.
+- [DETAILS.md](../DETAILS.md) — Post-quantum posture for password hashing, JWTs and TLS.
 - [0002-sqlite-single-instance.md](0002-sqlite-single-instance.md) — Single-instance assumption behind in-memory rate limiting.
 - [0007-feature-sliced-architecture.md](0007-feature-sliced-architecture.md) — Stateless `Principal` dependencies in `core/security.py`.
 - [0009-hosting-and-delivery.md](0009-hosting-and-delivery.md) — Same-site subdomain topology enabling cookie auth.

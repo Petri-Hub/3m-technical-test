@@ -4,8 +4,7 @@
 
 > This document records the project scope distilled from the assessment brief and pairs every open question in the brief with an explicit engineering assumption. Helpdesk is a simplified internal support-ticket portal where employees submit requests and the support team tracks and resolves them through a defined workflow. When another document disagrees with this file about what must be built, this file wins.
 
-> [!IMPORTANT]
-> **Source verification.** Distilled from "Avaliação Técnica — Desenvolvedor Full-Stack", a two-page brief in Brazilian Portuguese received on 2026-12-19. The PDF is not kept in this repository. Its extracted text was compared against the rendered pages and its metadata, scripts, annotations and embedded files were inspected: it holds no hidden or off-page content, so everything below comes from the visible text.
+The scope was distilled from a two-page brief in Portuguese, the PDF is not kept in the repository, and how it was checked for hidden content is recorded in [DETAILS.md](DETAILS.md#-how-the-brief-was-checked).
 
 ## 🧭 Context
 
@@ -76,4 +75,5 @@ Several product details are left open by the brief. None of them is a requiremen
 - [ARCHITECTURE.md](ARCHITECTURE.md) — System overview showing how the stack meets these requirements.
 - [GLOSSARY.md](GLOSSARY.md) — Complete definitions of domain and technical terms.
 - [ROADMAP.md](ROADMAP.md) — Package sequence and the Later list of deferred features.
+- [DETAILS.md](DETAILS.md) — Brief verification notes and extended reference material.
 - [adrs/README.md](adrs/README.md) — Full index of architectural decisions and trade-offs.

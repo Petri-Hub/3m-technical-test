@@ -6,10 +6,7 @@
 
 ## 🔄 How the work flows
 
-- **Two tracks that never mix.** `🔵 Main` delivers everything the brief asks for plus the engineering rigor that makes it production-grade. `🟡 Bonus` holds extras that begin only after the main-track package they depend on is merged.
-- **One package, one agent, one PR.** Each package runs on its own branch (for example `m5/tickets-api` or `b1/k6-load-test`) and merges through a pull request labeled `main track` or `bonus track`.
-- **Clear roles.** Opus (the orchestrating agent) designs, writes contracts and reviews diffs. Gemini Neon implements packages in isolated worktrees. Gemini Hydrogen runs checks and first-pass reviews. Petri reviews and approves every PR and makes all open decisions.
-- **Definition of done.** `make check` passes, new behavior has tests, docs and `AGENTS.md` stay current, and the PR description explains what changed and why. Any changed architectural decision gets a new ADR.
+Work splits into isolated main and bonus tracks, with one package per branch and pull request; tracks, roles and the definition of done are detailed in [DETAILS.md](DETAILS.md#-how-the-work-is-organized).
 
 ## 🗺️ Dependency map
 
@@ -73,7 +70,7 @@ flowchart LR
 | **M12** | ⏳ | CI and delivery: API and web checks, contract drift check, Docker image to GHCR, GitHub Pages deploy | M1, M2 | Neon |
 | **M13** | ⏳ | End-to-end tests with Playwright in CI against Docker Compose; promoted from bonus because it is the only layer joining the real SPA to the real API | M6, M7, M10 | Neon |
 | **M14** | ⏳ | Deploy the API to the chosen host, with DNS and TLS | M12, M13, [Hosting and delivery](adrs/0009-hosting-and-delivery.md) | Neon and Petri |
-| **M15** | ⏳ | Docs: final `README.md` (the README deliverable) last, plus keeping `ARCHITECTURE`, `API`, `DATA`, `DESIGN`, `TESTING` and deployment docs current | Ongoing (finalized after M14) | Opus and Neon |
+| **M15** | ⏳ | Docs: `README.md` written early and kept current, finalized after the deploy; `ARCHITECTURE`, `API`, `DATA`, `DESIGN`, `TESTING` and deployment docs kept current | Ongoing (finalized after M14) | Opus and Neon |
 | **R2** | ⏳ | Adversarial code review, followed by final QA pass on the deployed application | M14, M15 | Reviewer model, then Opus and Petri |
 
 > [!IMPORTANT]
@@ -168,7 +165,8 @@ Out of scope for this deadline. These items feed the README's "what we would imp
 ## 🔗 Related
 
 - [REQUIREMENTS.md](REQUIREMENTS.md) — Scope and deliverables driving the main track.
-- [ARCHITECTURE.md](ARCHITECTURE.md) — System layout and quality gates enforced on every PR.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — System layout and request flows.
 - [DATA.md](DATA.md) — Schema and seed dataset specification.
 - [TESTING.md](TESTING.md) — Test layers for end-to-end, load and schema-fuzzing checks.
+- [DETAILS.md](DETAILS.md) — Track rules, roles, definition of done and quality gates.
 - [adrs/README.md](adrs/README.md) — Decisions governing each package.

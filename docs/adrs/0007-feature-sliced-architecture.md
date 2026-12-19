@@ -60,7 +60,8 @@ web/src/
 
 ## 🔗 Related
 
-- [ARCHITECTURE.md](../ARCHITECTURE.md) — Repository layout and quality gates table.
+- [ARCHITECTURE.md](../ARCHITECTURE.md) — Component diagram of the feature-sliced API.
+- [DETAILS.md](../DETAILS.md#-quality-gates) — Quality gates table, including import-boundary checks.
 - [0001-backend-framework.md](0001-backend-framework.md) — FastAPI and SQLAlchemy stack inside these modules.
 - [0006-authentication-and-abuse-protection.md](0006-authentication-and-abuse-protection.md) — JWT claims decoded by `core/security.py`.
 - [0010-what-we-left-out.md](0010-what-we-left-out.md) — Why hexagonal architecture was deferred.
