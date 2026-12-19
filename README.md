@@ -17,22 +17,6 @@
 ## How it works
 
 ```mermaid
-stateDiagram-v2
-  direction LR
-  [*] --> Open: employee opens it
-  Open --> InProgress: agent claims it
-  InProgress --> Resolved: agent resolves it
-  Resolved --> InProgress: fix didn't hold
-  Resolved --> Closed: agent closes it
-  Closed --> [*]
-  InProgress: In progress
-```
-
-**A ticket moves through four statuses.** An employee opens a ticket with a title, description, category and priority, and it starts as Open. A support agent claims it, which moves it to In progress and makes them its assignee, then resolves it and finally closes it. A resolved ticket can go back to In progress if the fix didn't hold, and a closed one is final. Every move is recorded in the ticket's history with who made it and when.
-
-**Each side sees what it needs.** Employees see only the tickets they opened. Support agents see the whole queue, filter and sort it, and are the only ones who change a ticket's status. Both sign in with an email and password, and a demo mode signs in with one click.
-
-```mermaid
 flowchart LR
   people["Employees and<br/>support agents"]
   web["Web app<br/>React 19 on GitHub Pages"]
@@ -44,6 +28,10 @@ flowchart LR
   api -. "live changes, SSE" .-> web
   api -- "reads and writes" --> db
 ```
+
+**A ticket moves through four statuses.** An employee opens a ticket with a title, description, category and priority, and it starts as Open. A support agent claims it, which moves it to In progress and makes them its assignee, then resolves it and finally closes it. A resolved ticket can go back to In progress if the fix didn't hold, and a closed one is final. Every move is recorded in the ticket's history with who made it and when.
+
+**Each side sees what it needs.** Employees see only the tickets they opened. Support agents see the whole queue, filter and sort it, and are the only ones who change a ticket's status. Both sign in with an email and password, and a demo mode signs in with one click.
 
 **The web app is a static React app, and everything else happens in the API.** The browser loads the app from GitHub Pages and calls a REST API built with FastAPI. The API checks who is asking, applies the workflow rules and keeps every user, ticket and history entry in one SQLite file. [API.md](docs/API.md) lists the endpoints.
 
