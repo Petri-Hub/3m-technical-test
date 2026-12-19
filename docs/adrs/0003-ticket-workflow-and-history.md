@@ -52,10 +52,10 @@ stateDiagram-v2
 
 ## 🔗 Related
 
-- [Requirements](../REQUIREMENTS.md) — status management, ticket detail and workflow assumptions.
-- [Data](../DATA.md) — `tickets` and `ticket_events` column definitions.
-- [Concurrency and live updates](0004-concurrency-and-live-updates.md) — version checks on claims and transitions.
-- [Roadmap](../ROADMAP.md) — Later items for resolution confirmation and reassignment.
+- [REQUIREMENTS.md](../REQUIREMENTS.md) — Status management, ticket detail and workflow assumptions.
+- [DATA.md](../DATA.md) — `tickets` and `ticket_events` column definitions.
+- [ROADMAP.md](../ROADMAP.md) — Later items for resolution confirmation and reassignment.
+- [0004-concurrency-and-live-updates.md](0004-concurrency-and-live-updates.md) — Version checks on claims and transitions.
 
 ## 🔁 Revisit
 

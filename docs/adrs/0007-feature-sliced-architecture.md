@@ -60,7 +60,7 @@ web/src/
 
 ## 🔗 Related
 
-- [Architecture](../ARCHITECTURE.md) — repository layout and quality gates table.
-- [Backend framework](0001-backend-framework.md) — FastAPI and SQLAlchemy stack inside these modules.
-- [Authentication and abuse protection](0006-authentication-and-abuse-protection.md) — JWT claims decoded by `core/security.py`.
-- [What we left out](0010-what-we-left-out.md) — why hexagonal architecture was deferred.
+- [ARCHITECTURE.md](../ARCHITECTURE.md) — Repository layout and quality gates table.
+- [0001-backend-framework.md](0001-backend-framework.md) — FastAPI and SQLAlchemy stack inside these modules.
+- [0006-authentication-and-abuse-protection.md](0006-authentication-and-abuse-protection.md) — JWT claims decoded by `core/security.py`.
+- [0010-what-we-left-out.md](0010-what-we-left-out.md) — Why hexagonal architecture was deferred.

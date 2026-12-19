@@ -53,8 +53,8 @@ The brief requires a React frontend and a RESTful API we design, and highlights 
 
 ## 🔗 Related
 
-- [Architecture](../ARCHITECTURE.md) — stack badges and quality gates.
-- [API](../API.md) — OpenAPI contract and `422` Problem Details alignment.
-- [Testing](../TESTING.md) — Vitest, Testing Library and generated MSW conventions.
-- [Roadmap](../ROADMAP.md) — design direction before the web skeleton and contract generation.
-- [Ids and pagination](0005-identifiers-and-pagination.md) — why cursors stay out of the URL.
+- [ARCHITECTURE.md](../ARCHITECTURE.md) — Stack badges and quality gates.
+- [API.md](../API.md) — OpenAPI contract and `422` Problem Details alignment.
+- [TESTING.md](../TESTING.md) — Vitest, Testing Library and generated MSW conventions.
+- [ROADMAP.md](../ROADMAP.md) — Design direction before the web skeleton and contract generation.
+- [0005-identifiers-and-pagination.md](0005-identifiers-and-pagination.md) — Why cursors stay out of the URL.

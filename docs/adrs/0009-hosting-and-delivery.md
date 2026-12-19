@@ -71,10 +71,10 @@ All three candidates offer a São Paulo region, persistent storage and zero cold
 
 ## 🔗 Related
 
-- [Architecture](../ARCHITECTURE.md) — deployment diagram and system overview.
-- [SQLite on one instance](0002-sqlite-single-instance.md) — persistent volume and single-instance hosting constraints.
-- [Authentication and abuse protection](0006-authentication-and-abuse-protection.md) — same-site cookie auth, CORS and `Origin` checks.
-- [Roadmap](../ROADMAP.md) — schedule for CI, GitHub Pages, the API deploy and optional Terraform.
+- [ARCHITECTURE.md](../ARCHITECTURE.md) — Deployment diagram and system overview.
+- [ROADMAP.md](../ROADMAP.md) — Schedule for CI, GitHub Pages, the API deploy and optional Terraform.
+- [0002-sqlite-single-instance.md](0002-sqlite-single-instance.md) — Persistent volume and single-instance hosting constraints.
+- [0006-authentication-and-abuse-protection.md](0006-authentication-and-abuse-protection.md) — Same-site cookie auth, CORS and `Origin` checks.
 
 ## 🔁 Revisit
 

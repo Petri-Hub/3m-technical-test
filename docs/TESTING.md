@@ -93,7 +93,7 @@ When a check fails, Schemathesis shrinks the failing input to the smallest count
 
 ## 🔗 Related
 
-- [Architecture](ARCHITECTURE.md) — quality gates enforced by `make check` and CI.
-- [API](API.md) — endpoint behaviors, status codes, Problem Details types and SSE format under test.
-- [Roadmap](ROADMAP.md) — schedule for end-to-end, load and schema-fuzzing tests.
-- [Frontend and API contract](adrs/0008-frontend-stack-and-api-contract.md) — OpenAPI-to-Orval contract pipeline and generated MSW handlers.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — Quality gates enforced by `make check` and CI.
+- [API.md](API.md) — Endpoint behaviors, status codes, Problem Details types and SSE format under test.
+- [ROADMAP.md](ROADMAP.md) — Schedule for end-to-end, load and schema-fuzzing tests.
+- [0008-frontend-stack-and-api-contract.md](adrs/0008-frontend-stack-and-api-contract.md) — OpenAPI-to-Orval contract pipeline and generated MSW handlers.

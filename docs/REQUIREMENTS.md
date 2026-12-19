@@ -73,7 +73,7 @@ Several product details are left open by the brief. None of them is a requiremen
 
 ## 🔗 Related
 
-- [Architecture](ARCHITECTURE.md) — system overview showing how the stack meets these requirements.
-- [Glossary](GLOSSARY.md) — complete definitions of domain and technical terms.
-- [Roadmap](ROADMAP.md) — package sequence and the Later list of deferred features.
-- [ADRs](adrs/README.md) — full index of architectural decisions and trade-offs.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — System overview showing how the stack meets these requirements.
+- [GLOSSARY.md](GLOSSARY.md) — Complete definitions of domain and technical terms.
+- [ROADMAP.md](ROADMAP.md) — Package sequence and the Later list of deferred features.
+- [adrs/README.md](adrs/README.md) — Full index of architectural decisions and trade-offs.
