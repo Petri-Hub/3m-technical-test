@@ -168,4 +168,4 @@ The first sketch, drawn before any code. The backend box marked `???` became Fas
 
 ## License
 
-[MIT](LICENSE)
+This repository is licensed under the [MIT License](LICENSE).
