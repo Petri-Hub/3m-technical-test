@@ -12,7 +12,7 @@
 - **Say what things are, not their ids.** Prose names the thing ('the end-to-end tests', 'the hosting decision'), never a package, requirement or record id. Ids appear only in the roadmap tables and charts, the requirement tables, the ADR index and ADR titles. In prose, links to decision records use the record's short name as text; Related sections use file names.
 - **Group cross-references at the bottom.** Place links to other documents in a `## 🔗 Related` section at the end of the file instead of scattering them across sentences. Keep an inline link only when a sentence cannot stand without it. Each entry starts with the file name as the link text, then what the reader finds there: `- [ARCHITECTURE.md](ARCHITECTURE.md) — System overview.` Capitalised docs come first, then decision records.
 - **AGENTS.md is the exception.** It is a terse operating manual: it keeps the opening summary but skips heading emojis.
-- **Use tech badges in the stack overview.** In `ARCHITECTURE.md`, show each stack technology as a shields.io badge with its simple-icons logo (for example, `![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)`), followed by one line stating its role here.
+- **Use tech badges in the stack overview.** In `README.md`, show each stack technology as a shields.io badge with its simple-icons logo (for example, `![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)`), followed by one line stating its role here.
 
 ## 🎨 Formatting and visual signposts
 

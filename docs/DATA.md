@@ -143,7 +143,7 @@ The seed script populates a lived-in workspace so anyone opening the local or ho
 
 ## 🔗 Related
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) — High-level system diagram and data overview.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — High-level system and container diagrams.
 - [API.md](API.md) — Request models, query parameters and response shapes backed by these tables.
 - [0002-sqlite-single-instance.md](adrs/0002-sqlite-single-instance.md) — SQLite pragmas, `BEGIN IMMEDIATE` and Postgres migration path.
 - [0003-ticket-workflow-and-history.md](adrs/0003-ticket-workflow-and-history.md) — Workflow state machine and append-only `ticket_events`.

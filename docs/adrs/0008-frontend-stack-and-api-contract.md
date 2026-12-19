@@ -53,7 +53,8 @@ The brief requires a React frontend and a RESTful API we design, and highlights 
 
 ## 🔗 Related
 
-- [ARCHITECTURE.md](../ARCHITECTURE.md) — Stack badges and quality gates.
+- [ARCHITECTURE.md](../ARCHITECTURE.md) — Container view showing the generated contract boundary.
+- [DETAILS.md](../DETAILS.md#-quality-gates) — Frontend lint, type, boundary and contract drift gates.
 - [API.md](../API.md) — OpenAPI contract and `422` Problem Details alignment.
 - [TESTING.md](../TESTING.md) — Vitest, Testing Library and generated MSW conventions.
 - [ROADMAP.md](../ROADMAP.md) — Design direction before the web skeleton and contract generation.
