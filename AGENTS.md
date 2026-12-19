@@ -21,12 +21,12 @@
 ## Repository layout
 
 ```text
-api/        FastAPI app: src/helpdesk/{core,features/auth,features/tickets}, migrations, tests, openapi.json
-web/        React app: src/{app,features,shared,api}, tests
-e2e/        Playwright tests against Docker Compose
-load/       k6 scripts (bonus track)
-infra/      deploy config for the API host
-docs/       requirements, architecture, decisions, roadmap and specs
+api/        The FastAPI app and its tests
+web/        The React app and its tests
+e2e/        Browser tests for the whole stack
+load/       Load tests (bonus track)
+infra/      Deploy config for the API host
+docs/       Requirements, architecture, decisions and specs
 ```
 
 ## Commands

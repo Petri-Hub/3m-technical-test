@@ -142,12 +142,12 @@ The layout the code is landing in:
 
 ```text
 .
-├── api/             # FastAPI app: core, auth and tickets features, migrations, tests
-├── web/             # React app: app shell, features, shared UI, generated client
-├── e2e/             # Playwright tests against the full stack
-├── load/            # k6 load tests (bonus track)
+├── api/             # the FastAPI app and its tests
+├── web/             # the React app and its tests
+├── e2e/             # browser tests for the whole stack
+├── load/            # load tests (bonus track)
 ├── infra/           # deploy config for the API host
-├── docs/            # requirements, architecture, decisions, design and specs
+├── docs/            # requirements, architecture, decisions and specs
 └── AGENTS.md        # the rules every coding agent follows here
 ```
 
