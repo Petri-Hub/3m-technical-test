@@ -1,0 +1,7 @@
+* text=auto eol=lf
+
+*.jpg binary
+*.png binary
+
+api/openapi.json linguist-generated=true
+web/src/api/** linguist-generated=true
