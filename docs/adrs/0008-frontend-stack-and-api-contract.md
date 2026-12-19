@@ -4,7 +4,7 @@
 
 ## 🎯 In short
 
-The frontend is a strict TypeScript React 19 SPA built with Vite, Tailwind CSS v4, shadcn/ui, TanStack Router and TanStack Query, with its entire HTTP client, Zod schemas and MSW test handlers generated from `api/openapi.json` by Orval. Filters and sort live in typed URL search parameters while pagination cursors stay in memory, and theme tokens come from `docs/DESIGN.md` written before the web skeleton is built.
+> The frontend is a strict TypeScript React 19 SPA built with Vite, Tailwind CSS v4, shadcn/ui, TanStack Router and TanStack Query, with its entire HTTP client, Zod schemas and MSW test handlers generated from `api/openapi.json` by Orval. Filters and sort live in typed URL search parameters while pagination cursors stay in memory, and theme tokens come from `docs/DESIGN.md` written before the web skeleton is built.
 
 ## 🧭 Context
 

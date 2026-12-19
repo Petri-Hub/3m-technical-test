@@ -2,7 +2,7 @@
 
 ## 🎯 In short
 
-Time spent on the assessment, per working session, in Brasília time (BRT, UTC−3). Deadline: Sunday 2026-12-20, end of day.
+> Time spent on the assessment, per working session, in Brasília time (BRT, UTC−3). Deadline: Sunday 2026-12-20, end of day.
 
 ## 📅 Timeline
 

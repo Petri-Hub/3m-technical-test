@@ -4,7 +4,7 @@
 
 ## 🎯 In short
 
-Every ticket carries an integer `version` column so conflicting writes fail cleanly with `409 Conflict` naming who won the race. After each commit, the API broadcasts lightweight change ids over `GET /api/v1/events` (SSE on the main track) so connected clients refetch fresh state, falling back to refetch-on-window-focus if the stream drops.
+> Every ticket carries an integer `version` column so conflicting writes fail cleanly with `409 Conflict` naming who won the race. After each commit, the API broadcasts lightweight change ids over `GET /api/v1/events` (SSE on the main track) so connected clients refetch fresh state, falling back to refetch-on-window-focus if the stream drops.
 
 ## 🧭 Context
 

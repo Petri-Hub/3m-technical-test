@@ -2,7 +2,7 @@
 
 ## 🎯 In short
 
-How coding agents, and the people working with them, change this repository. Read this file first, then the doc for the area you touch. The code should read like a book: domain names, small functions, almost no comments, and boundaries that tools enforce instead of reviewers.
+> How coding agents, and the people working with them, change this repository. Read this file first, then the doc for the area you touch. The code should read like a book: domain names, small functions, almost no comments, and boundaries that tools enforce instead of reviewers.
 
 ## Before you start
 

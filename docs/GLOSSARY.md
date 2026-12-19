@@ -2,7 +2,7 @@
 
 ## 🎯 In short
 
-This glossary defines the domain and technical vocabulary used across the Helpdesk codebase and documentation. Where the assessment brief names a concept in Brazilian Portuguese, the original term appears alongside the English name and code identifier. Use these exact terms in API fields, UI copy, commit messages and future ADRs.
+> This glossary defines the domain and technical vocabulary used across the Helpdesk codebase and documentation. Where the assessment brief names a concept in Brazilian Portuguese, the original term appears alongside the English name and code identifier. Use these exact terms in API fields, UI copy, commit messages and future ADRs.
 
 ## 🧭 Domain terms
 

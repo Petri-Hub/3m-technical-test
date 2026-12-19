@@ -4,7 +4,7 @@
 
 ## 🎯 In short
 
-Every moving part in Helpdesk maps directly to a requirement or an accepted ADR. This record lists the infrastructure, architectural patterns and product features we intentionally excluded, along with the concrete trigger that would justify introducing each one later.
+> Every moving part in Helpdesk maps directly to a requirement or an accepted ADR. This record lists the infrastructure, architectural patterns and product features we intentionally excluded, along with the concrete trigger that would justify introducing each one later.
 
 ## 🧭 Context
 

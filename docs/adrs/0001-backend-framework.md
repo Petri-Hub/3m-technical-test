@@ -4,7 +4,7 @@
 
 ## 🎯 In short
 
-We build the API with FastAPI, SQLAlchemy 2, Alembic and Pydantic v2 on Python 3.14, served by Uvicorn. This stack produces the OpenAPI 3.1 contract directly from typed request and response models while handling long-lived SSE connections asynchronously in a single process.
+> We build the API with FastAPI, SQLAlchemy 2, Alembic and Pydantic v2 on Python 3.14, served by Uvicorn. This stack produces the OpenAPI 3.1 contract directly from typed request and response models while handling long-lived SSE connections asynchronously in a single process.
 
 ## 🧭 Context
 
