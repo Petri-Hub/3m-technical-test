@@ -14,9 +14,6 @@
 
 > **TL;DR:** employees open support tickets, and support agents claim, work and resolve them through a fixed workflow with a full audit trail. One FastAPI process owns a SQLite file and pushes the id of each change over a live stream to a React app served from GitHub Pages, which refetches what changed.
 
-> [!NOTE]
-> **Work in progress.** Requirements, decisions, design and docs are in place, and the API host is picked at deploy time. The code lands package by package, following the [roadmap](docs/ROADMAP.md), and this page is updated as it does.
-
 ## How it works
 
 ```mermaid
