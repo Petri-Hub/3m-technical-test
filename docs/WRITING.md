@@ -35,7 +35,7 @@ Use emojis strictly as signposts, never as decoration. Put at most one emoji in 
 | 🧩 | Components | ⚡ | Performance |
 | 🗄️ | Data | 🌱 | Seed data |
 | 🌐 | API | 📅 | Timeline |
-| 🖼️ | Origin sketch | | |
+| 🖼️ | Origin sketch | 🗓️ | Sessions |
 
 **Statuses, tracks and progress**
 
