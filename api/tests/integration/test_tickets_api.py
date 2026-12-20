@@ -611,28 +611,11 @@ async def test_concurrent_double_claim_gives_one_success_and_one_conflict_naming
     assert [event.type.value for event in events] == ["CREATED", "STATUS_CHANGED"]
 
 
-async def test_events_stream_remains_stubbed(
-    migrated_settings: Settings,
-    app: FastAPI,
-    client: AsyncClient,
-) -> None:
-    database = _database_from(app)
-    employee = await persist_user(database, role=Role.EMPLOYEE)
-
-    response = await client.get(
-        "/api/v1/events",
-        headers=session_headers(employee, migrated_settings),
-    )
-
-    assert response.status_code == 501
-    assert response.headers["content-type"] == PROBLEM_MEDIA_TYPE
-    assert response.json()["type"] == "/problems/not-implemented"
-
-
 @pytest.mark.parametrize(
     ("method", "path", "payload"),
     [
         ("GET", "/api/v1/tickets", None),
+        ("GET", "/api/v1/events", None),
         (
             "POST",
             "/api/v1/tickets",
