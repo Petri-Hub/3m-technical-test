@@ -30,7 +30,7 @@ https://github.com/user-attachments/assets/d604a3ad-191d-4f56-8bdd-c73c9b56601d
 > *"…código limpo e bem-organizado que reflita como você escreveria software de produção."*
 
 **Real engineering, sized to the problem.**<br>
-Deliberately not over-engineered: the production basics from the first commit (CI, linting, formatting, strict types, regression tests, automated deploys), and nothing this system doesn't need, which is why it runs on SQLite instead of Postgres.
+Deliberately not over-engineered: the production basics from the first commit (CI, linting, formatting, strict types, regression tests), and nothing this system doesn't need, which is why it runs on SQLite instead of Postgres.
 
 **Tailored to work with AI agents.**<br>
 An AGENTS.md that agents read first, rules for Claude Code that load for the code being changed, and automated checks that catch an agent's mistakes, so anyone can direct an agent to extend it without breaking the design.
