@@ -58,30 +58,34 @@ export function useTicketTransition({
   return useTransitionTicket<TransitionTicketMutationError, TransitionContext>({
     mutation: {
       onMutate: async ({ data }) => {
-        await queryClient.cancelQueries({ queryKey: ticketKey })
+        await cancelTicketQueries()
 
-        const previous = queryClient.getQueryData<TicketDetail>(ticketKey)
-
-        queryClient.setQueryData<TicketDetail>(ticketKey, (ticket) =>
-          applyOptimisticStatus(ticket, data.to_status, currentUser),
-        )
+        const previous = readCachedTicket()
+        cacheOptimisticStatus(data.to_status)
 
         return { previous }
       },
       onSuccess: (updatedTicket) => {
-        queryClient.setQueryData(ticketKey, updatedTicket)
+        cacheTicket(updatedTicket)
         onResolved?.()
-        toast.success(`Ticket moved to ${statusLabels[updatedTicket.status]}`)
+        showTransitionToast(updatedTicket)
       },
       onError: (error, _variables, context) => {
-        restoreTicketSnapshot(queryClient, ticketKey, context?.previous)
-        reportTransitionError(error, onConflict)
+        restoreTicketSnapshot(context?.previous)
+        reportTransitionError(error)
       },
       onSettled: async () => {
-        await invalidateTicketQueries(queryClient, ticketKey)
+        await refreshTicketQueries()
       },
     },
   })
+
+  async function cancelTicketQueries() {
+    await queryClient.cancelQueries({ queryKey: ticketKey })
+  }
+
+  // readCachedTicket, cacheOptimisticStatus, cacheTicket, restoreTicketSnapshot,
+  // reportTransitionError and refreshTicketQueries follow the same shape
 }
 ```
 
