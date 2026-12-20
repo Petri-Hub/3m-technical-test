@@ -1,5 +1,4 @@
 import asyncio
-from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import MetaData, pool
@@ -9,9 +8,6 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from helpdesk.core.settings import Settings
 
 config = context.config
-
-if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
 
 target_metadata: MetaData | None = None
 

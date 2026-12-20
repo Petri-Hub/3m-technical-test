@@ -1,3 +1,4 @@
+import logging
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
@@ -65,4 +66,5 @@ def _resolve_alembic_ini(explicit_path: Path | None) -> Path:
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     run_startup()
