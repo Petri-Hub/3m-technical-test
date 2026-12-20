@@ -8,6 +8,7 @@ from helpdesk.core.errors import problem_responses
 from helpdesk.core.live_updates import AppLiveUpdates, session_expires_at
 from helpdesk.core.security import AppSettings, CurrentPrincipal, SupportAgent
 from helpdesk.features.tickets.schemas import (
+    MAX_INTEGER,
     NewTicket,
     TicketDetail,
     TicketEdit,
@@ -16,6 +17,8 @@ from helpdesk.features.tickets.schemas import (
     TransitionRequest,
 )
 from helpdesk.features.tickets.service import CurrentTicketService
+
+TicketId = Annotated[int, Path(ge=1, le=MAX_INTEGER)]
 
 router = APIRouter(tags=["tickets"])
 
@@ -39,7 +42,7 @@ async def list_tickets(
     operation_id="createTicket",
     status_code=201,
     response_model=TicketDetail,
-    responses=problem_responses(401, 403, 422, 501),
+    responses=problem_responses(400, 401, 403, 422, 501),
 )
 async def create_ticket(
     payload: NewTicket,
@@ -56,7 +59,7 @@ async def create_ticket(
     responses=problem_responses(401, 403, 404, 422, 501),
 )
 async def get_ticket(
-    ticket_id: Annotated[int, Path(ge=1)],
+    ticket_id: TicketId,
     principal: CurrentPrincipal,
     service: CurrentTicketService,
 ) -> TicketDetail:
@@ -67,10 +70,10 @@ async def get_ticket(
     "/tickets/{ticket_id}",
     operation_id="editTicket",
     response_model=TicketDetail,
-    responses=problem_responses(401, 403, 404, 409, 422, 501),
+    responses=problem_responses(400, 401, 403, 404, 409, 422, 501),
 )
 async def edit_ticket(
-    ticket_id: Annotated[int, Path(ge=1)],
+    ticket_id: TicketId,
     payload: TicketEdit,
     principal: CurrentPrincipal,
     service: CurrentTicketService,
@@ -82,10 +85,10 @@ async def edit_ticket(
     "/tickets/{ticket_id}/transitions",
     operation_id="transitionTicket",
     response_model=TicketDetail,
-    responses=problem_responses(401, 403, 404, 409, 422, 501),
+    responses=problem_responses(400, 401, 403, 404, 409, 422, 501),
 )
 async def transition_ticket(
-    ticket_id: Annotated[int, Path(ge=1)],
+    ticket_id: TicketId,
     payload: TransitionRequest,
     agent: SupportAgent,
     service: CurrentTicketService,

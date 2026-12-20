@@ -8,6 +8,9 @@ import type { TicketStatus } from './ticketStatus.ts';
 
 export interface TransitionRequest {
   to_status: TicketStatus;
-  /** @minimum 1 */
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
   version: number;
 }

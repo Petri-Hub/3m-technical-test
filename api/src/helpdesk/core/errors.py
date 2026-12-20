@@ -12,11 +12,13 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 PROBLEM_MEDIA_TYPE: Final = "application/problem+json"
 
 _HTTP_PROBLEMS: Final[dict[int, tuple[str, str]]] = {
+    400: ("/problems/bad-request", "Bad request"),
     404: ("/problems/not-found", "Not found"),
     405: ("/problems/method-not-allowed", "Method not allowed"),
 }
 
 _PROBLEM_DESCRIPTIONS: Final[dict[int, str]] = {
+    400: "Malformed request body",
     401: "Authentication required or invalid credentials",
     403: "Insufficient permissions or invalid Origin header",
     404: "Resource not found",

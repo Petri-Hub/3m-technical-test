@@ -16,7 +16,10 @@ export type ListTicketsParams = {
   priority?: Priority[];
   sort?: TicketSort;
   order?: SortOrder;
-  /** @minimum 1 */
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
   page?: number;
   /**
    * @minimum 1

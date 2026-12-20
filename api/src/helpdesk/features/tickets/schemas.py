@@ -1,10 +1,12 @@
 from datetime import datetime
 from enum import StrEnum
-from typing import Self
+from typing import Final, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from helpdesk.features.tickets.models import Category, Priority, TicketEventType, TicketStatus
+
+MAX_INTEGER: Final = 2_147_483_647
 
 
 class TicketSort(StrEnum):
@@ -33,7 +35,7 @@ class TicketEdit(BaseModel):
     description: str | None = Field(default=None, min_length=1, max_length=5000)
     category: Category | None = None
     priority: Priority | None = None
-    version: int = Field(ge=1)
+    version: int = Field(ge=1, le=MAX_INTEGER)
 
     @model_validator(mode="after")
     def _require_at_least_one_change(self) -> Self:
@@ -48,7 +50,7 @@ class TransitionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     to_status: TicketStatus
-    version: int = Field(ge=1)
+    version: int = Field(ge=1, le=MAX_INTEGER)
 
 
 class PersonRef(BaseModel):
@@ -106,5 +108,5 @@ class TicketListQuery(BaseModel):
     priority: list[Priority] = Field(default_factory=list)
     sort: TicketSort = TicketSort.CREATED
     order: SortOrder = SortOrder.DESC
-    page: int = Field(default=1, ge=1)
+    page: int = Field(default=1, ge=1, le=MAX_INTEGER)
     page_size: int = Field(default=25, ge=1, le=100)

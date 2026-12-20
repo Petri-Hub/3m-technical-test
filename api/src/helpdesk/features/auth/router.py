@@ -56,7 +56,7 @@ async def _limit_demo_sign_in(
     operation_id="register",
     status_code=201,
     response_model=UserProfile,
-    responses=problem_responses(403, 409, 422, 429, 501),
+    responses=problem_responses(400, 403, 409, 422, 429, 501),
     dependencies=[Depends(_limit_registration)],
 )
 async def register(
@@ -75,7 +75,7 @@ async def register(
     "/login",
     operation_id="signIn",
     response_model=UserProfile,
-    responses=problem_responses(401, 403, 422, 429, 501),
+    responses=problem_responses(400, 401, 403, 422, 429, 501),
     dependencies=[Depends(_limit_sign_in)],
 )
 async def sign_in(
@@ -117,7 +117,7 @@ async def get_current_user(
     "/demo-sign-in",
     operation_id="demoSignIn",
     response_model=UserProfile,
-    responses=problem_responses(403, 404, 422, 429, 501),
+    responses=problem_responses(400, 403, 404, 422, 429, 501),
     dependencies=[Depends(_limit_demo_sign_in)],
 )
 async def demo_sign_in(

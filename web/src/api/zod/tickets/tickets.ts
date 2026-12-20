@@ -17,6 +17,7 @@ export const StreamTicketEventsResponse = zod.unknown()
  */
 export const listTicketsQueryPageDefault = 1;
 export const listTicketsQueryPageMin = 1;
+export const listTicketsQueryPageMax = 2147483647;
 
 export const listTicketsQueryPageSizeDefault = 25;
 export const listTicketsQueryPageSizeMin = 1;
@@ -30,7 +31,7 @@ export const ListTicketsQueryParams = zod.object({
   "priority": zod.array(zod.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT'])).optional(),
   "sort": zod.enum(['created', 'priority']).optional(),
   "order": zod.enum(['desc', 'asc']).optional(),
-  "page": zod.int().min(listTicketsQueryPageMin).default(listTicketsQueryPageDefault),
+  "page": zod.int().min(listTicketsQueryPageMin).max(listTicketsQueryPageMax).default(listTicketsQueryPageDefault),
   "page_size": zod.int().min(listTicketsQueryPageSizeMin).max(listTicketsQueryPageSizeMax).default(listTicketsQueryPageSizeDefault)
 })
 
@@ -166,11 +167,12 @@ export const CreateTicketResponse = zod.object({
  * @summary Get Ticket
  */
 export const getTicketPathTicketIdMin = 1;
+export const getTicketPathTicketIdMax = 2147483647;
 
 
 
 export const GetTicketParams = zod.object({
-  "ticket_id": zod.int().min(getTicketPathTicketIdMin)
+  "ticket_id": zod.int().min(getTicketPathTicketIdMin).max(getTicketPathTicketIdMax)
 })
 
 export const getTicketResponseAssigneeOneIdMin = 1;
@@ -237,11 +239,12 @@ export const GetTicketResponse = zod.object({
  * @summary Edit Ticket
  */
 export const editTicketPathTicketIdMin = 1;
+export const editTicketPathTicketIdMax = 2147483647;
 
 
 
 export const EditTicketParams = zod.object({
-  "ticket_id": zod.int().min(editTicketPathTicketIdMin)
+  "ticket_id": zod.int().min(editTicketPathTicketIdMin).max(editTicketPathTicketIdMax)
 })
 
 export const editTicketBodyDescriptionOneMin = 1;
@@ -251,6 +254,7 @@ export const editTicketBodyTitleOneMin = 3;
 export const editTicketBodyTitleOneMax = 120;
 
 export const editTicketBodyVersionMin = 1;
+export const editTicketBodyVersionMax = 2147483647;
 
 
 
@@ -259,7 +263,7 @@ export const EditTicketBody = zod.object({
   "description": zod.union([zod.string().min(editTicketBodyDescriptionOneMin).max(editTicketBodyDescriptionOneMax),zod.null()]).optional(),
   "priority": zod.union([zod.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),zod.null()]).optional(),
   "title": zod.union([zod.string().min(editTicketBodyTitleOneMin).max(editTicketBodyTitleOneMax),zod.null()]).optional(),
-  "version": zod.int().min(editTicketBodyVersionMin)
+  "version": zod.int().min(editTicketBodyVersionMin).max(editTicketBodyVersionMax)
 })
 
 export const editTicketResponseAssigneeOneIdMin = 1;
@@ -326,20 +330,22 @@ export const EditTicketResponse = zod.object({
  * @summary Transition Ticket
  */
 export const transitionTicketPathTicketIdMin = 1;
+export const transitionTicketPathTicketIdMax = 2147483647;
 
 
 
 export const TransitionTicketParams = zod.object({
-  "ticket_id": zod.int().min(transitionTicketPathTicketIdMin)
+  "ticket_id": zod.int().min(transitionTicketPathTicketIdMin).max(transitionTicketPathTicketIdMax)
 })
 
 export const transitionTicketBodyVersionMin = 1;
+export const transitionTicketBodyVersionMax = 2147483647;
 
 
 
 export const TransitionTicketBody = zod.object({
   "to_status": zod.enum(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']),
-  "version": zod.int().min(transitionTicketBodyVersionMin)
+  "version": zod.int().min(transitionTicketBodyVersionMin).max(transitionTicketBodyVersionMax)
 })
 
 export const transitionTicketResponseAssigneeOneIdMin = 1;

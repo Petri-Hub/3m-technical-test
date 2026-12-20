@@ -12,6 +12,9 @@ export interface TicketEdit {
   description?: string | null;
   priority?: Priority | null;
   title?: string | null;
-  /** @minimum 1 */
+  /**
+     * @minimum 1
+     * @maximum 2147483647
+     */
   version: number;
 }
