@@ -168,7 +168,7 @@ class TicketService:
         ticket = await self._tickets.find(ticket_id)
 
         if ticket is None:
-            raise TicketNotFound(ticket_id)
+            raise TicketNotFoundError(ticket_id)
 
         return ticket
 
@@ -177,7 +177,7 @@ class TicketService:
         applied = await self._tickets.apply_move(ticket.id, expected_version, move.to_status, assignee_id)
 
         if not applied:
-            raise VersionConflict(await self._tickets.detail(ticket.id))
+            raise VersionConflictError(await self._tickets.detail(ticket.id))
 ```
 
 `write_transaction()` opens the transaction with `BEGIN IMMEDIATE`, so two claims queue up instead of one failing with a database error.
@@ -231,7 +231,7 @@ def move(current: TicketStatus, target: TicketStatus) -> Move:
         if candidate.from_status == current and candidate.to_status == target:
             return candidate
 
-    raise InvalidTransition(current, target)
+    raise InvalidTransitionError(current, target)
 ```
 
 ### Errors raised once, mapped once
@@ -239,22 +239,22 @@ def move(current: TicketStatus, target: TicketStatus) -> Move:
 ```python
 class DomainError(Exception):
     status: ClassVar[int]
-    problem_type: ClassVar[str]
+    problem: ClassVar[str]
     title: ClassVar[str]
 
     def extensions(self) -> dict[str, object]:
         return {}
 
 
-class TicketNotFound(DomainError):
+class TicketNotFoundError(DomainError):
     status = 404
-    problem_type = "/problems/not-found"
+    problem = "/problems/not-found"
     title = "Ticket not found"
 
 
-class VersionConflict(DomainError):
+class VersionConflictError(DomainError):
     status = 409
-    problem_type = "/problems/version-conflict"
+    problem = "/problems/version-conflict"
     title = "Someone changed this ticket first"
 
     def __init__(self, current: TicketDetail) -> None:
@@ -266,7 +266,7 @@ class VersionConflict(DomainError):
 
 async def problem_details(request: Request, error: DomainError) -> JSONResponse:
     return JSONResponse(
-        {"type": error.problem_type, "title": error.title, "status": error.status, **error.extensions()},
+        {"type": error.problem, "title": error.title, "status": error.status, **error.extensions()},
         status_code=error.status,
         media_type="application/problem+json",
     )
@@ -279,13 +279,13 @@ async def current_principal(
     session_token: Annotated[str | None, Cookie(alias="helpdesk_session")] = None,
 ) -> Principal:
     if session_token is None:
-        raise NotAuthenticated()
+        raise NotAuthenticatedError()
     return decode_session(session_token)
 
 
 async def require_support(principal: Annotated[Principal, Depends(current_principal)]) -> Principal:
     if principal.role is not Role.SUPPORT:
-        raise Forbidden()
+        raise ForbiddenError()
     return principal
 ```
 

@@ -89,6 +89,8 @@ The common mistake, then why it breaks:
 5. **No placeholders,** no "etc.", no empty sections.
 6. **At most twelve Do and Don't rows in total;** a rule that needs more is two rules.
 7. **The only emoji are ✅ and 🚫.**
+8. **Rules cover code that agents write again.** Setup written once, such as the app factory or the migration environment, needs no rule.
+9. **A reviewer understands every row.** Say the problem in plain words before naming the tool: "two agents claiming at once" comes before `SQLITE_BUSY_SNAPSHOT`.
 
 ## 🔁 From review to rule
 

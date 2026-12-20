@@ -7,6 +7,25 @@ docs/VERBATIM.md
 !.env.example
 *.db
 *.db-*
+*.sqlite
+*.sqlite3
+api/data/
+
+# Python and uv.
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.uv-cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
 
 # Node and frontend build outputs.
 node_modules/

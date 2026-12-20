@@ -1,19 +1,35 @@
-.PHONY: dev check check-web test test-web openapi openapi-web build-web
+.PHONY: dev check check-api check-web test test-api test-web openapi openapi-api openapi-web build-web
 
 dev:
 	docker compose up --build
 
-check: check-web
+check: check-api check-web
+
+check-api:
+	cd api && uv run ruff format --check src tests migrations
+	cd api && uv run ruff check src tests migrations
+	cd api && uv run mypy src tests
+	cd api && uv run lint-imports
+	@tmp=$$(mktemp) && trap 'rm -f "$$tmp"' EXIT && \
+		(cd api && uv run python -m helpdesk.contract "$$tmp") && \
+		diff -u contract/openapi.json "$$tmp"
+	cd api && uv run pytest --cov
 
 check-web:
 	cd web && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test
 
-test: test-web
+test: test-api test-web
+
+test-api:
+	cd api && uv run pytest
 
 test-web:
 	cd web && pnpm test
 
-openapi: openapi-web
+openapi: openapi-api openapi-web
+
+openapi-api:
+	cd api && uv run python -m helpdesk.contract ../contract/openapi.json
 
 openapi-web:
 	cd web && pnpm generate:api
