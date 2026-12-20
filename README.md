@@ -226,7 +226,7 @@ You need Docker. `make dev` builds and starts the whole stack in demo mode with 
 
 ## With more time
 
-This project wasn't built over a free weekend. I was away from home on some of the days, so a few things were left out, and there is still plenty I would improve in the codebase.
+This project wasn't built over a free weekend. **I was away from home on some of the days, so a few things were left out, and there is still plenty I would improve in the codebase.**
 
 ### For the code
 
