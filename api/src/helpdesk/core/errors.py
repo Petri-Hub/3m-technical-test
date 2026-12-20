@@ -129,34 +129,31 @@ def problem_responses(*status_codes: int) -> dict[int | str, dict[str, Any]]:
 
 
 def register_error_handlers(app: FastAPI) -> None:
-    app.add_exception_handler(DomainError, problem_details)
-    app.add_exception_handler(RequestValidationError, validation_problem_details)
-    app.add_exception_handler(StarletteHTTPException, http_problem_details)
+    app.exception_handler(DomainError)(problem_details)
+    app.exception_handler(RequestValidationError)(validation_problem_details)
+    app.exception_handler(StarletteHTTPException)(http_problem_details)
     _install_problem_details_openapi(app)
 
 
-async def problem_details(_request: Request, error: Exception) -> JSONResponse:
-    if not isinstance(error, DomainError):
-        raise error
-
+async def problem_details(_request: Request, error: DomainError) -> JSONResponse:
+    payload = ProblemDetails(
+        type=error.problem,
+        title=error.title,
+        status=error.status,
+        detail=error.detail,
+    )
     body: dict[str, object] = {
-        "type": error.problem,
-        "title": error.title,
-        "status": error.status,
+        **payload.model_dump(exclude_none=True),
+        **error.extensions(),
     }
-
-    if error.detail is not None:
-        body["detail"] = error.detail
-
-    body.update(error.extensions())
 
     return JSONResponse(body, status_code=error.status, media_type=PROBLEM_MEDIA_TYPE)
 
 
-async def validation_problem_details(_request: Request, error: Exception) -> JSONResponse:
-    if not isinstance(error, RequestValidationError):
-        raise error
-
+async def validation_problem_details(
+    _request: Request,
+    error: RequestValidationError,
+) -> JSONResponse:
     field_errors = [_to_field_error(item) for item in error.errors()]
     payload = ValidationProblemDetails(
         type="/problems/validation-error",
@@ -172,10 +169,7 @@ async def validation_problem_details(_request: Request, error: Exception) -> JSO
     )
 
 
-async def http_problem_details(_request: Request, error: Exception) -> JSONResponse:
-    if not isinstance(error, StarletteHTTPException):
-        raise error
-
+async def http_problem_details(_request: Request, error: StarletteHTTPException) -> JSONResponse:
     problem, title = _http_problem_metadata(error.status_code)
     detail = error.detail if isinstance(error.detail, str) else None
     payload = ProblemDetails(
