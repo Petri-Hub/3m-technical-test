@@ -27,7 +27,6 @@ api/        The FastAPI app and its tests
 web/        The React app and its tests
 contract/   The OpenAPI document both apps are built against
 e2e/        Browser tests for the whole stack
-infra/      Deploy config for the API host
 docs/       Requirements, architecture, decisions and specs
 ```
 

@@ -18,7 +18,12 @@
 
 <!-- To add the video: drag the .mp4 into this file in GitHub's web editor. GitHub uploads it and inserts a user-attachments link that plays inline. -->
 
-<p align="center"><i>🎬 A short walkthrough lands here once the app runs: an employee opens a ticket, two agents race to claim it, and every open screen updates live.</i></p>
+<p align="center"><i>🎬 A short walkthrough lands here: an employee opens a ticket, two agents race to claim it, and every open screen updates live.</i></p>
+
+| Ticket queue | Ticket detail |
+|---|---|
+| <img src="docs/images/showcase/ticket-list.png" width="100%" alt="The ticket queue: a filter bar, a hairline table with status and priority badges, and numbered pagination" /> | <img src="docs/images/showcase/ticket-detail.png" width="100%" alt="A ticket's page: title, description and history timeline on the left, the Resolve action and the ticket's details on the right" /> |
+| <img src="docs/images/showcase/ticket-list-phone.png" width="100%" alt="The ticket queue on a phone as a stacked list" /> | <img src="docs/images/showcase/ticket-detail-phone.png" width="100%" alt="A ticket's page on a phone, with the actions and details on top" /> |
 
 ## Direction
 
@@ -109,11 +114,9 @@ The brief leaves some product questions open. [REQUIREMENTS.md](docs/REQUIREMENT
 | <img src="https://playwright.dev/img/playwright-logo.svg" width="20" height="20" alt="" /> | Playwright | Browser tests against the full stack |
 | <img src="https://cdn.simpleicons.org/opentelemetry/F5A800" width="20" height="20" alt="" /> | OpenTelemetry | Traces for requests and queries, and logs that carry the trace id |
 | <img src="https://cdn.simpleicons.org/docker" width="20" height="20" alt="" /> | Docker | The API image and the local stack |
-| <img src="https://cdn.simpleicons.org/githubactions" width="20" height="20" alt="" /> | GitHub Actions | The checks on every pull request, and both deploys |
+| <img src="https://cdn.simpleicons.org/githubactions" width="20" height="20" alt="" /> | GitHub Actions | The checks on every pull request, the API image and the web build |
 
 ## What's inside
-
-The layout the code is landing in:
 
 ```text
 .
@@ -121,10 +124,19 @@ The layout the code is landing in:
 ├── web/             # the React app and its tests
 ├── contract/        # the OpenAPI document both apps are built against
 ├── e2e/             # browser tests for the whole stack
-├── infra/           # deploy config for the API host
 ├── docs/            # requirements, architecture, decisions and specs
 └── AGENTS.md        # the rules every coding agent follows here
 ```
+
+## Run it locally
+
+You need Docker. `make dev` builds and starts the whole stack in demo mode with about 60 seeded tickets: the web app on [localhost:5173](http://localhost:5173) and the API on [localhost:8000](http://localhost:8000/docs). Pick a demo account on the sign-in page to enter as an employee or a support agent in one click.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `make dev` | Runs the web app and the API in Docker Compose, with demo mode and seed data | Docker |
+| `make check` | Runs every gate except the browser tests: format, lint, types, import boundaries, contract drift, and the API and web tests | uv and pnpm |
+| `make e2e` | Runs the Playwright tests against a fresh Compose stack, then tears it down | Docker and pnpm |
 
 ## With more time
 
