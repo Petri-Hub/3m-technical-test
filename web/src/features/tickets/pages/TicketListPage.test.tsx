@@ -3,7 +3,11 @@ import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { HttpResponse, http } from "msw"
 import { describe, expect, it } from "vitest"
-import { getListTicketsMockHandler } from "@/api/endpoints/tickets/tickets.msw"
+import {
+  getGetTicketMockHandler,
+  getGetTicketResponseMock,
+  getListTicketsMockHandler,
+} from "@/api/endpoints/tickets/tickets.msw"
 import {
   Category,
   Priority,
@@ -301,6 +305,12 @@ describe("TicketListPage", () => {
           makeTicket({ id: 1042, title: "VPN drops every ten minutes" }),
         ]),
       ),
+      getGetTicketMockHandler(
+        getGetTicketResponseMock({
+          id: 1042,
+          title: "VPN drops every ten minutes",
+        }),
+      ),
     )
 
     const { history } = renderTicketsApp("/tickets")
@@ -311,8 +321,11 @@ describe("TicketListPage", () => {
     )
 
     expect(
-      await screen.findByRole("heading", { name: "#1042" }),
+      await screen.findByRole("heading", {
+        name: "VPN drops every ten minutes",
+      }),
     ).toBeInTheDocument()
+    expect(screen.getByText("Ticket #1042")).toBeInTheDocument()
     expect(history.location.pathname).toBe("/tickets/1042")
   })
 

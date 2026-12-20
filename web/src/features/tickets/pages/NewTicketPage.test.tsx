@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest"
 import {
   getCreateTicketMockHandler,
   getCreateTicketResponseMock,
+  getGetTicketMockHandler,
 } from "@/api/endpoints/tickets/tickets.msw"
 import { Category, Priority, type NewTicket } from "@/api/model"
 import { AppProviders, createQueryClient } from "@/app/providers"
@@ -72,17 +73,21 @@ describe("NewTicketPage", () => {
     const user = userEvent.setup()
     let receivedBody: NewTicket | null = null
 
+    let createdTicket = getCreateTicketResponseMock({ id: 1088 })
+
     mockApi.use(
       getCreateTicketMockHandler(async ({ request }) => {
         receivedBody = await request.json()
-        return getCreateTicketResponseMock({
+        createdTicket = getCreateTicketResponseMock({
           id: 1088,
           title: receivedBody.title,
           description: receivedBody.description,
           category: receivedBody.category,
           priority: receivedBody.priority,
         })
+        return createdTicket
       }),
+      getGetTicketMockHandler(() => createdTicket),
     )
 
     const { history } = renderNewTicketApp()
@@ -105,8 +110,11 @@ describe("NewTicketPage", () => {
     await user.click(screen.getByRole("button", { name: /Create ticket/ }))
 
     expect(
-      await screen.findByRole("heading", { name: "#1088" }),
+      await screen.findByRole("heading", {
+        name: "Projector in room 3B blinks amber",
+      }),
     ).toBeInTheDocument()
+    expect(screen.getByText("Ticket #1088")).toBeInTheDocument()
     expect(history.location.pathname).toBe("/tickets/1088")
     expect(receivedBody).toEqual({
       title: "Projector in room 3B blinks amber",
