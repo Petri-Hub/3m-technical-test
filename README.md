@@ -24,8 +24,6 @@
 
 > *"…código limpo e bem-organizado que reflita como você escreveria software de produção."*
 
-The brief asks for code that reflects how you'd write production software, so every part of this repository follows three principles.
-
 **Real engineering, sized to the problem.**<br>
 Deliberately not over-engineered: the production basics from the first commit (CI, linting, formatting, strict types, regression tests, automated deploys), and nothing this system doesn't need, which is why it runs on SQLite instead of Postgres.
 
