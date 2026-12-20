@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Request, Response
 
-from helpdesk.core.errors import problem_responses
+from helpdesk.core.problem_details import problem_responses
 from helpdesk.core.rate_limit import AppRateLimiter, client_ip
 from helpdesk.core.security import (
     AppSettings,

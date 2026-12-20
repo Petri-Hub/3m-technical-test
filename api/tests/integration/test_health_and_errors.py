@@ -4,7 +4,7 @@ from httpx import ASGITransport, AsyncClient
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from helpdesk.core.database import Database
-from helpdesk.core.errors import PROBLEM_MEDIA_TYPE
+from helpdesk.core.problem_details import PROBLEM_MEDIA_TYPE
 from helpdesk.core.settings import Settings
 from helpdesk.main import create_app
 

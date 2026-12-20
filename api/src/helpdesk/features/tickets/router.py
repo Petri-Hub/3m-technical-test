@@ -4,8 +4,8 @@ from fastapi import APIRouter, Path, Query, Request
 from fastapi.responses import StreamingResponse
 from fastapi.sse import EventSourceResponse
 
-from helpdesk.core.errors import problem_responses
 from helpdesk.core.live_updates import AppLiveUpdates, session_expires_at
+from helpdesk.core.problem_details import problem_responses
 from helpdesk.core.security import AppSettings, CurrentPrincipal, SupportAgent
 from helpdesk.features.tickets.schemas import (
     MAX_INTEGER,

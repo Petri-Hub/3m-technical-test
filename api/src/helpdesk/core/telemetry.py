@@ -4,10 +4,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Final, TextIO
 
-from fastapi import FastAPI
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
-from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 from opentelemetry.sdk.resources import SERVICE_NAME, SERVICE_VERSION, Resource
 from opentelemetry.sdk.trace import TracerProvider
@@ -27,15 +25,21 @@ class Telemetry:
     exporter: SpanExporter | None
 
 
-def configure_telemetry(app: FastAPI, database: Database, settings: Settings) -> Telemetry:
+def start_telemetry(settings: Settings, *, service_version: str) -> Telemetry:
     configure_logging()
-    telemetry = _build_telemetry(settings, service_version=app.version)
 
-    app.state.telemetry = telemetry
-    _instrument_fastapi(app, telemetry.tracer_provider)
-    _instrument_sqlalchemy(database, telemetry.tracer_provider)
+    return _build_telemetry(settings, service_version=service_version)
 
-    return telemetry
+
+def trace_database_queries(database: Database, telemetry: Telemetry) -> None:
+    instrumentor = SQLAlchemyInstrumentor()
+    if instrumentor.is_instrumented_by_opentelemetry:
+        instrumentor.uninstrument()
+
+    instrumentor.instrument(
+        engine=database.engine.sync_engine,
+        tracer_provider=telemetry.tracer_provider,
+    )
 
 
 def configure_logging(level: int = logging.INFO) -> None:
@@ -92,25 +96,6 @@ def _traces_endpoint(otlp_endpoint: str) -> str:
         return trimmed
 
     return f"{trimmed}{_TRACES_PATH}"
-
-
-def _instrument_fastapi(app: FastAPI, tracer_provider: TracerProvider) -> None:
-    FastAPIInstrumentor.instrument_app(
-        app,
-        tracer_provider=tracer_provider,
-        exclude_spans=["receive", "send"],
-    )
-
-
-def _instrument_sqlalchemy(database: Database, tracer_provider: TracerProvider) -> None:
-    instrumentor = SQLAlchemyInstrumentor()
-    if instrumentor.is_instrumented_by_opentelemetry:
-        instrumentor.uninstrument()
-
-    instrumentor.instrument(
-        engine=database.engine.sync_engine,
-        tracer_provider=tracer_provider,
-    )
 
 
 def _replace_stream_handlers(logger: logging.Logger, replacement: logging.Handler) -> None:

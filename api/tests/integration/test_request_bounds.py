@@ -1,7 +1,7 @@
 from httpx import AsyncClient
 
 from helpdesk.core.database import Database
-from helpdesk.core.errors import PROBLEM_MEDIA_TYPE
+from helpdesk.core.problem_details import PROBLEM_MEDIA_TYPE
 from helpdesk.core.security import Role
 from helpdesk.core.settings import Settings
 from tests.support.builders import persist_ticket, persist_user, session_headers

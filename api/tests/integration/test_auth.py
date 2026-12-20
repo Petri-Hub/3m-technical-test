@@ -7,7 +7,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
 from helpdesk.core.database import Database
-from helpdesk.core.errors import PROBLEM_MEDIA_TYPE
+from helpdesk.core.problem_details import PROBLEM_MEDIA_TYPE
 from helpdesk.core.security import (
     SESSION_COOKIE_NAME,
     Principal,

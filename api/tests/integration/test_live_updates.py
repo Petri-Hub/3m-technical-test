@@ -11,8 +11,8 @@ from httpx import AsyncClient
 from sqlalchemy.exc import IntegrityError
 
 from helpdesk.core.database import Database
-from helpdesk.core.errors import PROBLEM_MEDIA_TYPE
 from helpdesk.core.live_updates import LiveUpdates
+from helpdesk.core.problem_details import PROBLEM_MEDIA_TYPE
 from helpdesk.core.security import SESSION_ALGORITHM, SESSION_COOKIE_NAME, Principal, Role
 from helpdesk.core.settings import Settings
 from helpdesk.features.tickets.models import Category, Priority

@@ -8,7 +8,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
 from helpdesk.core.database import Database
-from helpdesk.core.errors import PROBLEM_MEDIA_TYPE
+from helpdesk.core.problem_details import PROBLEM_MEDIA_TYPE
 from helpdesk.core.security import Role
 from helpdesk.core.settings import Settings
 from helpdesk.features.tickets.models import (

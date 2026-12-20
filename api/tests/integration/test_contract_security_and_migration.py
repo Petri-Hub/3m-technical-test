@@ -7,7 +7,7 @@ from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError, InvalidRequestError
 
 from helpdesk.core.database import Database, open_database, write_transaction
-from helpdesk.core.errors import PROBLEM_MEDIA_TYPE
+from helpdesk.core.problem_details import PROBLEM_MEDIA_TYPE
 from helpdesk.core.security import (
     SESSION_COOKIE_NAME,
     Principal,
