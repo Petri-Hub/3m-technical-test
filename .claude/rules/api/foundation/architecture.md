@@ -7,7 +7,7 @@ paths:
 
 ## Purpose
 
-> Governs where modules live, which packages may import each other, and how application state and transactions are wired in the Helpdesk API. Enforced boundaries prevent circular imports across parallel feature work and keep SQLite concurrency guarantees intact. Applies to all production and migration code in the API package; test fixtures follow their own conventions.
+> Governs where code lives in the API, which packages may import each other, and how writes reach the database. Clear boundaries let several features grow in parallel without tangling, and one shared way of writing keeps two agents claiming the same ticket from corrupting each other's work. Applies to every module under `api/src/helpdesk/`; one-time setup such as the app factory and the migration environment is not covered here.
 
 ## Rules
 
@@ -15,64 +15,58 @@ paths:
 
 | Rule | Directive |
 |------|-----------|
-| **Slice by feature** | Place domain modules inside `helpdesk/features/<feature>/` and shared infrastructure inside `helpdesk/core/` — layer-first folders scatter every feature across the tree and cause merge conflicts |
-| **Build the app in a factory** | Create the FastAPI instance, database handle, CORS middleware and error handlers inside `create_app(settings)` — module-level singletons read environment variables at import time and leak database state across tests |
-| **Wrap writes in `write_transaction`** | Acquire SQLite write locks with `async with write_transaction(session):` — a default deferred transaction that reads then writes fails with `SQLITE_BUSY_SNAPSHOT` under concurrent claims |
-| **Raise `DomainError` subclasses** | Signal domain failures by raising a `DomainError` subclass handled once in `core/errors.py` — returning ad-hoc error dicts breaks the RFC 9457 `application/problem+json` contract |
-| **Export contract drift-free** | Run `make openapi` and commit `contract/openapi.json` whenever a route or schema changes — `make check` fails on any diff between the app and the committed contract |
+| **Slice by feature** | Put each feature's code in `helpdesk/features/<feature>/` and shared infrastructure in `helpdesk/core/` — grouping by layer instead spreads one feature across the whole tree and makes parallel work collide |
+| **Write inside `write_transaction`** | Wrap every change to the database in `async with write_transaction(session):` — it takes the database's write lock at the start, so two people changing the same ticket queue up instead of one crashing halfway through |
+| **Raise a `DomainError` subclass** | Signal a business failure by raising a `DomainError` subclass, which `core/errors.py` turns into Problem Details — hand-built error responses drift from the error format the web client is generated from |
+| **Export the contract after API changes** | Run `make openapi` and commit `contract/openapi.json` whenever a route or schema changes — `make check` fails while the committed contract and the code disagree |
+| **Expose routes through a module-level router** | Declare routes on an `APIRouter` at module level and include it in `create_app()` — routes defined inside functions are hidden from readers and from tools that scan modules |
 
 ### 🚫 Don't
 
 | Rule | Directive |
 |------|-----------|
-| **No feature imports in `core`** | Don't import anything from `helpdesk.features` inside `helpdesk.core` — `import-linter` fails the build and coupling core to a feature breaks slice isolation |
-| **No raw engine creation in routes** | Don't instantiate SQLAlchemy engines or sessions outside `core/database.py` — bypassing `open_database()` skips the WAL, foreign-key, busy-timeout and `BEGIN IMMEDIATE` listeners |
-| **No raw `HTTPException` for domain errors** | Don't raise FastAPI's `HTTPException` for business failures — it omits custom `problem_type` URIs and structured extensions that the frontend depends on |
-| **No direct schema edits without batch mode** | Don't disable `render_as_batch=True` in `migrations/env.py` — SQLite cannot alter or drop columns in place and fails migrations without table batch recreation |
+| **No feature imports in `core`** | Don't import anything from `helpdesk.features` inside `helpdesk.core` — import-linter fails the build, and a core that knows a feature can no longer be shared by all of them |
+| **No database connection of your own** | Don't create a SQLAlchemy engine or session anywhere but `core/database.py`; take the session from the `get_session` dependency — a connection made elsewhere skips the SQLite settings and the write lock, so concurrent writes start failing |
+| **No `HTTPException` for business failures** | Don't raise FastAPI's `HTTPException` when a business rule fails — it carries no problem type, so the web client can't tell one failure from another |
 
 ## Reference
 
 | Package | Owns | May import |
 |---------|------|------------|
-| `helpdesk.core` | Settings, SQLite engine and `write_transaction`, Problem Details handlers | Standard library and third-party packages only |
-| `helpdesk.features.*` | Domain models, repositories, services, schemas and routers | `helpdesk.core`, plus another feature's models and service only |
-| `helpdesk.main` | `create_app()` factory, lifespan, CORS and `/health` | `helpdesk.core` and feature routers |
-| `helpdesk.startup` | Pre-migration `VACUUM INTO` backup and `alembic upgrade head` | `helpdesk.core.settings` and Alembic |
-| `helpdesk.contract` | Deterministic OpenAPI export to `contract/openapi.json` | `helpdesk.core.settings` and `helpdesk.main` |
+| `helpdesk.core` | Settings, the database and `write_transaction`, Problem Details | Standard library and third-party packages |
+| `helpdesk.features.*` | Models, repositories, services, schemas and routers of one feature | `helpdesk.core`, plus another feature's models and service |
+| `helpdesk.main` | `create_app()`, the lifespan, CORS and `/health` | `helpdesk.core` and feature routers |
+| `helpdesk.startup` | The backup and migration run before the server starts | `helpdesk.core.settings` and Alembic |
+| `helpdesk.contract` | Exporting `contract/openapi.json` | `helpdesk.core.settings` and `helpdesk.main` |
 
 ## Patterns
 
 ### ✅ Correct
 
 ```python
-def create_app(settings: Settings | None = None) -> FastAPI:
-    resolved_settings = settings or Settings()
-    database = open_database(resolved_settings.database_url)
+health_router = APIRouter()
 
-    @asynccontextmanager
-    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-        yield
-        await database.dispose()
 
-    app = FastAPI(title="Helpdesk API", version="0.1.0", lifespan=lifespan)
-    app.state.settings = resolved_settings
-    app.state.database = database
+@health_router.get("/health", operation_id="health", response_model=HealthStatus)
+async def health(session: Annotated[AsyncSession, Depends(get_session)]) -> HealthStatus:
+    try:
+        await session.execute(text("SELECT 1"))
+    except (SQLAlchemyError, OSError) as error:
+        raise ServiceUnavailable("Database is unreachable") from error
 
-    register_error_handlers(app)
-    _register_health_route(app)
-
-    return app
+    return HealthStatus(status="ok")
 ```
 
 ### 🚫 Wrong
 
 ```python
-from helpdesk.core.database import open_database
-from helpdesk.core.settings import Settings
+engine = create_async_engine("sqlite+aiosqlite:///data/helpdesk.db")
 
-settings = Settings()
-database = open_database(settings.database_url)
-app = FastAPI()
+
+@router.get("/tickets")
+async def list_tickets() -> list[TicketSummary]:
+    async with AsyncSession(engine) as session:
+        ...
 ```
 
-> Constructing settings and the database at module import time crashes contract export and tests whenever `HELPDESK_SESSION_SECRET` is unset, and shares one SQLite connection pool across unrelated tests.
+> This connection never gets the SQLite settings or the write lock, so it ignores foreign keys and, under concurrent claims, fails with a database error instead of waiting its turn.

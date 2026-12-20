@@ -38,7 +38,7 @@ paths:
 | OpenAPI `operation_id` | `camelCase` verb-noun or noun | `operation_id="health"` |
 | Problem Details `type` | `/problems/<kebab-case>` | `/problems/service-unavailable`, `/problems/validation-error` |
 | Domain exceptions | `PascalCase` condition, no `Error` suffix | `ServiceUnavailable(DomainError)` |
-| Module-private helpers | Leading underscore `snake_case` | `_configure_sqlite_connection`, `_register_health_route` |
+| Module-private helpers | Leading underscore `snake_case` | `_configure_sqlite_connection`, `_begin_sqlite_transaction` |
 | Tests | `test_<behavior_sentence>` | `test_write_transaction_serializes_concurrent_read_then_write_updates` |
 
 ## Patterns
