@@ -24,6 +24,7 @@
   "packageManager": "pnpm@12.30.1",
   "scripts": {
     "test": "playwright test",
+    "showcase": "./showcase/render.sh",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -31,6 +32,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@phil65/demoreel": "1.2.0",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",

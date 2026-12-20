@@ -4,7 +4,12 @@ import tseslint from "typescript-eslint"
 
 export default tseslint.config(
   {
-    ignores: ["playwright-report/**", "test-results/**", "eslint.config.js"],
+    ignores: [
+      "out/**",
+      "playwright-report/**",
+      "test-results/**",
+      "eslint.config.js",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
