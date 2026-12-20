@@ -54,7 +54,7 @@ const ticketListRoute = getRouteApi("/tickets")
 export function TicketListPage() {
   const search = ticketListRoute.useSearch()
   const navigate = ticketListRoute.useNavigate()
-  const { data, isPending } = useListTickets(toListTicketsParams(search))
+  const ticketListQuery = useListTickets(toListTicketsParams(search))
 
   function updateSearch(next: TicketListSearch) {
     void navigate({ search: next })

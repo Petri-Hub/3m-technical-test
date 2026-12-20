@@ -63,9 +63,9 @@ import { useTheme } from "@/app/ThemeProvider"
 import { useSession } from "@/features/auth/hooks/useSession"
 
 export function TicketListPage() {
-  const { resolvedTheme } = useTheme()
+  const theme = useTheme()
   const session = useSession()
-  return <div>{resolvedTheme}{session.user?.name}</div>
+  return <div>{theme.resolvedTheme}{session.user?.name}</div>
 }
 ```
 

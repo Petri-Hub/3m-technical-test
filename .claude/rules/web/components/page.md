@@ -48,7 +48,7 @@ paths:
 const signInRouteApi = getRouteApi("/sign-in")
 
 export function SignInPage() {
-  const { redirect } = signInRouteApi.useSearch()
+  const search = signInRouteApi.useSearch()
 
   return (
     <AuthShell
@@ -58,14 +58,14 @@ export function SignInPage() {
       footer={
         <p>
           Need an account?{" "}
-          <Link to="/register" search={redirect ? { redirect } : {}}>
+          <Link to="/register" search={search.redirect ? { redirect: search.redirect } : {}}>
             Create an account
           </Link>
         </p>
       }
     >
-      <SignInForm redirectTarget={redirect} />
-      <DemoSignIn redirectTarget={redirect} />
+      <SignInForm redirectTarget={search.redirect} />
+      <DemoSignIn redirectTarget={search.redirect} />
     </AuthShell>
   )
 }
