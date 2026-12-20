@@ -13,14 +13,14 @@ import { useSignOutSession } from "../hooks/useSignOutSession"
 import { roleLabels } from "../model/roles"
 
 export function UserMenu() {
-  const { user } = useSession()
+  const session = useSession()
   const signOutMutation = useSignOutSession()
 
-  if (user === null) {
+  if (session.user === null) {
     return null
   }
 
-  const roleLabel = roleLabels[user.role]
+  const roleLabel = roleLabels[session.user.role]
 
   return (
     <DropdownMenu>
@@ -29,7 +29,7 @@ export function UserMenu() {
           variant="outline"
           className="min-h-11 max-w-40 gap-2 px-3 sm:min-h-9 sm:max-w-72"
         >
-          <span className="truncate">{user.name}</span>
+          <span className="truncate">{session.user.name}</span>
           <span
             className="hidden text-muted-foreground sm:inline"
             aria-hidden="true"
@@ -46,9 +46,11 @@ export function UserMenu() {
       <DropdownMenuContent align="end" className="min-w-56">
         <DropdownMenuLabel className="space-y-0.5 font-normal">
           <p className="truncate text-sm font-medium text-foreground">
-            {user.name}
+            {session.user.name}
           </p>
-          <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {session.user.email}
+          </p>
           <p className="pt-1 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
             {roleLabel}
           </p>

@@ -5,7 +5,7 @@ import { RegisterForm } from "../components/RegisterForm"
 const registerRouteApi = getRouteApi("/register")
 
 export function RegisterPage() {
-  const { redirect } = registerRouteApi.useSearch()
+  const search = registerRouteApi.useSearch()
 
   return (
     <AuthShell
@@ -17,7 +17,7 @@ export function RegisterPage() {
           Already have an account?{" "}
           <Link
             to="/sign-in"
-            search={redirect ? { redirect } : {}}
+            search={search.redirect ? { redirect: search.redirect } : {}}
             className="focus-ring font-mono text-xs font-medium tracking-wider text-foreground uppercase underline underline-offset-4 hover:text-foreground/80"
           >
             Sign in
@@ -25,7 +25,7 @@ export function RegisterPage() {
         </p>
       }
     >
-      <RegisterForm redirectTarget={redirect} />
+      <RegisterForm redirectTarget={search.redirect} />
     </AuthShell>
   )
 }

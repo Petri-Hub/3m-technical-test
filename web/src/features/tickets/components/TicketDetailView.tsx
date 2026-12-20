@@ -24,13 +24,7 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
   const currentUserQuery = useGetCurrentUser({ query: { retry: false } })
   const currentUser = currentUserQuery.data ?? null
 
-  const {
-    data: ticket,
-    isPending,
-    isError,
-    error,
-    refetch,
-  } = useGetTicket(ticketId)
+  const ticketQuery = useGetTicket(ticketId)
 
   const transitionMutation = useTicketTransition({
     ticketId,
@@ -54,28 +48,28 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
     },
   })
 
-  if (isPending) {
+  if (ticketQuery.isPending) {
     return <TicketDetailSkeleton />
   }
 
-  if (isNotFoundError(error)) {
+  if (isNotFoundError(ticketQuery.error)) {
     return <TicketNotFound />
   }
 
-  if (isError) {
+  if (ticketQuery.isError) {
     return (
       <TicketDetailError
-        message={describeProblem(error)}
+        message={describeProblem(ticketQuery.error)}
         onRetry={() => {
-          void refetch()
+          void ticketQuery.refetch()
         }}
       />
     )
   }
 
-  const currentTicket = ticket
-  const actions = getAllowedTransitions(currentTicket.status, currentUser)
-  const canEdit = canEditTicket(currentTicket, currentUser)
+  const ticket = ticketQuery.data
+  const actions = getAllowedTransitions(ticket.status, currentUser)
+  const canEdit = canEditTicket(ticket, currentUser)
   const showEditForm = isEditing && canEdit
   const pendingStatus: TicketStatus | null = transitionMutation.isPending
     ? transitionMutation.variables.data.to_status
@@ -84,10 +78,10 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
   function handleTransition(toStatus: TicketStatus) {
     setConflictMessage(null)
     transitionMutation.mutate({
-      ticketId: currentTicket.id,
+      ticketId: ticket.id,
       data: {
         to_status: toStatus,
-        version: currentTicket.version,
+        version: ticket.version,
       },
     })
   }
@@ -97,13 +91,13 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
 
     try {
       await editMutation.mutateAsync({
-        ticketId: currentTicket.id,
+        ticketId: ticket.id,
         data: {
           title: values.title,
           description: values.description,
           category: values.category,
           priority: values.priority,
-          version: currentTicket.version,
+          version: ticket.version,
         },
       })
       setIsEditing(false)

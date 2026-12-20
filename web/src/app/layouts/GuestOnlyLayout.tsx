@@ -6,13 +6,13 @@ import { SessionCheckFallback } from "./SessionCheckFallback"
 
 export function GuestOnlyLayout() {
   const location = useLocation()
-  const { isPending, isAuthenticated } = useSession()
+  const session = useSession()
 
-  if (isPending) {
+  if (session.isPending) {
     return <SessionCheckFallback />
   }
 
-  if (isAuthenticated) {
+  if (session.isAuthenticated) {
     const destination = resolveSafeRedirect(readRedirectParam(location.search))
 
     return <RedirectToHref href={destination} />

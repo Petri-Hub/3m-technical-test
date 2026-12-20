@@ -6,7 +6,7 @@ import { SignInForm } from "../components/SignInForm"
 const signInRouteApi = getRouteApi("/sign-in")
 
 export function SignInPage() {
-  const { redirect } = signInRouteApi.useSearch()
+  const search = signInRouteApi.useSearch()
 
   return (
     <AuthShell
@@ -18,7 +18,7 @@ export function SignInPage() {
           Need an account?{" "}
           <Link
             to="/register"
-            search={redirect ? { redirect } : {}}
+            search={search.redirect ? { redirect: search.redirect } : {}}
             className="focus-ring font-mono text-xs font-medium tracking-wider text-foreground uppercase underline underline-offset-4 hover:text-foreground/80"
           >
             Create an account
@@ -26,8 +26,8 @@ export function SignInPage() {
         </p>
       }
     >
-      <SignInForm redirectTarget={redirect} />
-      <DemoSignIn redirectTarget={redirect} />
+      <SignInForm redirectTarget={search.redirect} />
+      <DemoSignIn redirectTarget={search.redirect} />
     </AuthShell>
   )
 }

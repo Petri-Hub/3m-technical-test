@@ -7,8 +7,8 @@ const ticketDetailRoute = getRouteApi("/tickets/$ticketId")
 const POSITIVE_INTEGER_PATTERN = /^[1-9]\d*$/
 
 export function TicketDetailPage() {
-  const { ticketId: rawTicketId } = ticketDetailRoute.useParams()
-  const ticketId = parseTicketId(rawTicketId)
+  const params = ticketDetailRoute.useParams()
+  const ticketId = parseTicketId(params.ticketId)
 
   return (
     <section className="space-y-6">

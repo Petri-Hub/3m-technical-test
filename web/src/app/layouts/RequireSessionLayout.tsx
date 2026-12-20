@@ -5,13 +5,13 @@ import { SessionCheckFallback } from "./SessionCheckFallback"
 
 export function RequireSessionLayout() {
   const location = useLocation()
-  const { isPending, isAuthenticated } = useSession()
+  const session = useSession()
 
-  if (isPending) {
+  if (session.isPending) {
     return <SessionCheckFallback />
   }
 
-  if (!isAuthenticated) {
+  if (!session.isAuthenticated) {
     return (
       <Navigate to="/sign-in" search={{ redirect: location.href }} replace />
     )

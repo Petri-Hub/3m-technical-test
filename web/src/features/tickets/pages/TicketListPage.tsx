@@ -19,12 +19,10 @@ const ticketListRoute = getRouteApi("/tickets")
 export function TicketListPage() {
   const search = ticketListRoute.useSearch()
   const navigate = ticketListRoute.useNavigate()
-  const { data, isPending, isError, error, refetch } = useListTickets(
-    toListTicketsParams(search),
-  )
+  const ticketListQuery = useListTickets(toListTicketsParams(search))
 
-  const tickets = data?.items ?? []
-  const total = data?.total ?? 0
+  const tickets = ticketListQuery.data?.items ?? []
+  const total = ticketListQuery.data?.total ?? 0
   const hasFilters = countActiveFilters(search) > 0
 
   function updateSearch(next: TicketListSearch) {
@@ -65,18 +63,18 @@ export function TicketListPage() {
 
       <TicketFilters
         value={search}
-        total={isPending || isError ? undefined : total}
+        total={ticketListQuery.isSuccess ? total : undefined}
         onChange={updateSearch}
       />
 
-      {isError ? (
+      {ticketListQuery.isError ? (
         <TicketListError
-          message={describeProblem(error)}
+          message={describeProblem(ticketListQuery.error)}
           onRetry={() => {
-            void refetch()
+            void ticketListQuery.refetch()
           }}
         />
-      ) : isPending ? (
+      ) : ticketListQuery.isPending ? (
         <TicketTable tickets={[]} loading />
       ) : tickets.length === 0 ? (
         <TicketListEmpty
@@ -91,7 +89,7 @@ export function TicketListPage() {
         <TicketTable tickets={tickets} loading={false} />
       )}
 
-      {!isPending && !isError && total > 0 && (
+      {ticketListQuery.isSuccess && total > 0 && (
         <TicketPagination
           page={search.page}
           pageSize={search.page_size}

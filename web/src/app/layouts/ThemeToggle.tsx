@@ -10,11 +10,11 @@ import {
 import { useTheme, type ThemePreference } from "../ThemeProvider"
 
 export function ThemeToggle() {
-  const { preference, resolvedTheme, setPreference } = useTheme()
+  const theme = useTheme()
 
   function handleSelect(value: string) {
     if (isThemePreference(value)) {
-      setPreference(value)
+      theme.setPreference(value)
     }
   }
 
@@ -27,7 +27,7 @@ export function ThemeToggle() {
           className="size-11 sm:size-9"
           aria-label="Theme"
         >
-          {resolvedTheme === "dark" ? (
+          {theme.resolvedTheme === "dark" ? (
             <MoonIcon aria-hidden="true" />
           ) : (
             <SunIcon aria-hidden="true" />
@@ -36,7 +36,10 @@ export function ThemeToggle() {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end">
-        <DropdownMenuRadioGroup value={preference} onValueChange={handleSelect}>
+        <DropdownMenuRadioGroup
+          value={theme.preference}
+          onValueChange={handleSelect}
+        >
           <DropdownMenuRadioItem value="light" className="min-h-11 sm:min-h-8">
             <SunIcon aria-hidden="true" />
             <span>Light</span>
