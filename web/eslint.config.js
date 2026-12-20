@@ -1,5 +1,6 @@
 import js from "@eslint/js"
 import boundaries from "eslint-plugin-boundaries"
+import react from "eslint-plugin-react"
 import reactHooks from "eslint-plugin-react-hooks"
 import globals from "globals"
 import tseslint from "typescript-eslint"
@@ -142,6 +143,21 @@ export default tseslint.config(
           ],
         },
       ],
+    },
+  },
+  {
+    files: ["src/**/*.tsx"],
+    ignores: ["src/api/**", "src/shared/ui/**"],
+    plugins: {
+      react,
+    },
+    settings: {
+      react: {
+        version: "19",
+      },
+    },
+    rules: {
+      "react/no-multi-comp": ["error", { ignoreStateless: false }],
     },
   },
 )
