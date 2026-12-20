@@ -41,14 +41,14 @@ describe("Sign-in and route guard", () => {
       }),
     )
 
-    const { router } = renderApp("/tickets?status=OPEN")
+    const { router } = renderApp("/tickets?page=2")
 
     expect(
       await screen.findByRole("heading", { name: "Sign in" }),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/sign-in")
     expect(router.state.location.searchStr).toContain(
-      encodeURIComponent("/tickets?status=OPEN"),
+      encodeURIComponent("/tickets?page=2"),
     )
 
     await user.type(screen.getByLabelText("Email"), "ana@company.example")
@@ -62,7 +62,7 @@ describe("Sign-in and route guard", () => {
       email: "ana@company.example",
       password: "correct-horse-battery",
     })
-    expect(router.state.location.href).toBe("/tickets?status=OPEN")
+    expect(router.state.location.href).toBe("/tickets?page=2")
   })
 
   it("redirects a signed-in user visiting sign in to the tickets page", async () => {
