@@ -53,8 +53,14 @@ def test_every_route_appears_in_contract_with_its_operation_id(app: FastAPI) -> 
     assert "text/event-stream" in events_response["content"]
 
 
-async def test_stubbed_route_returns_not_implemented_problem_details(client: AsyncClient) -> None:
-    response = await client.post("/api/v1/auth/logout")
+async def test_stubbed_route_returns_not_implemented_problem_details(
+    client: AsyncClient,
+    settings: Settings,
+) -> None:
+    token = create_session_token(Principal(user_id=1, role=Role.EMPLOYEE), settings)
+    client.cookies.set(SESSION_COOKIE_NAME, token)
+
+    response = await client.get("/api/v1/events")
 
     assert response.status_code == 501
     assert response.headers["content-type"] == PROBLEM_MEDIA_TYPE

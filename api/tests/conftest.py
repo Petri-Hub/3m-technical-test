@@ -30,8 +30,8 @@ def migrated_settings(settings: Settings) -> Settings:
 
 
 @pytest.fixture
-async def app(settings: Settings) -> AsyncIterator[FastAPI]:
-    application = create_app(settings)
+async def app(migrated_settings: Settings) -> AsyncIterator[FastAPI]:
+    application = create_app(migrated_settings)
     yield application
 
     database = application.state.database
@@ -40,7 +40,18 @@ async def app(settings: Settings) -> AsyncIterator[FastAPI]:
 
 
 @pytest.fixture
-async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
+def database(app: FastAPI) -> Database:
+    db = app.state.database
+    assert isinstance(db, Database)
+    return db
+
+
+@pytest.fixture
+async def client(app: FastAPI, migrated_settings: Settings) -> AsyncIterator[AsyncClient]:
     transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://testserver") as http_client:
+    async with AsyncClient(
+        transport=transport,
+        base_url="http://testserver",
+        headers={"Origin": migrated_settings.frontend_origin},
+    ) as http_client:
         yield http_client
