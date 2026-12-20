@@ -16,6 +16,7 @@ paths:
 | Rule | Directive |
 |------|-----------|
 | **Narrow unknown values explicitly** | Check types at runtime with `typeof`, `in` or `instanceof` before reading properties — narrowing satisfies strict TypeScript without hiding invalid runtime shapes |
+| **Name compound checks as type guards** | Move a condition that narrows a type or joins several checks into a predicate named after what it asks, such as `isApiError(error)` or `isErrorWithMessage(error)`, and let `if (!isApiError(error)) return` read as a sentence — inline `instanceof` and `typeof` chains make the reader decode the check before learning what it means |
 | **Use `useEffectEvent` for effect callbacks** | Wrap non-reactive callbacks read inside `useEffect` in `useEffectEvent`, as `useServerEvents` does — passing a changing callback in the dependency array tears down and reopens live connections on every render |
 | **Style strictly with theme tokens** | Use semantic Tailwind classes (`bg-background`, `text-foreground`, `border-border`, `border-input`, `bg-brand`), `src/shared/ui/` primitives and square corners (`--radius: 0px`) instead of raw colors or rounded corners — tokens keep light and dark mode contrast verified in `src/app/theme.css` and match `docs/DESIGN.md` |
 | **Keep touch targets at least 44px on mobile** | Give mobile interactive controls `size-11` or `min-h-11` — smaller hit areas make primary actions hard to tap on phones |
