@@ -10,15 +10,15 @@
 
 <br>
 
+## About
+
+> **TL;DR:** a 3M technical test: a ticketing platform for internal support, with a FastAPI and SQLite backend and a React 19 frontend. Employees open tickets, a support agent claims each one and works it through a fixed workflow as its assignee, and every open screen sees each change as it happens.
+
 ## Showcase
 
 <!-- To add the video: drag the .mp4 into this file in GitHub's web editor. GitHub uploads it and inserts a user-attachments link that plays inline. -->
 
 <p align="center"><i>🎬 A short walkthrough lands here once the app runs: an employee opens a ticket, two agents race to claim it, and every open screen updates live.</i></p>
-
-## About
-
-> **TL;DR:** a 3M technical test: a ticketing platform for internal support, with a FastAPI and SQLite backend and a React 19 frontend. Employees open tickets, a support agent claims each one and works it through a fixed workflow as its assignee, and every open screen sees each change as it happens.
 
 ## Direction
 
