@@ -21,25 +21,35 @@ export function MobileFilterGroup<T extends string>({
         {label}
       </p>
       <div className="grid grid-cols-2 gap-2">
-        {options.map((option) => {
-          const isSelected = selected.includes(option)
-
-          return (
-            <Button
-              key={option}
-              type="button"
-              variant={isSelected ? "default" : "outline"}
-              aria-pressed={isSelected}
-              className="min-h-11"
-              onClick={() => {
-                onToggle(option)
-              }}
-            >
-              {labels[option]}
-            </Button>
-          )
-        })}
+        {options.map((option) => (
+          <Button
+            key={option}
+            type="button"
+            variant={getOptionVariant(selected, option)}
+            aria-pressed={isOptionSelected(selected, option)}
+            className="min-h-11"
+            onClick={() => {
+              onToggle(option)
+            }}
+          >
+            {labels[option]}
+          </Button>
+        ))}
       </div>
     </div>
   )
+}
+
+function getOptionVariant<T extends string>(
+  selected: readonly T[],
+  option: T,
+): "default" | "outline" {
+  return isOptionSelected(selected, option) ? "default" : "outline"
+}
+
+function isOptionSelected<T extends string>(
+  selected: readonly T[],
+  option: T,
+): boolean {
+  return selected.includes(option)
 }
