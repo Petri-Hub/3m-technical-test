@@ -52,7 +52,8 @@ These rules hold in both stacks.
 - **Almost no comments.** Comment only a why the code cannot show, such as a workaround or a spec quirk. Never restate the code, never leave commented-out code.
 - **Small functions, one level of abstraction each.** Return early instead of nesting. A function reads top to bottom like a paragraph.
 - **Each step gets its own paragraph.** Separate the steps of a function with a blank line, and move a guard or a calculation that interrupts the story into a named helper.
-- **Fan-outs call only named steps.** When a function runs several actions in a row, each one is a call to a function named after what it does, so the body reads as a list of steps at one level of detail.
+- **Read from the top down.** Put a function above the functions it calls, so a file deepens step by step instead of starting from details.
+- **Fan-outs call only named steps.** When a function runs several actions in a row, each one is a call to a function named after what it does, so the body reads as a list of steps at one level of detail. A call that already is a well-named function stays as it is.
 - **DRY by knowledge, not by shape.** Extract when the same rule lives in two places, not when two lines happen to look alike.
 - **No speculative design.** No interface without a second implementation, no option nobody asked for, no dead code. The decision records list what we left out on purpose.
 - **The tools settle style.** Formatters and linters decide layout. Disable a rule inline only with the reason on the same line.

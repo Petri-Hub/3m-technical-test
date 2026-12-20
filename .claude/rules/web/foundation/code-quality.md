@@ -17,10 +17,11 @@ paths:
 |------|-----------|
 | **Narrow unknown values explicitly** | Check types at runtime with `typeof`, `in` or `instanceof` before reading properties — narrowing satisfies strict TypeScript without hiding invalid runtime shapes |
 | **Use `useEffectEvent` for effect callbacks** | Wrap non-reactive callbacks read inside `useEffect` in `useEffectEvent`, as `useServerEvents` does — passing a changing callback in the dependency array tears down and reopens live connections on every render |
-| **Style strictly with theme tokens** | Use semantic Tailwind classes (`bg-background`, `text-foreground`, `border-border`, `border-input`, `bg-brand`) and `src/shared/ui/` primitives — tokens guarantee light and dark mode contrast stays verified in `src/app/theme.css` |
+| **Style strictly with theme tokens** | Use semantic Tailwind classes (`bg-background`, `text-foreground`, `border-border`, `border-input`, `bg-brand`), `src/shared/ui/` primitives and square corners (`--radius: 0px`) instead of raw colors or rounded corners — tokens keep light and dark mode contrast verified in `src/app/theme.css` and match `docs/DESIGN.md` |
 | **Keep touch targets at least 44px on mobile** | Give mobile interactive controls `size-11` or `min-h-11` — smaller hit areas make primary actions hard to tap on phones |
 | **Separate steps with blank lines** | Keep functions short, return early instead of nesting and break logical steps into paragraphs — flat control flow reads like prose and needs no explanatory comments |
-| **Fan-outs call only named steps** | When a function or hook body runs several actions in a row, make each action a call to a function named after what it does, such as `resetApiMockHandlers()` — mixing raw library calls with named steps forces the reader to switch between levels of detail |
+| **Order functions from the top down** | Place callers above the functions and components they use, so a file reads like a story that deepens step by step (Clean Code's stepdown rule) — a file ordered by dependency makes the reader start from details before knowing what they are for |
+| **Fan-outs call only named steps** | When a function or hook body runs several actions in a row, make each action a call to a function named after what it does, such as `resetApiMockHandlers()`; a call that already is a well-named function, such as `cleanup()`, stays as it is, so don't wrap it — mixing raw library calls with named steps forces the reader to switch between levels of detail |
 
 ### 🚫 Don't
 
@@ -28,7 +29,6 @@ paths:
 |------|-----------|
 | **No `any`, casts or non-null assertions** | Don't use `any`, `as SomeType` casts or `!` to silence TypeScript — each escape hatch disables compiler guarantees and causes uncaught runtime failures |
 | **No manual memoization** | Don't add `useMemo`, `useCallback` or `React.memo` without a measured bottleneck — Vite runs React Compiler (`babel-plugin-react-compiler`) to memoize components automatically |
-| **No raw color values or rounded corners** | Don't write hex, RGB or raw Tailwind palette backgrounds on layout chrome, and don't add rounded corners to cards or buttons — Helpdesk uses `--radius: 0px` and tokenized surfaces from `docs/DESIGN.md` |
 | **No helpers in config files** | Don't define functions, plugins or other logic inside `vite.config.ts` or any other config file; import them from their own module, as `plugins/content-security-policy.ts` does — a config file that also holds logic hides what it configures and grows code no test covers |
 | **No `dangerouslySetInnerHTML`** | Don't render user or API strings as HTML — injecting markup opens XSS vulnerabilities that the Content Security Policy is built to prevent |
 | **No unreasoned lint disables** | Don't add `eslint-disable` comments without stating why on the same line — bare suppressions hide real defects from reviewers |
