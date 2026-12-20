@@ -93,6 +93,25 @@
   @apply focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none;
 }
 
+@utility bg-auth-grid {
+  background-image:
+    var(--glow),
+    linear-gradient(
+      to right,
+      color-mix(in oklch, var(--border) 70%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--border) 70%, transparent) 1px,
+      transparent 1px
+    );
+  background-size:
+    100% 100%,
+    48px 48px,
+    48px 48px;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

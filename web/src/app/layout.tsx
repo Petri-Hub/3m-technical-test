@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link, Outlet } from "@tanstack/react-router"
 import { MenuIcon, MonitorIcon, MoonIcon, SunIcon } from "lucide-react"
+import { UserMenu } from "@/features/auth/components/UserMenu"
 import { Button } from "@/shared/ui/button"
 import {
   DropdownMenu,
@@ -53,7 +54,10 @@ export function AppLayout() {
             </nav>
           </div>
 
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <UserMenu />
+          </div>
         </div>
       </header>
 
