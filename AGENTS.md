@@ -51,6 +51,7 @@ These rules hold in both stacks.
 - **Name things after the domain.** Use the words in the glossary (ticket, reporter, assignee, claim, transition) as whole words. A long, precise name beats a short name plus a comment.
 - **Almost no comments.** Comment only a why the code cannot show, such as a workaround or a spec quirk. Never restate the code, never leave commented-out code.
 - **Small functions, one level of abstraction each.** Return early instead of nesting. A function reads top to bottom like a paragraph.
+- **Each step gets its own paragraph.** Separate the steps of a function with a blank line, and move a guard or a calculation that interrupts the story into a named helper.
 - **DRY by knowledge, not by shape.** Extract when the same rule lives in two places, not when two lines happen to look alike.
 - **No speculative design.** No interface without a second implementation, no option nobody asked for, no dead code. The decision records list what we left out on purpose.
 - **The tools settle style.** Formatters and linters decide layout. Disable a rule inline only with the reason on the same line.
@@ -69,6 +70,7 @@ These rules hold in both stacks.
 
 - **Strict TypeScript.** No `any`, no non-null assertions, no type casts to silence the compiler.
 - **Features stay apart.** Code lives in `features/<feature>`, `shared` or `app`. Features never import each other, and eslint-plugin-boundaries enforces it.
+- **No loose files in a feature.** Each file sits in the feature's `pages/`, `components/`, `hooks/` or `model/` folder.
 - **`src/api/` is generated.** Never edit it by hand. Server state flows only through the generated TanStack Query hooks: no `fetch` in components and no global store.
 - **The URL holds filters, sort and page.** Use typed search params.
 - **Forms use React Hook Form with the generated Zod schemas.** The API stays the authority on validation.
