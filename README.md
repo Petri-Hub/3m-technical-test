@@ -12,7 +12,30 @@
 
 ## About
 
-> **TL;DR:** employees open support tickets, a support agent claims each one, and as its assignee works it through a fixed workflow to resolution, with a full audit trail. One FastAPI process owns a SQLite file and pushes the id of each change over a live stream to a React app served from GitHub Pages, which refetches what changed.
+> **TL;DR:** a 3M technical test: a ticketing platform for internal support, with a FastAPI and SQLite backend and a React 19 frontend. Employees open tickets, a support agent claims each one and works it through a fixed workflow as its assignee, and every open screen sees each change as it happens.
+
+## Direction
+
+> *"…código limpo e bem-organizado que reflita como você escreveria software de produção."*
+>
+> The brief asks for clean, well-organized code that reflects how you would write production software.
+
+Every part of this repository follows that line, read as: build it as if it were going to production. Three principles came out of it.
+
+**Real engineering, sized to the problem.**<br>
+The basics every production project needs are in from the first commit: CI on every pull request, formatting, linting, strict types, regression tests at every layer, security defaults and automated deploys. Every other piece had to earn its place, which is why one SQLite file beats a Postgres server for this workload.
+
+**Ready for AI agents.**<br>
+The repository is set up for coding agents as much as for people: an [AGENTS.md](AGENTS.md) they read first, path-scoped rules for Claude Code, docs written for both readers, and checks that catch an agent's mistakes before review. With that harness in place, even someone non-technical can direct an agent to extend it safely.
+
+**Built to last.**<br>
+It's treated as a system that has to live for months, maintained by people who weren't here when it started. Every decision is on record with its alternatives, and the extras a long-lived system grows, such as load tests, schema fuzzing and telemetry, are integrated and documented rather than bolted on.
+
+## Showcase
+
+<!-- To add the video: drag the .mp4 into this file in GitHub's web editor. GitHub uploads it and inserts a user-attachments link that plays inline. -->
+
+<p align="center"><i>🎬 A short walkthrough lands here once the app runs: an employee opens a ticket, two agents race to claim it, and every open screen updates live.</i></p>
 
 ## How it works
 
@@ -71,16 +94,6 @@ The brief leaves some product questions open. [REQUIREMENTS.md](docs/REQUIREMENT
 - **The workflow moves forward, and a resolved ticket can reopen.** Claiming a ticket makes the agent its assignee, and a closed ticket is final.
 - **Priority sorts by urgency, Urgent first,** not alphabetically. Categories are IT, Facilities, HR and Other.
 - **The workload is small:** tens to a few hundred people and at most a few hundred tickets a week.
-
-## Built to be continued
-
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What | How |
-|:---:|---|---|
-| 🤖 | **Rules agents load first** | [AGENTS.md](AGENTS.md) sets the code style, layering, contract workflow and definition of done, and a [writing guide](docs/WRITING.md) keeps every doc in the same shape |
-| 🧱 | **Boundaries a tool checks** | import-linter and eslint-plugin-boundaries fail the build when one layer reaches into another |
-| 🔒 | **Security on by default** | Argon2id hashing, an Origin check on every write, rate limits on sign-in, and no demo password anywhere in the repository |
-| 🧪 | **Tests at every layer** | Unit, integration against a real SQLite file, component and in-browser tests; k6 load tests and schema fuzzing on the bonus track |
-| 🌱 | **A lived-in demo** | About 60 seeded tickets over three weeks, so the first screen already looks like a working queue |
 
 ## Documentation
 
