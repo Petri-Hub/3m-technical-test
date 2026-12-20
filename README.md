@@ -23,13 +23,13 @@
 Every part of this repository follows that line, read as: build it as if it were going to production. Three principles came out of it.
 
 **Real engineering, sized to the problem.**<br>
-The basics every production project needs are in from the first commit: CI on every pull request, formatting, linting, strict types, regression tests at every layer, security defaults and automated deploys. Every other piece had to earn its place, which is why one SQLite file beats a Postgres server for this workload.
+Over-engineering was the trap to avoid. The basics every production project needs are there from the first commit: CI on every pull request, formatting, linting, strict types, regression tests at every layer, security defaults and automated deploys. Anything beyond that had to solve a real problem of this system, which is why one SQLite file beats a Postgres server here, and why there is no Kubernetes, queue or cache.
 
 **Ready for AI agents.**<br>
-The repository is set up for coding agents as much as for people: an [AGENTS.md](AGENTS.md) they read first, path-scoped rules for Claude Code, docs written for both readers, and checks that catch an agent's mistakes before review. With that harness in place, even someone non-technical can direct an agent to extend it safely.
+The repository is set up so coding agents can work in it as safely as people do: an [AGENTS.md](AGENTS.md) they read before anything else, rules for Claude Code that load only for the part of the code being changed, docs written for both readers, and automated checks that catch an agent's mistakes before anyone reviews them. Someone non-technical could direct an agent to extend it without breaking the design.
 
 **Built to last.**<br>
-It's treated as a system that has to live for months, maintained by people who weren't here when it started. Every decision is on record with its alternatives, and the extras a long-lived system grows, such as load tests, schema fuzzing and telemetry, are integrated and documented rather than bolted on.
+It's built as if it had to run for months, maintained by people who weren't here when it started. Every decision is written down with the alternatives that lost. It also comes with what a long-lived system ends up needing and a quick prototype usually skips: load tests that show how much traffic it handles, schema fuzzing that throws unexpected input at every endpoint, and telemetry that shows what happens once it's live. Each one is part of the repository and documented.
 
 ## Showcase
 
