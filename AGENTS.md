@@ -15,6 +15,8 @@
 | [API.md](docs/API.md) · [DATA.md](docs/DATA.md) | Before changing endpoints, schemas or queries |
 | [DESIGN.md](docs/DESIGN.md) | Before building or styling UI |
 | [TESTING.md](docs/TESTING.md) | Before writing tests |
+| [BLUEPRINT.md](docs/BLUEPRINT.md) | Before writing code: folder trees, patterns and principles |
+| [RULES.md](docs/RULES.md) | Before writing or changing a rule in `.claude/rules/` |
 | [WRITING.md](docs/WRITING.md) | Before editing any doc |
 | [GLOSSARY.md](docs/GLOSSARY.md) | When naming anything in the domain |
 
@@ -72,6 +74,10 @@ These rules hold in both stacks.
 - **Style with the design tokens.** Use the Tailwind theme from DESIGN.md and the shadcn components in `shared/ui`, never raw colour values.
 - **Let the React Compiler memoize.** No manual `useMemo` or `useCallback` without a measured reason. Render user text as text, never as HTML.
 
+## Rules
+
+Path-scoped coding rules live in `.claude/rules/api/` and `.claude/rules/web/`, written the way [RULES.md](docs/RULES.md) describes. Claude Code loads them by itself; any other agent reads the rules whose paths match the files it touches before writing code. Rules that a task triggers, rather than a file, get a row here as they are written.
+
 ## Changing the API contract
 
 1. Change the Pydantic schema or route.
@@ -104,5 +110,6 @@ Every behavior change ships with tests at the cheapest layer that catches it. In
 ## Definition of done
 
 - `make check` passes, and the new behavior has tests.
+- A new kind of file comes with its rule, and a pattern found in review comes with a rule or a lint setting.
 - Docs, decision records and this file still describe the code.
 - The pull request has its track label and a description that explains what changed and why.
