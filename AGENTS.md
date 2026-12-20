@@ -33,7 +33,7 @@ docs/       Requirements, architecture, decisions and specs
 
 ## Commands
 
-These targets arrive with the API and web skeletons. Until then, this list is the contract they implement.
+The root `Makefile` defines these targets (with `make seed` and `make e2e` arriving alongside their packages). GitHub Actions runs `make check-api` and `make check-web` in parallel on every pull request and push to `main`.
 
 | Command | What it does |
 |---|---|

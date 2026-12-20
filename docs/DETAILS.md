@@ -29,7 +29,7 @@ Part of [ARCHITECTURE.md](ARCHITECTURE.md).
 | **Contract** | Exported `contract/openapi.json` matches app code | Orval output matches `contract/openapi.json` |
 | **End to end** | Playwright against full Docker Compose stack (🔵 Main) | |
 
-`make check` runs every gate except Playwright locally, and GitHub Actions runs the full suite on every pull request.
+**Where each gate runs.** `make check` runs `make check-api` and `make check-web` locally, covering every gate except Playwright. On every pull request and push to `main`, `.github/workflows/ci.yml` runs two jobs in parallel: `api` runs `make check-api` (format, lint, strict types, import boundaries, OpenAPI contract drift and `pytest --cov`), and `web` runs `make check-web` (format, lint, strict types, module boundaries and Vitest). Playwright end-to-end tests will join CI once the browser test suite lands.
 
 ## 🗺️ How the work is organized
 
