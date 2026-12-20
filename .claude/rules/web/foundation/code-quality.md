@@ -29,7 +29,7 @@ paths:
 |------|-----------|
 | **No `any`, casts or non-null assertions** | Don't use `any`, `as SomeType` casts or `!` to silence TypeScript — each escape hatch disables compiler guarantees and causes uncaught runtime failures |
 | **No manual memoization** | Don't add `useMemo`, `useCallback` or `React.memo` without a measured bottleneck — Vite runs React Compiler (`babel-plugin-react-compiler`) to memoize components automatically |
-| **No helpers in config files** | Don't define functions, plugins or other logic inside `vite.config.ts` or any other config file; import them from their own module, as `plugins/content-security-policy.ts` does — a config file that also holds logic hides what it configures and grows code no test covers |
+| **No logic in config files** | Don't put plugins or multi-step logic inside `vite.config.ts` or any other config file; import them from their own module, as `plugins/content-security-policy.ts` does. One-line helpers that only name a value, such as `getApiUrl()` and `isDevServer()`, may sit at the bottom of the file — a config file that also holds logic hides what it configures and grows code no test covers |
 | **No `dangerouslySetInnerHTML`** | Don't render user or API strings as HTML — injecting markup opens XSS vulnerabilities that the Content Security Policy is built to prevent |
 | **No unreasoned lint disables** | Don't add `eslint-disable` comments without stating why on the same line — bare suppressions hide real defects from reviewers |
 
