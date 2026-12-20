@@ -14,6 +14,7 @@ from helpdesk.core.errors import (
     problem_responses,
     register_error_handlers,
 )
+from helpdesk.core.live_updates import LiveUpdates
 from helpdesk.core.rate_limit import RateLimiter
 from helpdesk.core.security import require_valid_origin
 from helpdesk.core.settings import Settings
@@ -28,9 +29,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings = settings or Settings()
     database = open_database(resolved_settings.database_url)
     rate_limiter = RateLimiter()
+    live_updates = LiveUpdates()
     app = FastAPI(title="Helpdesk API", version="0.1.0", lifespan=_lifespan)
 
-    _keep_in_state(app, resolved_settings, database, rate_limiter)
+    _keep_in_state(app, resolved_settings, database, rate_limiter, live_updates)
     _allow_requests_from(app, resolved_settings.frontend_origin)
     register_error_handlers(app)
     _include_routers(app)
@@ -42,6 +44,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
+    app.state.live_updates.close_all()
     await app.state.database.dispose()
 
 
@@ -50,10 +53,12 @@ def _keep_in_state(
     settings: Settings,
     database: Database,
     rate_limiter: RateLimiter,
+    live_updates: LiveUpdates,
 ) -> None:
     app.state.settings = settings
     app.state.database = database
     app.state.rate_limiter = rate_limiter
+    app.state.live_updates = live_updates
 
 
 def _allow_requests_from(app: FastAPI, frontend_origin: str) -> None:

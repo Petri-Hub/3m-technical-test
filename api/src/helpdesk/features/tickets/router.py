@@ -1,11 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Path, Query
+from fastapi import APIRouter, Path, Query, Request
 from fastapi.responses import StreamingResponse
+from fastapi.sse import EventSourceResponse
 
-from helpdesk.core.database import DatabaseSession
-from helpdesk.core.errors import NotImplementedYetError, problem_responses
-from helpdesk.core.security import CurrentPrincipal, SupportAgent
+from helpdesk.core.errors import problem_responses
+from helpdesk.core.live_updates import AppLiveUpdates, session_expires_at
+from helpdesk.core.security import AppSettings, CurrentPrincipal, SupportAgent
 from helpdesk.features.tickets.schemas import (
     NewTicket,
     TicketDetail,
@@ -14,7 +15,7 @@ from helpdesk.features.tickets.schemas import (
     TicketPage,
     TransitionRequest,
 )
-from helpdesk.features.tickets.service import TicketService
+from helpdesk.features.tickets.service import CurrentTicketService
 
 router = APIRouter(tags=["tickets"])
 
@@ -28,9 +29,9 @@ router = APIRouter(tags=["tickets"])
 async def list_tickets(
     query: Annotated[TicketListQuery, Query()],
     principal: CurrentPrincipal,
-    session: DatabaseSession,
+    service: CurrentTicketService,
 ) -> TicketPage:
-    return await TicketService(session).list_tickets(query, principal)
+    return await service.list_tickets(query, principal)
 
 
 @router.post(
@@ -43,9 +44,9 @@ async def list_tickets(
 async def create_ticket(
     payload: NewTicket,
     principal: CurrentPrincipal,
-    session: DatabaseSession,
+    service: CurrentTicketService,
 ) -> TicketDetail:
-    return await TicketService(session).create(payload, principal)
+    return await service.create(payload, principal)
 
 
 @router.get(
@@ -57,9 +58,9 @@ async def create_ticket(
 async def get_ticket(
     ticket_id: Annotated[int, Path(ge=1)],
     principal: CurrentPrincipal,
-    session: DatabaseSession,
+    service: CurrentTicketService,
 ) -> TicketDetail:
-    return await TicketService(session).detail(ticket_id, principal)
+    return await service.detail(ticket_id, principal)
 
 
 @router.patch(
@@ -72,9 +73,9 @@ async def edit_ticket(
     ticket_id: Annotated[int, Path(ge=1)],
     payload: TicketEdit,
     principal: CurrentPrincipal,
-    session: DatabaseSession,
+    service: CurrentTicketService,
 ) -> TicketDetail:
-    return await TicketService(session).edit(ticket_id, payload, principal)
+    return await service.edit(ticket_id, payload, principal)
 
 
 @router.post(
@@ -87,9 +88,9 @@ async def transition_ticket(
     ticket_id: Annotated[int, Path(ge=1)],
     payload: TransitionRequest,
     agent: SupportAgent,
-    session: DatabaseSession,
+    service: CurrentTicketService,
 ) -> TicketDetail:
-    return await TicketService(session).transition(
+    return await service.transition(
         ticket_id,
         payload.to_status,
         payload.version,
@@ -97,6 +98,10 @@ async def transition_ticket(
     )
 
 
+# FastAPI's generator SSE mode (response_class=EventSourceResponse) emits OpenAPI 3.2
+# itemSchema, which Orval's OpenAPI 3.1 validator rejects, and injects its own : ping timer.
+# Declaring StreamingResponse here while returning EventSourceResponse keeps the contract
+# OpenAPI 3.1 compliant and lets LiveUpdates control the : keep-alive cadence and expiry.
 @router.get(
     "/events",
     operation_id="streamTicketEvents",
@@ -113,5 +118,12 @@ async def transition_ticket(
         **problem_responses(401, 501),
     },
 )
-async def stream_ticket_events(principal: CurrentPrincipal) -> StreamingResponse:
-    raise NotImplementedYetError()
+async def stream_ticket_events(
+    request: Request,
+    principal: CurrentPrincipal,
+    settings: AppSettings,
+    live_updates: AppLiveUpdates,
+) -> EventSourceResponse:
+    expires_at = session_expires_at(request, settings)
+
+    return live_updates.response_for(principal, expires_at=expires_at)

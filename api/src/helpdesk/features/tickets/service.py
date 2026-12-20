@@ -1,7 +1,11 @@
+from typing import Annotated
+
+from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from helpdesk.core.database import utc_now, write_transaction
+from helpdesk.core.database import DatabaseSession, utc_now, write_transaction
 from helpdesk.core.errors import DomainError, ForbiddenError, TicketNotEditableError
+from helpdesk.core.live_updates import AppLiveUpdates, LiveUpdates, TicketChanged
 from helpdesk.core.security import Principal, Role
 from helpdesk.features.auth.models import User
 from helpdesk.features.tickets import workflow
@@ -48,9 +52,10 @@ class VersionConflictError(DomainError):
 
 
 class TicketService:
-    def __init__(self, session: AsyncSession) -> None:
+    def __init__(self, session: AsyncSession, live_updates: LiveUpdates) -> None:
         self._session = session
         self._tickets = TicketRepository(session)
+        self._live_updates = live_updates
 
     async def list_tickets(self, query: TicketListQuery, principal: Principal) -> TicketPage:
         reporter_id = principal.user_id if principal.role is Role.EMPLOYEE else None
@@ -66,6 +71,10 @@ class TicketService:
     async def create(self, payload: NewTicket, principal: Principal) -> TicketDetail:
         async with write_transaction(self._session):
             ticket = await self._tickets.create(payload, principal.user_id, utc_now())
+
+        self._live_updates.publish(
+            TicketChanged.created(ticket.id, ticket.version, ticket.reporter_id)
+        )
 
         return await self._load_detail(ticket.id)
 
@@ -92,6 +101,10 @@ class TicketService:
                 raise VersionConflictError(await self._load_detail(ticket.id))
 
             await self._tickets.record_edit(ticket.id, principal.user_id, changed_at)
+
+        self._live_updates.publish(
+            TicketChanged.updated(ticket.id, payload.version + 1, ticket.reporter_id)
+        )
 
         return await self._load_detail(ticket.id)
 
@@ -126,6 +139,10 @@ class TicketService:
                 changed_at,
             )
 
+        self._live_updates.publish(
+            TicketChanged.updated(ticket.id, expected_version + 1, ticket.reporter_id)
+        )
+
         return await self._load_detail(ticket.id)
 
     async def _existing_ticket(self, ticket_id: int) -> Ticket:
@@ -144,6 +161,16 @@ class TicketService:
             raise TicketNotFoundError(ticket_id)
 
         return ticket
+
+
+def get_ticket_service(
+    session: DatabaseSession,
+    live_updates: AppLiveUpdates,
+) -> TicketService:
+    return TicketService(session, live_updates)
+
+
+CurrentTicketService = Annotated[TicketService, Depends(get_ticket_service)]
 
 
 def _require_can_view(ticket: Ticket, principal: Principal) -> None:
