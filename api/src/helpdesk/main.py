@@ -17,6 +17,7 @@ from helpdesk.core.errors import (
 from helpdesk.core.rate_limit import RateLimiter
 from helpdesk.core.security import require_valid_origin
 from helpdesk.core.settings import Settings
+from helpdesk.core.telemetry import configure_telemetry
 from helpdesk.features.auth.router import router as auth_router
 from helpdesk.features.tickets.router import router as tickets_router
 
@@ -33,6 +34,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     _allow_requests_from(app, resolved_settings.frontend_origin)
     register_error_handlers(app)
     _include_routers(app)
+    configure_telemetry(app, database, resolved_settings)
 
     return app
 

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,6 +18,16 @@ class Settings(BaseSettings):
     demo_mode: bool = False
     session_secret: SecretStr = Field(min_length=1)
     forwarded_allow_ips: str = "127.0.0.1"
+    otlp_endpoint: str | None = None
+
+    @field_validator("otlp_endpoint", mode="before")
+    @classmethod
+    def _normalize_otlp_endpoint(cls, value: object) -> object:
+        if isinstance(value, str):
+            stripped = value.strip()
+            return stripped or None
+
+        return value
 
     @property
     def database_url(self) -> str:
