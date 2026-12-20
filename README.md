@@ -102,6 +102,16 @@ api/
 
 A page owns its route: it reads the URL and fetches the data. Components only render what they are given, hooks hold the server state and its optimistic updates, and model files hold plain logic with no React in them. Tests sit next to the file they cover.
 
+```mermaid
+flowchart LR
+    URL["URL<br/>filters, sort, page"] --> Page["Page<br/>owns the route"]
+    Page --> Components["Components<br/>render only"]
+    Page --> Hooks["Hooks<br/>server state"]
+    Hooks --> Client["Generated client<br/>from the contract"]
+    Client --> API
+    API -. "live updates" .-> Hooks
+```
+
 ```text
 web/
 ├── src/
