@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from helpdesk.core.database import get_session, open_database
 from helpdesk.core.errors import (
     ProblemDetails,
-    ServiceUnavailable,
+    ServiceUnavailableError,
     register_error_handlers,
 )
 from helpdesk.core.settings import Settings
@@ -35,7 +35,7 @@ async def health(session: Annotated[AsyncSession, Depends(get_session)]) -> Heal
     try:
         await session.execute(text("SELECT 1"))
     except (SQLAlchemyError, OSError) as error:
-        raise ServiceUnavailable("Database is unreachable") from error
+        raise ServiceUnavailableError("Database is unreachable") from error
 
     return HealthStatus(status="ok")
 

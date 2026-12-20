@@ -34,8 +34,6 @@ target-version = "py314"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "N", "ASYNC", "PT"]
-# Domain exceptions follow BLUEPRINT.md names (e.g. TicketNotFound, ServiceUnavailable) without an Error suffix.
-ignore = ["N818"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["helpdesk"]
