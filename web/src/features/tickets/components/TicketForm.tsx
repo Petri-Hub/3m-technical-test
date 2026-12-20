@@ -1,12 +1,21 @@
 import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link } from "@tanstack/react-router"
-import { Controller, useForm, useWatch } from "react-hook-form"
+import {
+  Controller,
+  useForm,
+  useWatch,
+  type FieldErrors,
+  type Resolver,
+} from "react-hook-form"
 import { Category, Priority, type NewTicket } from "@/api/model"
 import {
   CreateTicketBody,
+  EditTicketBody,
   createTicketBodyDescriptionMax,
   createTicketBodyTitleMax,
+  editTicketBodyDescriptionOneMax,
+  editTicketBodyTitleOneMax,
 } from "@/api/zod/tickets/tickets"
 import { describeProblem, extractFieldErrors } from "@/shared/lib/problem"
 import { cn } from "@/shared/lib/utils"
@@ -28,14 +37,44 @@ import {
   ticketPriorities,
 } from "../model/metadata"
 
+export type TicketFormValues = NewTicket
+
 interface TicketFormProps {
-  onSubmit: (values: NewTicket) => Promise<void>
+  defaultValues?: TicketFormValues
+  version?: number
+  submitLabel?: string
+  pendingLabel?: string
+  onCancel?: () => void
+  className?: string
+  onSubmit: (values: TicketFormValues) => Promise<void>
 }
 
-type TicketFormField = keyof NewTicket
+type TicketFormField = keyof TicketFormValues
 
-export function TicketForm({ onSubmit }: TicketFormProps) {
+const EMPTY_TICKET_DEFAULTS: TicketFormValues = {
+  title: "",
+  description: "",
+  category: Category.IT,
+  priority: Priority.MEDIUM,
+}
+
+export function TicketForm({
+  defaultValues = EMPTY_TICKET_DEFAULTS,
+  version,
+  submitLabel = "Create ticket →",
+  pendingLabel = "Creating...",
+  onCancel,
+  className,
+  onSubmit,
+}: TicketFormProps) {
   const [serverError, setServerError] = useState<string | null>(null)
+  const isEditing = version !== undefined
+  const titleMax = isEditing
+    ? editTicketBodyTitleOneMax
+    : createTicketBodyTitleMax
+  const descriptionMax = isEditing
+    ? editTicketBodyDescriptionOneMax
+    : createTicketBodyDescriptionMax
 
   const {
     control,
@@ -43,20 +82,17 @@ export function TicketForm({ onSubmit }: TicketFormProps) {
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<NewTicket>({
-    resolver: zodResolver(CreateTicketBody),
-    defaultValues: {
-      title: "",
-      description: "",
-      category: Category.IT,
-      priority: Priority.MEDIUM,
-    },
+  } = useForm<TicketFormValues>({
+    resolver: isEditing
+      ? createEditFormResolver(version)
+      : zodResolver(CreateTicketBody),
+    defaultValues,
   })
 
   const titleValue = useWatch({ control, name: "title" })
   const descriptionValue = useWatch({ control, name: "description" })
 
-  async function submitTicket(values: NewTicket) {
+  async function submitTicket(values: TicketFormValues) {
     setServerError(null)
 
     try {
@@ -85,7 +121,7 @@ export function TicketForm({ onSubmit }: TicketFormProps) {
       onSubmit={(event) => {
         void handleSubmit(submitTicket)(event)
       }}
-      className="border border-border bg-card"
+      className={cn("border border-border bg-card", className)}
     >
       <div className="space-y-6 p-6">
         {serverError !== null && (
@@ -100,10 +136,7 @@ export function TicketForm({ onSubmit }: TicketFormProps) {
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="ticket-title">Title</Label>
-            <CharacterCounter
-              current={titleValue.length}
-              maximum={createTicketBodyTitleMax}
-            />
+            <CharacterCounter current={titleValue.length} maximum={titleMax} />
           </div>
 
           <Input
@@ -131,7 +164,7 @@ export function TicketForm({ onSubmit }: TicketFormProps) {
             <Label htmlFor="ticket-description">Description</Label>
             <CharacterCounter
               current={descriptionValue.length}
-              maximum={createTicketBodyDescriptionMax}
+              maximum={descriptionMax}
             />
           </div>
 
@@ -241,21 +274,33 @@ export function TicketForm({ onSubmit }: TicketFormProps) {
       </div>
 
       <div className="flex flex-col-reverse gap-3 border-t border-border px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
-        <Button
-          type="button"
-          variant="outline"
-          asChild
-          className="min-h-11 sm:min-h-9"
-        >
-          <Link to="/tickets">Cancel</Link>
-        </Button>
+        {onCancel !== undefined ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isSubmitting}
+            onClick={onCancel}
+            className="min-h-11 sm:min-h-9"
+          >
+            Cancel
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            asChild
+            className="min-h-11 sm:min-h-9"
+          >
+            <Link to="/tickets">Cancel</Link>
+          </Button>
+        )}
 
         <Button
           type="submit"
           disabled={isSubmitting}
           className="min-h-11 sm:min-h-9"
         >
-          {isSubmitting ? "Creating..." : "Create ticket →"}
+          {isSubmitting ? pendingLabel : submitLabel}
         </Button>
       </div>
     </form>
@@ -281,6 +326,46 @@ function CharacterCounter({
       {current} / {maximum}
     </span>
   )
+}
+
+function createEditFormResolver(version: number): Resolver<TicketFormValues> {
+  return (values) => {
+    const parsed = EditTicketBody.safeParse({
+      title: values.title,
+      description: values.description,
+      category: values.category,
+      priority: values.priority,
+      version,
+    })
+
+    if (parsed.success) {
+      return { values, errors: {} }
+    }
+
+    return {
+      values: {},
+      errors: toFieldErrors(parsed.error.issues),
+    }
+  }
+}
+
+function toFieldErrors(
+  issues: readonly { path: readonly PropertyKey[]; message: string }[],
+): FieldErrors<TicketFormValues> {
+  const fieldErrors: FieldErrors<TicketFormValues> = {}
+
+  for (const issue of issues) {
+    const fieldName = issue.path[0]
+
+    if (typeof fieldName === "string" && isTicketFormField(fieldName)) {
+      fieldErrors[fieldName] ??= {
+        type: "validation",
+        message: issue.message,
+      }
+    }
+  }
+
+  return fieldErrors
 }
 
 function isTicketFormField(field: string): field is TicketFormField {
