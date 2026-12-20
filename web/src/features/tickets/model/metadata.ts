@@ -52,6 +52,13 @@ export const statusBadgeClasses: Record<TicketStatus, string> = {
     "border-neutral-200 bg-neutral-50 text-neutral-700 dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-300",
 }
 
+export const statusMarkerClasses: Record<TicketStatus, string> = {
+  [TicketStatus.OPEN]: "bg-blue-600 dark:bg-blue-400",
+  [TicketStatus.IN_PROGRESS]: "bg-amber-500 dark:bg-amber-400",
+  [TicketStatus.RESOLVED]: "bg-green-600 dark:bg-green-400",
+  [TicketStatus.CLOSED]: "bg-neutral-500 dark:bg-neutral-400",
+}
+
 export const priorityLabels: Record<Priority, string> = {
   [Priority.LOW]: "Low",
   [Priority.MEDIUM]: "Medium",
