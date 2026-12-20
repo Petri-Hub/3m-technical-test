@@ -53,7 +53,7 @@ export async function apiFetch<T>(
   url: string,
   options?: RequestInit,
 ): Promise<T> {
-  const response = await fetch(resolveApiUrl(url), {
+  const response = await fetch(`${apiUrl}${url}`, {
     ...options,
     credentials: "include",
   })
@@ -65,23 +65,7 @@ export async function apiFetch<T>(
   return (await readResponseBody(response)) as T
 }
 
-function resolveApiUrl(pathOrUrl: string): string {
-  if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) {
-    return pathOrUrl
-  }
-
-  return `${apiUrl}${pathOrUrl}`
-}
-
 async function readResponseBody(response: Response): Promise<unknown> {
-  if (
-    response.status === 204 ||
-    response.status === 205 ||
-    response.status === 304
-  ) {
-    return undefined
-  }
-
   const text = await response.text()
   if (!text) {
     return undefined
