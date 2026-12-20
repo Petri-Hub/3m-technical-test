@@ -55,3 +55,46 @@ def test_startup_skips_backup_when_database_file_does_not_exist_yet(tmp_path: Pa
     assert backup_path is None
     assert database_path.parent.is_dir()
     assert not (database_path.parent / "backups").exists()
+
+
+def test_startup_seeds_empty_database_when_demo_mode_is_enabled(tmp_path: Path) -> None:
+    database_path = tmp_path / "demo-startup.db"
+    settings = Settings(
+        database_path=database_path,
+        demo_mode=True,
+        session_secret=SecretStr("test-session-secret"),
+    )
+
+    run_startup(settings)
+    run_startup(settings)
+
+    connection = sqlite3.connect(database_path)
+    try:
+        user_count = connection.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        ticket_count = connection.execute("SELECT COUNT(*) FROM tickets").fetchone()[0]
+    finally:
+        connection.close()
+
+    assert user_count == 9
+    assert ticket_count == 60
+
+
+def test_startup_leaves_database_empty_when_demo_mode_is_disabled(tmp_path: Path) -> None:
+    database_path = tmp_path / "prod-startup.db"
+    settings = Settings(
+        database_path=database_path,
+        demo_mode=False,
+        session_secret=SecretStr("test-session-secret"),
+    )
+
+    run_startup(settings)
+
+    connection = sqlite3.connect(database_path)
+    try:
+        user_count = connection.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        ticket_count = connection.execute("SELECT COUNT(*) FROM tickets").fetchone()[0]
+    finally:
+        connection.close()
+
+    assert user_count == 0
+    assert ticket_count == 0
