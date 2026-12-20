@@ -90,39 +90,32 @@ test("a support agent sees the whole queue and filtering by status writes to the
   await expectStatusFilterChecked(supportPage, "Resolved")
 })
 
-test.fixme(
-  "an employee creates a ticket, a support agent claims and resolves it, and the detail page shows the history",
-  {
-    annotation: {
-      type: "fixme",
-      description:
-        "Waiting for the ticket detail page with Claim, Resolve and status history.",
-    },
-  },
-  async ({ employeePage, supportPage }) => {
-    const ticket: NewTicketInput = {
-      title: "Conference phone in room 4C drops audio after five minutes",
-      description:
-        "Remote participants stop hearing the room microphone five minutes into every call.",
-      category: "IT",
-      priority: "Urgent",
-    }
+test("an employee creates a ticket, a support agent claims and resolves it, and the detail page shows the history", async ({
+  employeePage,
+  supportPage,
+}) => {
+  const ticket: NewTicketInput = {
+    title: "Conference phone in room 4C drops audio after five minutes",
+    description:
+      "Remote participants stop hearing the room microphone five minutes into every call.",
+    category: "IT",
+    priority: "Urgent",
+  }
 
-    await openTicketsQueue(employeePage)
-    await createTicket(employeePage, ticket)
+  await openTicketsQueue(employeePage)
+  await createTicket(employeePage, ticket)
 
-    await openTicketsQueue(supportPage)
-    await openTicketFromQueue(supportPage, ticket.title)
+  await openTicketsQueue(supportPage)
+  await openTicketFromQueue(supportPage, ticket.title)
 
-    await claimTicket(supportPage)
-    await resolveTicket(supportPage)
+  await claimTicket(supportPage)
+  await resolveTicket(supportPage)
 
-    await expectDetailShowsHistory(supportPage, [
-      "Open",
-      "In progress",
-      "Resolved",
-      DEMO_EMPLOYEE_NAME,
-      DEMO_SUPPORT_NAME,
-    ])
-  },
-)
+  await expectDetailShowsHistory(supportPage, [
+    "Open",
+    "In progress",
+    "Resolved",
+    DEMO_EMPLOYEE_NAME,
+    DEMO_SUPPORT_NAME,
+  ])
+})

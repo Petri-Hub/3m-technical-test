@@ -63,7 +63,7 @@ export async function createTicket(
   await expect(page.getByRole("heading", { name: "New ticket" })).toBeVisible()
 
   await fillTicketForm(page, input)
-  await submitTicketForm(page)
+  await submitTicketForm(page, input.title)
 }
 
 export async function returnToTicketsQueue(page: Page): Promise<void> {
@@ -204,19 +204,15 @@ export async function expectStatusFilterChecked(
 }
 
 export async function claimTicket(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Claim", exact: true }).click()
+  await page.getByRole("button", { name: /^Claim/ }).click()
 
-  await expect(
-    page.getByRole("button", { name: "Resolve", exact: true }),
-  ).toBeVisible()
+  await expect(page.getByRole("button", { name: /^Resolve/ })).toBeVisible()
 }
 
 export async function resolveTicket(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Resolve", exact: true }).click()
+  await page.getByRole("button", { name: /^Resolve/ }).click()
 
-  await expect(
-    page.getByRole("button", { name: "Close", exact: true }),
-  ).toBeVisible()
+  await expect(page.getByRole("button", { name: /^Close/ })).toBeVisible()
 }
 
 export async function expectDetailShowsHistory(
@@ -241,11 +237,13 @@ async function fillTicketForm(
   await selectFormOption(page, "Priority", input.priority)
 }
 
-async function submitTicketForm(page: Page): Promise<void> {
+async function submitTicketForm(page: Page, title: string): Promise<void> {
   await page.getByRole("button", { name: /Create ticket/ }).click()
 
   await expect(page).toHaveURL(/\/tickets\/\d+$/)
-  await expect(page.getByRole("heading", { name: /^#\d+$/ })).toBeVisible()
+  await expect(
+    page.getByRole("heading", { level: 1, name: title }),
+  ).toBeVisible()
 }
 
 async function selectFormOption(

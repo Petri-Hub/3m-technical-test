@@ -70,7 +70,7 @@ End-to-end tests live in `e2e/` and run Chromium against the Docker Compose stac
 - **Role-scoped visibility.** An employee sees only tickets they reported and does not see tickets reported by other users.
 - **Support queue and URL filter persistence.** A support agent sees the seeded queue across reporters, filters by status, sees the filter written to the URL and keeps the filtered view after a browser reload.
 - **Sign-out clears the session.** Signing out from the user menu returns to the sign-in screen and blocks subsequent visits to `/tickets`.
-- **Full ticket lifecycle.** An employee creates a ticket, a support agent opens it, claims and resolves it, and the ticket detail page displays the status history. Marked `test.fixme` until the ticket detail page lands.
+- **Full ticket lifecycle.** An employee creates a ticket, a support agent opens it, claims and resolves it, and the ticket detail page displays the status history.
 
 ## 📌 Conventions
 
