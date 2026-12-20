@@ -106,11 +106,7 @@ function MobileNavigation() {
               onClick={() => {
                 setOpen(false)
               }}
-              className="flex min-h-11 items-center border-l-2 border-transparent px-3 font-mono text-xs tracking-wider text-muted-foreground uppercase transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
-              activeProps={{
-                className:
-                  "flex min-h-11 items-center border-l-2 border-brand bg-muted/60 px-3 font-mono text-xs tracking-wider text-foreground uppercase transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
-              }}
+              className="focus-ring flex min-h-11 items-center border-l-2 border-transparent px-3 font-mono text-xs tracking-wider text-muted-foreground uppercase transition-colors hover:bg-muted hover:text-foreground data-[status=active]:border-brand data-[status=active]:bg-muted/60 data-[status=active]:text-foreground"
             >
               {item.label}
             </Link>
@@ -131,7 +127,7 @@ export function AppLayout() {
 
             <Link
               to="/tickets"
-              className="flex min-h-11 items-center gap-2.5 font-mono text-xs font-semibold tracking-[0.18em] text-foreground uppercase focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-h-0"
+              className="flex min-h-11 items-center gap-2.5 font-mono text-xs font-semibold tracking-[0.18em] text-foreground uppercase sm:min-h-0 focus-ring"
             >
               <span className="size-2.5 shrink-0 bg-brand" aria-hidden="true" />
               <span>Helpdesk</span>
@@ -145,11 +141,7 @@ export function AppLayout() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="relative flex items-center px-1 font-mono text-xs tracking-wider text-muted-foreground uppercase transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
-                  activeProps={{
-                    className:
-                      "relative flex items-center px-1 font-mono text-xs tracking-wider text-foreground uppercase transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-brand focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
-                  }}
+                  className="focus-ring relative flex items-center px-1 font-mono text-xs tracking-wider text-muted-foreground uppercase transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 hover:text-foreground data-[status=active]:text-foreground data-[status=active]:after:bg-brand"
                 >
                   {item.label}
                 </Link>
