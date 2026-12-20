@@ -1,21 +1,24 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Annotated, Literal
+from typing import Final, Literal
 
-from fastapi import APIRouter, Depends, FastAPI
+from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from helpdesk.core.database import Database, get_session, open_database
+from helpdesk.core.database import Database, DatabaseSession, open_database
 from helpdesk.core.errors import (
-    ProblemDetails,
     ServiceUnavailableError,
+    problem_responses,
     register_error_handlers,
 )
 from helpdesk.core.settings import Settings
+from helpdesk.features.auth.router import router as auth_router
+from helpdesk.features.tickets.router import router as tickets_router
+
+API_V1_PREFIX: Final = "/api/v1"
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -54,22 +57,24 @@ def _allow_requests_from(app: FastAPI, frontend_origin: str) -> None:
 
 def _include_routers(app: FastAPI) -> None:
     app.include_router(health_router)
+    app.include_router(auth_router, prefix=API_V1_PREFIX)
+    app.include_router(tickets_router, prefix=API_V1_PREFIX)
 
 
 class HealthStatus(BaseModel):
     status: Literal["ok"]
 
 
-health_router = APIRouter()
+health_router = APIRouter(tags=["health"])
 
 
 @health_router.get(
     "/health",
     operation_id="health",
     response_model=HealthStatus,
-    responses={503: {"model": ProblemDetails, "description": "Database is unreachable"}},
+    responses=problem_responses(503),
 )
-async def health(session: Annotated[AsyncSession, Depends(get_session)]) -> HealthStatus:
+async def health(session: DatabaseSession) -> HealthStatus:
     try:
         await session.execute(text("SELECT 1"))
     except (SQLAlchemyError, OSError) as error:

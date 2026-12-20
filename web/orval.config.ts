@@ -12,19 +12,16 @@ export default defineConfig({
       client: "react-query",
       httpClient: "fetch",
       clean: true,
-      baseUrl: {
-        runtime: "apiUrl",
-        imports: [{ name: "apiUrl", importPath: "@/shared/lib/api" }],
-      },
       mock: {
         generators: [{ type: "msw" }],
       },
       override: {
+        mutator: {
+          path: "src/shared/lib/api.ts",
+          name: "apiFetch",
+        },
         fetch: {
           includeHttpResponseReturnType: false,
-        },
-        requestOptions: {
-          credentials: "include",
         },
       },
     },

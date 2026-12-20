@@ -9,6 +9,7 @@ from pydantic import SecretStr
 from helpdesk.core.database import Database
 from helpdesk.core.settings import Settings
 from helpdesk.main import create_app
+from helpdesk.startup import migrate_database
 
 
 @pytest.fixture
@@ -18,8 +19,14 @@ def settings(tmp_path: Path) -> Settings:
         frontend_origin="http://localhost:5173",
         cookie_secure=False,
         demo_mode=False,
-        session_secret=SecretStr("test-session-secret"),
+        session_secret=SecretStr("test-session-secret-at-least-32-bytes"),
     )
+
+
+@pytest.fixture
+def migrated_settings(settings: Settings) -> Settings:
+    migrate_database(settings)
+    return settings
 
 
 @pytest.fixture
