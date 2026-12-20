@@ -22,65 +22,20 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
-function isClientError(error: unknown): boolean {
-  if (typeof error !== "object" || error === null || !("status" in error)) {
-    return false
-  }
+export function AppProviders({
+  children,
+  queryClient,
+}: {
+  children: ReactNode
+  queryClient?: QueryClient
+}) {
+  const [defaultQueryClient] = useState(createQueryClient)
 
-  const status = error.status
-
-  return typeof status === "number" && status >= 400 && status < 500
-}
-
-export function createQueryClient(): QueryClient {
-  return new QueryClient({
-    defaultOptions: {
-      queries: {
-        staleTime: 30_000,
-        retry: (failureCount, error) => {
-          if (isClientError(error)) {
-            return false
-          }
-
-          return failureCount < MAX_QUERY_RETRIES
-        },
-      },
-      mutations: {
-        retry: false,
-      },
-    },
-  })
-}
-
-function readStoredPreference(): ThemePreference {
-  try {
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-
-    if (stored === "light" || stored === "dark" || stored === "system") {
-      return stored
-    }
-  } catch {
-    return "system"
-  }
-
-  return "system"
-}
-
-function readSystemTheme(): ResolvedTheme {
-  if (typeof window.matchMedia !== "function") {
-    return "light"
-  }
-
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light"
-}
-
-function applyThemeToDocument(theme: ResolvedTheme) {
-  const root = document.documentElement
-
-  root.classList.toggle("dark", theme === "dark")
-  root.style.colorScheme = theme
+  return (
+    <QueryClientProvider client={queryClient ?? defaultQueryClient}>
+      <ThemeProvider>{children}</ThemeProvider>
+    </QueryClientProvider>
+  )
 }
 
 function ThemeProvider({ children }: { children: ReactNode }) {
@@ -149,18 +104,63 @@ export function useTheme(): ThemeContextValue {
   return value
 }
 
-export function AppProviders({
-  children,
-  queryClient,
-}: {
-  children: ReactNode
-  queryClient?: QueryClient
-}) {
-  const [defaultQueryClient] = useState(createQueryClient)
+export function createQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 30_000,
+        retry: (failureCount, error) => {
+          if (isClientError(error)) {
+            return false
+          }
 
-  return (
-    <QueryClientProvider client={queryClient ?? defaultQueryClient}>
-      <ThemeProvider>{children}</ThemeProvider>
-    </QueryClientProvider>
-  )
+          return failureCount < MAX_QUERY_RETRIES
+        },
+      },
+      mutations: {
+        retry: false,
+      },
+    },
+  })
+}
+
+function readStoredPreference(): ThemePreference {
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
+
+    if (stored === "light" || stored === "dark" || stored === "system") {
+      return stored
+    }
+  } catch {
+    return "system"
+  }
+
+  return "system"
+}
+
+function readSystemTheme(): ResolvedTheme {
+  if (typeof window.matchMedia !== "function") {
+    return "light"
+  }
+
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light"
+}
+
+function applyThemeToDocument(theme: ResolvedTheme) {
+  const root = document.documentElement
+
+  root.classList.toggle("dark", theme === "dark")
+  root.style.colorScheme = theme
+}
+
+function isClientError(error: unknown): boolean {
+  if (typeof error !== "object" || error === null || !("status" in error)) {
+    return false
+  }
+
+  const status = error.status
+
+  return typeof status === "number" && status >= 400 && status < 500
 }

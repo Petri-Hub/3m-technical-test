@@ -9,7 +9,7 @@ beforeAll(() => {
 })
 
 afterEach(() => {
-  unmountRenderedComponents()
+  cleanup()
   resetApiMockHandlers()
   forgetThemePreference()
 })
@@ -24,10 +24,6 @@ function stubBrowserApisMissingFromJsdom() {
 
 function startApiMock() {
   mockApi.listen({ onUnhandledFrame: "error" })
-}
-
-function unmountRenderedComponents() {
-  cleanup()
 }
 
 function resetApiMockHandlers() {

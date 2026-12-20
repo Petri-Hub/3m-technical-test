@@ -5,18 +5,6 @@ import { describe, expect, it } from "vitest"
 import { AppProviders, createQueryClient } from "./providers"
 import { createAppRouter } from "./router"
 
-function renderApp(initialPath = "/tickets") {
-  const history = createMemoryHistory({ initialEntries: [initialPath] })
-  const router = createAppRouter(history)
-  const queryClient = createQueryClient()
-
-  return render(
-    <AppProviders queryClient={queryClient}>
-      <RouterProvider router={router} />
-    </AppProviders>,
-  )
-}
-
 describe("Helpdesk shell", () => {
   it("shows the wordmark and primary navigation", async () => {
     renderApp("/tickets")
@@ -94,3 +82,15 @@ describe("Helpdesk shell", () => {
     ).toBeInTheDocument()
   })
 })
+
+function renderApp(initialPath = "/tickets") {
+  const history = createMemoryHistory({ initialEntries: [initialPath] })
+  const router = createAppRouter(history)
+  const queryClient = createQueryClient()
+
+  return render(
+    <AppProviders queryClient={queryClient}>
+      <RouterProvider router={router} />
+    </AppProviders>,
+  )
+}

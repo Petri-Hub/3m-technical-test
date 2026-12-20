@@ -17,18 +17,6 @@ export function contentSecurityPolicy({
   }
 }
 
-function originOf(url: string): string | null {
-  if (!url.trim()) {
-    return null
-  }
-
-  try {
-    return new URL(url).origin
-  } catch {
-    return null
-  }
-}
-
 function buildPolicy(apiOrigin: string | null, isDevServer: boolean): string {
   const connectSources = ["'self'"]
 
@@ -53,4 +41,16 @@ function buildPolicy(apiOrigin: string | null, isDevServer: boolean): string {
     "base-uri 'self'",
     "form-action 'self'",
   ].join("; ")
+}
+
+function originOf(url: string): string | null {
+  if (!url.trim()) {
+    return null
+  }
+
+  try {
+    return new URL(url).origin
+  } catch {
+    return null
+  }
 }
