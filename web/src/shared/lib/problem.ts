@@ -1,9 +1,4 @@
-import { ApiError } from "./api"
-
-export interface ProblemFieldError {
-  readonly field: string
-  readonly message: string
-}
+import { ApiError, type ProblemFieldError } from "./api"
 
 const FALLBACK_PROBLEM_MESSAGE = "Something went wrong. Please try again."
 
@@ -22,22 +17,7 @@ export function describeProblem(error: unknown): string {
 export function extractFieldErrors(
   error: unknown,
 ): readonly ProblemFieldError[] {
-  if (!(error instanceof ApiError)) {
-    return []
-  }
-
-  const body: unknown = error.body
-
-  if (
-    typeof body !== "object" ||
-    body === null ||
-    !("errors" in body) ||
-    !Array.isArray(body.errors)
-  ) {
-    return []
-  }
-
-  return body.errors.filter(isProblemFieldError)
+  return error instanceof ApiError ? error.fieldErrors : []
 }
 
 function firstNonEmpty(...values: (string | undefined)[]): string | null {
@@ -48,15 +28,4 @@ function firstNonEmpty(...values: (string | undefined)[]): string | null {
   }
 
   return null
-}
-
-function isProblemFieldError(item: unknown): item is ProblemFieldError {
-  return (
-    typeof item === "object" &&
-    item !== null &&
-    "field" in item &&
-    typeof item.field === "string" &&
-    "message" in item &&
-    typeof item.message === "string"
-  )
 }

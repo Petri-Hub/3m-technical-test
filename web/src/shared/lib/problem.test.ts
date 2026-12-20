@@ -34,6 +34,17 @@ describe("Problem Details helpers", () => {
     ])
   })
 
+  it("keeps the title when the field error list is malformed", () => {
+    const malformed = new ApiError(422, {
+      type: "/problems/validation-error",
+      title: "Validation failed",
+      errors: [{ field: "email" }],
+    })
+
+    expect(describeProblem(malformed)).toBe("Validation failed")
+    expect(extractFieldErrors(malformed)).toEqual([])
+  })
+
   it("returns an empty list and fallback text for non-problem errors", () => {
     expect(describeProblem(new Error("Network down"))).toBe("Network down")
     expect(describeProblem(null)).toBe(

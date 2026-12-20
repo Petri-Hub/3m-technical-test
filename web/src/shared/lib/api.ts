@@ -1,20 +1,33 @@
+import { z } from "zod"
+
 export const apiUrl = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "")
 
-interface ProblemBody {
-  type: string
-  title: string
-  detail?: string
-}
+const problemFieldErrorSchema = z.object({
+  field: z.string(),
+  message: z.string(),
+})
+
+const problemSchema = z.object({
+  type: z.string(),
+  title: z.string(),
+  detail: z.string().optional(),
+  errors: z.array(problemFieldErrorSchema).catch([]),
+})
+
+type Problem = z.infer<typeof problemSchema>
+
+export type ProblemFieldError = z.infer<typeof problemFieldErrorSchema>
 
 export class ApiError<TBody = unknown> extends Error {
   readonly status: number
   readonly type: string
   readonly title: string
   readonly detail: string | undefined
+  readonly fieldErrors: readonly ProblemFieldError[]
   readonly body: TBody
 
   constructor(status: number, body: TBody) {
-    const problem = parseProblemBody(body)
+    const problem = parseProblem(body)
     super(
       problem?.detail ??
         problem?.title ??
@@ -25,6 +38,7 @@ export class ApiError<TBody = unknown> extends Error {
     this.type = problem?.type ?? "about:blank"
     this.title = problem?.title ?? `HTTP ${String(status)}`
     this.detail = problem?.detail
+    this.fieldErrors = problem?.errors ?? []
     this.body = body
   }
 }
@@ -76,24 +90,8 @@ async function readResponseBody(response: Response): Promise<unknown> {
   }
 }
 
-function parseProblemBody(body: unknown): ProblemBody | null {
-  if (typeof body !== "object" || body === null) {
-    return null
-  }
+function parseProblem(body: unknown): Problem | null {
+  const result = problemSchema.safeParse(body)
 
-  const type =
-    "type" in body && typeof body.type === "string" ? body.type : null
-  const title =
-    "title" in body && typeof body.title === "string" ? body.title : null
-
-  if (type === null || title === null) {
-    return null
-  }
-
-  const detail =
-    "detail" in body && typeof body.detail === "string"
-      ? body.detail
-      : undefined
-
-  return { type, title, detail }
+  return result.success ? result.data : null
 }
