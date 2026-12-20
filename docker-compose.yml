@@ -19,6 +19,7 @@ services:
       - "5173:5173"
     environment:
       VITE_API_URL: http://localhost:8000
+      VITE_DEMO_MODE: "true"
     volumes:
       - ./web:/app
       - /app/node_modules
