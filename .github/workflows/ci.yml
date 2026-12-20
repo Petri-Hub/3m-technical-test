@@ -37,6 +37,30 @@ jobs:
       - name: Run API checks
         run: make check-api
 
+  fuzz:
+    name: API schema fuzzing
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.14"
+          enable-cache: true
+          cache-dependency-glob: "api/uv.lock"
+
+      - name: Install Python and API dependencies
+        working-directory: api
+        run: |
+          uv python install 3.14
+          uv sync --locked
+
+      - name: Run Schemathesis fuzzing
+        run: make fuzz
+
   web:
     name: Web checks
     runs-on: ubuntu-latest

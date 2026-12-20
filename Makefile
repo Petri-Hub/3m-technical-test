@@ -1,4 +1,4 @@
-.PHONY: dev check check-api check-web test test-api test-web openapi openapi-api openapi-web seed build-web e2e
+.PHONY: dev check check-api check-web test test-api test-web fuzz openapi openapi-api openapi-web seed build-web e2e
 
 dev:
 	docker compose up --build
@@ -25,6 +25,9 @@ test-api:
 
 test-web:
 	cd web && pnpm test
+
+fuzz:
+	cd api && uv run pytest tests/fuzz
 
 openapi: openapi-api openapi-web
 
