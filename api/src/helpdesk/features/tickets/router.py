@@ -14,6 +14,7 @@ from helpdesk.features.tickets.schemas import (
     TicketPage,
     TransitionRequest,
 )
+from helpdesk.features.tickets.service import TicketService
 
 router = APIRouter(tags=["tickets"])
 
@@ -29,7 +30,7 @@ async def list_tickets(
     principal: CurrentPrincipal,
     session: DatabaseSession,
 ) -> TicketPage:
-    raise NotImplementedYetError()
+    return await TicketService(session).list_tickets(query, principal)
 
 
 @router.post(
@@ -44,7 +45,7 @@ async def create_ticket(
     principal: CurrentPrincipal,
     session: DatabaseSession,
 ) -> TicketDetail:
-    raise NotImplementedYetError()
+    return await TicketService(session).create(payload, principal)
 
 
 @router.get(
@@ -58,7 +59,7 @@ async def get_ticket(
     principal: CurrentPrincipal,
     session: DatabaseSession,
 ) -> TicketDetail:
-    raise NotImplementedYetError()
+    return await TicketService(session).detail(ticket_id, principal)
 
 
 @router.patch(
@@ -73,7 +74,7 @@ async def edit_ticket(
     principal: CurrentPrincipal,
     session: DatabaseSession,
 ) -> TicketDetail:
-    raise NotImplementedYetError()
+    return await TicketService(session).edit(ticket_id, payload, principal)
 
 
 @router.post(
@@ -88,7 +89,12 @@ async def transition_ticket(
     agent: SupportAgent,
     session: DatabaseSession,
 ) -> TicketDetail:
-    raise NotImplementedYetError()
+    return await TicketService(session).transition(
+        ticket_id,
+        payload.to_status,
+        payload.version,
+        agent,
+    )
 
 
 @router.get(

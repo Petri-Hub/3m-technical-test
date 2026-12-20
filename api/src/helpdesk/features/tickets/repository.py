@@ -1,0 +1,238 @@
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import ColumnElement, func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from helpdesk.features.tickets.models import (
+    Ticket,
+    TicketEvent,
+    TicketEventType,
+    TicketStatus,
+)
+from helpdesk.features.tickets.schemas import (
+    NewTicket,
+    SortOrder,
+    TicketEdit,
+    TicketListQuery,
+    TicketSort,
+)
+
+
+def page_offset(page: int, page_size: int) -> int:
+    return (page - 1) * page_size
+
+
+class TicketRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def create(
+        self,
+        payload: NewTicket,
+        reporter_id: int,
+        created_at: datetime,
+    ) -> Ticket:
+        ticket = Ticket(
+            title=payload.title,
+            description=payload.description,
+            category=payload.category,
+            priority=payload.priority,
+            status=TicketStatus.OPEN,
+            reporter_id=reporter_id,
+            version=1,
+            created_at=created_at,
+            updated_at=created_at,
+        )
+        self._session.add(ticket)
+        await self._session.flush()
+
+        self._session.add(
+            TicketEvent(
+                ticket_id=ticket.id,
+                type=TicketEventType.CREATED,
+                from_status=None,
+                to_status=TicketStatus.OPEN,
+                actor_id=reporter_id,
+                occurred_at=created_at,
+            )
+        )
+        await self._session.flush()
+
+        return ticket
+
+    async def list_page(
+        self,
+        query: TicketListQuery,
+        reporter_id: int | None,
+    ) -> tuple[list[Ticket], int]:
+        conditions = _filter_conditions(query, reporter_id)
+        total = int(
+            (
+                await self._session.execute(select(func.count(Ticket.id)).where(*conditions))
+            ).scalar_one()
+        )
+
+        rows = (
+            await self._session.execute(
+                select(Ticket)
+                .options(selectinload(Ticket.reporter), selectinload(Ticket.assignee))
+                .where(*conditions)
+                .order_by(*_sort_order(query))
+                .offset(page_offset(query.page, query.page_size))
+                .limit(query.page_size)
+            )
+        ).scalars()
+
+        return (list(rows), total)
+
+    async def find(self, ticket_id: int) -> Ticket | None:
+        result = await self._session.execute(
+            select(Ticket).where(Ticket.id == ticket_id).execution_options(populate_existing=True)
+        )
+        return result.scalar_one_or_none()
+
+    async def find_detail(self, ticket_id: int) -> Ticket | None:
+        result = await self._session.execute(
+            select(Ticket)
+            .options(
+                selectinload(Ticket.reporter),
+                selectinload(Ticket.assignee),
+                selectinload(Ticket.events).selectinload(TicketEvent.actor),
+            )
+            .where(Ticket.id == ticket_id)
+            .execution_options(populate_existing=True)
+        )
+        return result.scalar_one_or_none()
+
+    async def apply_edit(
+        self,
+        ticket_id: int,
+        payload: TicketEdit,
+        changed_at: datetime,
+    ) -> bool:
+        changes = _edit_values(payload, changed_at)
+        result = await self._session.execute(
+            update(Ticket)
+            .where(
+                Ticket.id == ticket_id,
+                Ticket.version == payload.version,
+                Ticket.status == TicketStatus.OPEN,
+            )
+            .values(**changes)
+            .returning(Ticket.id)
+        )
+        return result.scalar_one_or_none() is not None
+
+    async def record_edit(
+        self,
+        ticket_id: int,
+        actor_id: int,
+        occurred_at: datetime,
+    ) -> None:
+        self._session.add(
+            TicketEvent(
+                ticket_id=ticket_id,
+                type=TicketEventType.EDITED,
+                from_status=TicketStatus.OPEN,
+                to_status=TicketStatus.OPEN,
+                actor_id=actor_id,
+                occurred_at=occurred_at,
+            )
+        )
+        await self._session.flush()
+
+    async def apply_move(
+        self,
+        ticket_id: int,
+        expected_version: int,
+        to_status: TicketStatus,
+        assignee_id: int | None,
+        changed_at: datetime,
+    ) -> bool:
+        result = await self._session.execute(
+            update(Ticket)
+            .where(Ticket.id == ticket_id, Ticket.version == expected_version)
+            .values(
+                status=to_status,
+                assignee_id=assignee_id,
+                version=Ticket.version + 1,
+                updated_at=changed_at,
+            )
+            .returning(Ticket.id)
+        )
+        return result.scalar_one_or_none() is not None
+
+    async def record_status_change(
+        self,
+        ticket_id: int,
+        from_status: TicketStatus,
+        to_status: TicketStatus,
+        actor_id: int,
+        occurred_at: datetime,
+    ) -> None:
+        self._session.add(
+            TicketEvent(
+                ticket_id=ticket_id,
+                type=TicketEventType.STATUS_CHANGED,
+                from_status=from_status,
+                to_status=to_status,
+                actor_id=actor_id,
+                occurred_at=occurred_at,
+            )
+        )
+        await self._session.flush()
+
+
+def _filter_conditions(
+    query: TicketListQuery,
+    reporter_id: int | None,
+) -> list[ColumnElement[bool]]:
+    conditions: list[ColumnElement[bool]] = []
+
+    if reporter_id is not None:
+        conditions.append(Ticket.reporter_id == reporter_id)
+
+    if query.status:
+        conditions.append(Ticket.status.in_(query.status))
+
+    if query.category:
+        conditions.append(Ticket.category.in_(query.category))
+
+    if query.priority:
+        conditions.append(Ticket.priority.in_(query.priority))
+
+    return conditions
+
+
+def _sort_order(query: TicketListQuery) -> tuple[ColumnElement[Any], ...]:
+    if query.sort is TicketSort.PRIORITY:
+        if query.order is SortOrder.DESC:
+            return (Ticket.priority.desc(), Ticket.id.desc())
+        return (Ticket.priority.asc(), Ticket.id.asc())
+
+    if query.order is SortOrder.DESC:
+        return (Ticket.id.desc(),)
+    return (Ticket.id.asc(),)
+
+
+def _edit_values(payload: TicketEdit, changed_at: datetime) -> dict[str, Any]:
+    changes: dict[str, Any] = {
+        "version": Ticket.version + 1,
+        "updated_at": changed_at,
+    }
+
+    if payload.title is not None:
+        changes["title"] = payload.title
+
+    if payload.description is not None:
+        changes["description"] = payload.description
+
+    if payload.category is not None:
+        changes["category"] = payload.category
+
+    if payload.priority is not None:
+        changes["priority"] = payload.priority
+
+    return changes
