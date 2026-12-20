@@ -27,13 +27,18 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          className="min-h-11 max-w-56 gap-2 px-3 sm:min-h-9 sm:max-w-72"
+          className="min-h-11 max-w-40 gap-2 px-3 sm:min-h-9 sm:max-w-72"
         >
           <span className="truncate">{user.name}</span>
-          <span className="text-muted-foreground" aria-hidden="true">
+          <span
+            className="hidden text-muted-foreground sm:inline"
+            aria-hidden="true"
+          >
             ·
           </span>
-          <span className="shrink-0 text-muted-foreground">{roleLabel}</span>
+          <span className="hidden shrink-0 text-muted-foreground sm:inline">
+            {roleLabel}
+          </span>
           <ChevronDownIcon className="size-3.5 shrink-0" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
