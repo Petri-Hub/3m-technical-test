@@ -30,7 +30,7 @@
 | `POST` | `/api/v1/auth/logout` | Anyone | Clear the session cookie | `204` | `403` |
 | `GET` | `/api/v1/auth/me` | Signed in | Return the authenticated user profile | `200` | `401` |
 | `POST` | `/api/v1/auth/demo-sign-in` | Anyone (`DEMO_MODE=true`) | Sign in as a seeded demo employee or support agent | `200` | `403`, `404`, `422`, `429` |
-| `GET` | `/api/v1/tickets` | Signed in | List tickets with filters, sort and keyset cursor | `200` | `401`, `422` |
+| `GET` | `/api/v1/tickets` | Signed in | List tickets with filters, sort and pagination | `200` | `401`, `422` |
 | `POST` | `/api/v1/tickets` | `EMPLOYEE` or `SUPPORT` | Create a ticket (caller becomes reporter, status `OPEN`) | `201` | `401`, `403`, `422` |
 | `GET` | `/api/v1/tickets/{id}` | Reporter or `SUPPORT` | Fetch full ticket detail with chronological history | `200` | `401`, `403`, `404`, `422` |
 | `POST` | `/api/v1/tickets/{id}/transitions` | `SUPPORT` | Transition status with optimistic lock `version` | `200` | `401`, `403`, `404`, `409`, `422` |
@@ -48,14 +48,14 @@ Employees always see only tickets where they are the reporter. Support agents se
 | `status` | Repeatable enum | All | `OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED` |
 | `category` | Repeatable enum | All | `IT`, `FACILITIES`, `HR`, `OTHER` |
 | `priority` | Repeatable enum | All | `LOW`, `MEDIUM`, `HIGH`, `URGENT` |
-| `sort` | Enum | `created` | `created` (orders by `id`) or `priority` (orders by `priority, id`) |
-| `order` | Enum | `desc` | `desc` or `asc`; flips every key in the sort tuple together for row-value comparisons |
-| `cursor` | String | `null` | Opaque base64url keyset token; validated on decode, never stored in the browser URL |
-| `limit` | Integer | `25` | Minimum `1`, maximum `100` |
+| `sort` | Enum | `created` | `created` (orders by `id`) or `priority` (orders by `priority, id`), with `id` breaking ties |
+| `order` | Enum | `desc` | `desc` or `asc`; applies the same direction to every key in the ordering |
+| `page` | Integer | `1` | Minimum `1` |
+| `page_size` | Integer | `25` | Minimum `1`, maximum `100` |
 
 **Filter composition.** Repeating the same filter combines values with OR (for example, `status=OPEN&status=IN_PROGRESS`). Combining different filters applies AND (for example, `status=OPEN&priority=URGENT`).
 
-**List response shape.** Forward-only ("load more") pagination returns `items`, `next_cursor` (`null` on the last page) and `total` (count matching the active filters). There is no previous cursor.
+**List response shape.** Offset pagination returns `items`, `total` (count matching the active filters), `page` and `page_size`. Requesting a page past the end returns empty `items` with the matching `total`.
 
 ```json
 {
@@ -73,8 +73,9 @@ Employees always see only tickets where they are the reporter. Support agents se
       "updated_at": "2026-12-18T14:20:00Z"
     }
   ],
-  "next_cursor": "eyJpZCI6MTAxOH0",
-  "total": 60
+  "total": 60,
+  "page": 1,
+  "page_size": 25
 }
 ```
 
@@ -149,7 +150,7 @@ Every error response uses media type `application/problem+json` and a stable `ty
 
 | `type` | HTTP status | Meaning and extra fields |
 |---|---|---|
-| `/problems/validation-error` | `422` | Request body, query parameter or cursor failed validation; includes field errors. |
+| `/problems/validation-error` | `422` | Request body or query parameter failed validation; includes field errors. |
 | `/problems/unauthenticated` | `401` | Missing, invalid or expired session cookie, or invalid login credentials. |
 | `/problems/forbidden` | `403` | Caller lacks role or ownership permission, or `Origin` header check failed. |
 | `/problems/not-found` | `404` | Ticket does not exist, or demo sign-in is disabled. |
@@ -181,5 +182,5 @@ data: {"ticket_id": 1042, "version": 2}
 - [DATA.md](DATA.md) — Underlying SQLite schema, priority ranks and indexes.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Request flow diagram and OpenAPI-to-Orval workflow.
 - [0004-concurrency-and-live-updates.md](adrs/0004-concurrency-and-live-updates.md) — Optimistic locking and SSE design.
-- [0005-identifiers-and-pagination.md](adrs/0005-identifiers-and-pagination.md) — Integer ids and keyset cursor pagination.
+- [0005-identifiers-and-pagination.md](adrs/0005-identifiers-and-pagination.md) — Integer ids and page-number pagination.
 - [0006-authentication-and-abuse-protection.md](adrs/0006-authentication-and-abuse-protection.md) — JWT cookies, CORS, Origin checks and rate limits.

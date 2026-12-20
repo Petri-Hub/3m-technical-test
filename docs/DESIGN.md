@@ -70,7 +70,7 @@ Tokens follow shadcn's variable names and live in one theme file in the web app.
 ## 🖥️ Screens
 
 - **Sign in:** a split screen. The left half holds the form, plus demo sign-in buttons when demo mode is on. The right half is a hairline grid with the product name and the one gradient glow.
-- **Ticket list:** a filter bar (status, category, priority, sort) above the table, with "Load more" below it and a ticket count in the corner. Filters live in the URL.
+- **Ticket list:** a filter bar (status, category, priority, sort) above the table, with numbered pagination below it (previous, page numbers, next) and a count such as "Page 1 of 3 · 60 tickets". Filters, sort and page live in the URL.
 - **Ticket detail:** two columns. On the left, the title, description and history timeline. On the right, a metadata panel of label and value rows separated by hairlines: status, priority, category, reporter, assignee, created, updated. Status actions sit at the top of the panel.
 - **Create ticket:** a single column form inside a hairline frame, with the field limits shown as counters.
 
@@ -89,7 +89,7 @@ Tokens follow shadcn's variable names and live in one theme file in the web app.
 │ 1042 │ VPN drops every ten minutes  │ [OPEN]   │ [HIGH] │ 2h ago │
 │ 1041 │ Projector in 3B won't turn on│ [IN PROG]│ [MED]  │ 5h ago │
 ├──────┴──────────────────────────────┴──────────┴────────┴────────┤
-│                          [ LOAD MORE ]                           │
+│                    ‹ PREV   1  2  3   NEXT ›                     │
 └──────────────────────────────────────────────────────────────────┘
 
 ┌──────────────────────────────────────────┬───────────────────────┐

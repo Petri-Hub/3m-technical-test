@@ -4,7 +4,7 @@
 
 ## 🎯 In short
 
-> The frontend is a strict TypeScript React 19 SPA built with Vite, Tailwind CSS v4, shadcn/ui, TanStack Router and TanStack Query, with its entire HTTP client, Zod schemas and MSW test handlers generated from `api/openapi.json` by Orval. Filters and sort live in typed URL search parameters while pagination cursors stay in memory, and theme tokens come from `docs/DESIGN.md` written before the web skeleton is built.
+> The frontend is a strict TypeScript React 19 SPA built with Vite, Tailwind CSS v4, shadcn/ui, TanStack Router and TanStack Query, with its entire HTTP client, Zod schemas and MSW test handlers generated from `api/openapi.json` by Orval. Filters, sort and page live in typed URL search parameters, and theme tokens come from `docs/DESIGN.md` written before the web skeleton is built.
 
 ## 🧭 Context
 
@@ -17,7 +17,7 @@ The brief requires a React frontend and a RESTful API we design, and highlights 
 - **React 19 and strict TypeScript.** Zero plain JavaScript source files.
 - **Vite with React Compiler 1.0.** Fast builds, route-level code splitting and automatic memoization without hand-written `useMemo` boilerplate.
 - **Tailwind CSS v4 and shadcn/ui.** Accessible UI primitives copied into `web/src/shared/ui/` and themed through CSS variables supporting light, dark and system modes. Theme tokens come from `docs/DESIGN.md`, written before the web skeleton is built.
-- **TanStack Query v5 and TanStack Router.** TanStack Query owns all server state, optimistic status updates and caching. TanStack Router validates and persists **filters and sort** in typed URL search parameters so filtered views can be shared and back navigation works; the pagination **cursor does not live in the URL**.
+- **TanStack Query v5 and TanStack Router.** TanStack Query owns all server state, optimistic status updates and caching. TanStack Router validates and persists **filters, sort and page** in typed URL search parameters so filtered views and pages can be shared and back navigation works.
 - **React Hook Form with Zod.** Forms validate against Zod schemas generated from the API contract.
 
 ### Contract-first client pipeline
@@ -46,7 +46,7 @@ The brief requires a React frontend and a RESTful API we design, and highlights 
 | Option | Why not |
 |---|---|
 | **Next.js** | Server rendering and SEO are unnecessary for an internal portal, the brief asks for React, and a static SPA deploys directly to GitHub Pages. |
-| **React Router** | More widespread, but URL search parameters are untyped strings, and filter/sort state is this app's primary client state. |
+| **React Router** | More widespread, but URL search parameters are untyped strings, and filter, sort and page state is this app's primary client state. |
 | **Redux or Zustand** | Nearly all application state is server state, which TanStack Query already manages. |
 | **Hand-written fetch client** | Less initial tooling, but TypeScript types silently drift out of sync with FastAPI. |
 | **Storybook** | Unneeded overhead for one small app; see [What we left out](0010-what-we-left-out.md). |
@@ -58,4 +58,4 @@ The brief requires a React frontend and a RESTful API we design, and highlights 
 - [API.md](../API.md) — OpenAPI contract and `422` Problem Details alignment.
 - [TESTING.md](../TESTING.md) — Vitest, Testing Library and generated MSW conventions.
 - [ROADMAP.md](../ROADMAP.md) — Design direction before the web skeleton and contract generation.
-- [0005-identifiers-and-pagination.md](0005-identifiers-and-pagination.md) — Why cursors stay out of the URL.
+- [0005-identifiers-and-pagination.md](0005-identifiers-and-pagination.md) — Page-number pagination and URL search parameters.

@@ -67,7 +67,7 @@ These rules hold in both stacks.
 - **Strict TypeScript.** No `any`, no non-null assertions, no type casts to silence the compiler.
 - **Features stay apart.** Code lives in `features/<feature>`, `shared` or `app`. Features never import each other, and eslint-plugin-boundaries enforces it.
 - **`src/api/` is generated.** Never edit it by hand. Server state flows only through the generated TanStack Query hooks: no `fetch` in components and no global store.
-- **The URL holds filters and sort.** Use typed search params. The pagination cursor stays out of the URL.
+- **The URL holds filters, sort and page.** Use typed search params.
 - **Forms use React Hook Form with the generated Zod schemas.** The API stays the authority on validation.
 - **Style with the design tokens.** Use the Tailwind theme from DESIGN.md and the shadcn components in `shared/ui`, never raw colour values.
 - **Let the React Compiler memoize.** No manual `useMemo` or `useCallback` without a measured reason. Render user text as text, never as HTML.

@@ -43,7 +43,7 @@ The brief allows any database or file-based store as long as we justify the choi
 
 - [DATA.md](../DATA.md) — Tables, indexes, pragmas and migration details.
 - [0004-concurrency-and-live-updates.md](0004-concurrency-and-live-updates.md) — Optimistic concurrency and in-memory SSE broker.
-- [0005-identifiers-and-pagination.md](0005-identifiers-and-pagination.md) — Composite indexes serving cursor pagination.
+- [0005-identifiers-and-pagination.md](0005-identifiers-and-pagination.md) — Composite indexes serving filtered and sorted ticket pages.
 - [0006-authentication-and-abuse-protection.md](0006-authentication-and-abuse-protection.md) — In-memory rate limiter.
 - [0010-what-we-left-out.md](0010-what-we-left-out.md) — Deferred infrastructure choices.
 

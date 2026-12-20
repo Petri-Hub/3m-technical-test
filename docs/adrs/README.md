@@ -14,7 +14,7 @@ Statuses: `✅ Accepted` (agreed and active) · `📝 Proposed` (written, pendin
 | [0002](0002-sqlite-single-instance.md) | SQLite on a single instance | ✅ Accepted |
 | [0003](0003-ticket-workflow-and-history.md) | Ticket workflow and an append-only history | ✅ Accepted |
 | [0004](0004-concurrency-and-live-updates.md) | Optimistic concurrency and live updates over SSE | ✅ Accepted |
-| [0005](0005-identifiers-and-pagination.md) | Integer ids and cursor pagination | ✅ Accepted |
+| [0005](0005-identifiers-and-pagination.md) | Integer ids and page-number pagination | ✅ Accepted |
 | [0006](0006-authentication-and-abuse-protection.md) | Authentication, input handling and rate limiting | ✅ Accepted |
 | [0007](0007-feature-sliced-architecture.md) | Feature-sliced code with enforced boundaries | ✅ Accepted |
 | [0008](0008-frontend-stack-and-api-contract.md) | Frontend stack and a generated API client | ✅ Accepted |

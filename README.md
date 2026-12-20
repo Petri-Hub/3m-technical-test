@@ -62,7 +62,7 @@ Written to be maintained for months by people who weren't here: every decision i
 | **Optimistic locking** | Locking a ticket while someone views it | Nothing to lock, expire or clean up | A conflict shows up only after the agent acts, so the UI has to roll back | [0004-concurrency-and-live-updates.md](docs/adrs/0004-concurrency-and-live-updates.md) |
 | **Live updates over SSE** | WebSockets, polling | Updates only flow from server to browser, over plain HTTP | An open connection per tab, and the API stays one process | [0004-concurrency-and-live-updates.md](docs/adrs/0004-concurrency-and-live-updates.md) |
 | **Append-only history** | Event sourcing | A full audit trail without rebuilding state from events | A ticket can't be replayed into its past states | [0003-ticket-workflow-and-history.md](docs/adrs/0003-ticket-workflow-and-history.md) |
-| **Integer ids and cursor pages** | UUIDs, page numbers | `#1042` is what people say, and pages stay stable while tickets arrive | Ids hint at how many tickets exist, and there's no jumping to page 7 | [0005-identifiers-and-pagination.md](docs/adrs/0005-identifiers-and-pagination.md) |
+| **Integer ids and page numbers** | UUIDs, cursor pages | `#1042` is what people say, and numbered pages are simpler and fit a table | Ids hint at how many tickets exist, and rows can shift between pages while tickets change | [0005-identifiers-and-pagination.md](docs/adrs/0005-identifiers-and-pagination.md) |
 | **A token in an httpOnly cookie** | Server sessions | No session store to run | A session can't be ended before it expires | [0006-authentication-and-abuse-protection.md](docs/adrs/0006-authentication-and-abuse-protection.md) |
 | **A client generated from the API contract** | A hand-written client | The web app can't drift from the API | One more build step, and generated code in diffs | [0008-frontend-stack-and-api-contract.md](docs/adrs/0008-frontend-stack-and-api-contract.md) |
 | **Separate hosting for web and API** | One container | A UI release never restarts the API | Two deploys that must stay compatible | [0009-hosting-and-delivery.md](docs/adrs/0009-hosting-and-delivery.md) |
@@ -99,7 +99,7 @@ The brief leaves some product questions open. [REQUIREMENTS.md](docs/REQUIREMENT
 |:---:|---|---|
 | <img src="https://cdn.simpleicons.org/react" width="20" height="20" alt="" /> | React 19 and TypeScript | The web app, compiled with the React Compiler |
 | <img src="https://cdn.simpleicons.org/tailwindcss" width="20" height="20" alt="" /> | Tailwind CSS and shadcn/ui | Styling and accessible components, themed from the design tokens |
-| <img src="https://cdn.simpleicons.org/reactquery" width="20" height="20" alt="" /> | TanStack Query and Router | Server state, optimistic updates, and filters kept in the URL |
+| <img src="https://cdn.simpleicons.org/reactquery" width="20" height="20" alt="" /> | TanStack Query and Router | Server state, optimistic updates, and filters, sort and page kept in the URL |
 | <img src="https://cdn.simpleicons.org/openapiinitiative" width="20" height="20" alt="" /> | Orval | The client, types, form schemas and test mocks, generated from the API contract |
 | <img src="https://cdn.simpleicons.org/fastapi" width="20" height="20" alt="" /> | FastAPI and Pydantic | The API, its validation and its OpenAPI document |
 | <img src="https://cdn.simpleicons.org/sqlalchemy" width="20" height="20" alt="" /> | SQLAlchemy and Alembic | Typed queries and migrations |

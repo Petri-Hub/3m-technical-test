@@ -60,10 +60,10 @@ flowchart LR
 | **M2** | ⏳ | Web skeleton: Vite, React 19, strict TypeScript, React Compiler, Tailwind v4, shadcn theme from `docs/DESIGN.md`, TanStack Router and Query, ESLint with boundaries, Prettier, Vitest with MSW, Orval config | M0, D1 | Neon |
 | **M3** | ⏳ | Contract and foundation: finalize `docs/API.md`, Pydantic schemas (including Problem Details for `422`), stubbed routes, SQLAlchemy models, initial migration, `core/security.py` (`current_principal`, `require_support`), exported `openapi.json`, generated client, web app shell (layout, router, providers, auth context) | M1, M2 | Opus designs, Neon implements |
 | **M4** | ⏳ | Auth API: register, sign in, sign out, current user, Argon2id, JWT cookie (`COOKIE_SECURE`), `Origin` check, rate limits, demo sign-in | M3 | Neon |
-| **M5** | ⏳ | Tickets API: create, list with multi-value filters, sort and keyset cursors, detail with history, transitions with version checks inside `BEGIN IMMEDIATE` | M3 | Neon |
+| **M5** | ⏳ | Tickets API: create, list with multi-value filters, sort and page-number pagination, detail with history, transitions with version checks inside `BEGIN IMMEDIATE` | M3 | Neon |
 | **M6** | ⏳ | Live updates: in-memory SSE broker (`GET /api/v1/events`) and frontend SSE invalidation hook in one package | M5, M9 | Neon |
 | **M7** | ⏳ | Web auth screens: sign-in, registration, demo sign-in buttons, theme toggle | M3 | Neon |
-| **M8** | ⏳ | Web ticket list and create form: filters and sort persisted in URL (no cursor in URL), "load more" pagination | M3 | Neon |
+| **M8** | ⏳ | Web ticket list and create form: filters, sort and page persisted in URL, numbered pagination | M3 | Neon |
 | **M9** | ⏳ | Web ticket detail: history timeline, status actions with optimistic updates and `409` conflict rollback | M8 | Neon |
 | **M10** | ⏳ | Seed data: deterministic lived-in dataset loaded only on an empty database (details below) | M4, M5 | Neon |
 | **M11** | ⏳ | Observability: OpenTelemetry traces for FastAPI and SQLAlchemy, JSON logs with trace ids, OTLP export when configured | M1 | Neon |
