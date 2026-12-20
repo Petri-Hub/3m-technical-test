@@ -67,7 +67,7 @@ flowchart LR
 | **M9** | ✔️ | Web ticket detail: history timeline, reporter editing while `OPEN`, and status actions with optimistic updates and `409` conflict rollback | M8 | Neon |
 | **M10** | ✔️ | Seed data: deterministic lived-in dataset loaded only on an empty database (details below) | M4, M5 | Neon |
 | **M11** | ✔️ | Observability: OpenTelemetry traces for FastAPI and SQLAlchemy, JSON logs with trace ids, OTLP export when configured | M1 | Neon |
-| **M12** | ✔️ | CI and delivery: API and web checks, contract drift check, Docker image to GHCR, GitHub Pages deploy | M1, M2 | Neon |
+| **M12** | ✔️ | CI and delivery: API and web checks, contract drift check, Docker image to GHCR. The GitHub Pages deploy was removed while the deploy is deferred | M1, M2 | Neon |
 | **M13** | ✔️ | End-to-end tests with Playwright in CI against Docker Compose; promoted from bonus because it is the only layer joining the real SPA to the real API | M6, M7, M10 | Neon |
 | **M14** | ⏳ | Deploy the API to the chosen host, with DNS and TLS. Deferred: this delivery runs locally with `make dev` | M12, M13, [Hosting and delivery](adrs/0009-hosting-and-delivery.md) | Neon and Petri |
 | **M15** | ⏳ | Docs: `README.md` written early and kept current, finalized after the deploy; `ARCHITECTURE`, `API`, `DATA`, `DESIGN`, `TESTING` and deployment docs kept current | Ongoing (finalized after M14) | Opus and Neon |
