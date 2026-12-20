@@ -8,6 +8,7 @@ import {
   createTicketBodyDescriptionMax,
   createTicketBodyTitleMax,
 } from "@/api/zod/tickets/tickets"
+import { describeProblem, extractFieldErrors } from "@/shared/lib/problem"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
@@ -26,7 +27,6 @@ import {
   ticketCategories,
   ticketPriorities,
 } from "../model/metadata"
-import { describeTicketError } from "../model/problemDetails"
 
 interface TicketFormProps {
   onSubmit: (values: NewTicket) => Promise<void>
@@ -67,22 +67,16 @@ export function TicketForm({ onSubmit }: TicketFormProps) {
   }
 
   function applySubmissionError(error: unknown) {
-    const problem = describeTicketError(error, "Could not create ticket.")
-    let mappedFieldError = false
-
-    for (const fieldError of problem.fieldErrors) {
+    for (const fieldError of extractFieldErrors(error)) {
       if (isTicketFormField(fieldError.field)) {
         setError(fieldError.field, {
           type: "server",
           message: fieldError.message,
         })
-        mappedFieldError = true
       }
     }
 
-    if (!mappedFieldError || problem.message.length > 0) {
-      setServerError(problem.message)
-    }
+    setServerError(describeProblem(error))
   }
 
   return (

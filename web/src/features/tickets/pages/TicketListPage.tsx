@@ -4,7 +4,7 @@ import { Button } from "@/shared/ui/button"
 import { TicketFilters } from "../components/TicketFilters"
 import { TicketPagination } from "../components/TicketPagination"
 import { TicketTable } from "../components/TicketTable"
-import { describeTicketError } from "../model/problemDetails"
+import { describeProblem } from "@/shared/lib/problem"
 import {
   countActiveFilters,
   toListTicketsParams,
@@ -74,9 +74,7 @@ export function TicketListPage() {
 
       {isError ? (
         <TicketListError
-          message={
-            describeTicketError(error, "Could not load tickets.").message
-          }
+          message={describeProblem(error)}
           onRetry={() => {
             void refetch()
           }}
