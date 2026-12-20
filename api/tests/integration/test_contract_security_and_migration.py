@@ -102,11 +102,14 @@ async def test_require_support_refuses_employee_with_forbidden_problem_details(
     assert body["status"] == 403
 
 
-async def test_support_agent_cookie_passes_authorization_to_stubbed_transition_route(
+async def test_support_agent_cookie_passes_authorization_to_transition_route(
+    migrated_settings: Settings,
     client: AsyncClient,
-    settings: Settings,
 ) -> None:
-    support_token = create_session_token(Principal(user_id=2, role=Role.SUPPORT), settings)
+    support_token = create_session_token(
+        Principal(user_id=2, role=Role.SUPPORT),
+        migrated_settings,
+    )
     client.cookies.set(SESSION_COOKIE_NAME, support_token)
 
     response = await client.post(
@@ -114,8 +117,8 @@ async def test_support_agent_cookie_passes_authorization_to_stubbed_transition_r
         json={"to_status": "IN_PROGRESS", "version": 1},
     )
 
-    assert response.status_code == 501
-    assert response.json()["type"] == "/problems/not-implemented"
+    assert response.status_code == 404
+    assert response.json()["type"] == "/problems/not-found"
 
 
 async def test_initial_migration_creates_tables_and_indexes(
