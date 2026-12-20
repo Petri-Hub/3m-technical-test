@@ -1,0 +1,18 @@
+services:
+  api:
+    build:
+      context: ./api
+    ports:
+      - "8000:8000"
+    environment:
+      HELPDESK_DATABASE_PATH: /data/helpdesk.db
+      HELPDESK_FRONTEND_ORIGIN: http://localhost:5173
+      HELPDESK_COOKIE_SECURE: "false"
+      HELPDESK_DEMO_MODE: "true"
+      HELPDESK_SESSION_SECRET: ${HELPDESK_SESSION_SECRET:-local-dev-not-for-production}
+      HELPDESK_FORWARDED_ALLOW_IPS: 127.0.0.1
+    volumes:
+      - helpdesk_data:/data
+
+volumes:
+  helpdesk_data:
