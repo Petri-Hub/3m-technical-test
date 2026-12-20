@@ -16,7 +16,7 @@ paths:
 | Rule | Directive |
 |------|-----------|
 | **Place feature code in slice folders** | Put every file inside a feature under `pages/`, `components/`, `hooks/` or `model/` — loose files fail `boundaries/no-unknown-files` and blur where responsibilities live |
-| **Compose routes in `app/`** | Wire feature pages into `src/app/router.tsx` and global providers in `src/app/providers.tsx` — keeping composition in `app/` prevents features from coupling to the router shell |
+| **Compose routes in `app/`** | Wire feature pages into `src/app/router.tsx`, route layouts, guards and shell chrome into `src/app/layouts/`, and global providers into `src/app/providers.tsx` — keeping composition in `app/` prevents features from coupling to the router shell |
 | **Route server data through generated hooks** | Call TanStack Query hooks generated into `src/api/` rather than calling `fetch` directly — hand-written requests silently drift from `contract/openapi.json` |
 | **Keep shared primitives domain-free** | Place reusable shadcn components in `src/shared/ui/`, generic hooks in `src/shared/hooks/` and helpers in `src/shared/lib/` — shared code stays usable by every feature without pulling in domain logic |
 | **Read the API base URL from `shared/lib/api.ts`** | Import `apiUrl` from `@/shared/lib/api` whenever building an API or SSE URL — reading `import.meta.env.VITE_API_URL` directly duplicates trailing-slash normalization |
@@ -35,7 +35,7 @@ paths:
 | Layer | Folder | Allowed internal imports |
 |-------|--------|--------------------------|
 | Entry | `src/main.tsx` | `app`, `shared` |
-| App | `src/app/` | `app`, `features`, `shared`, `api` |
+| App | `src/app/`, `src/app/layouts/` | `app`, `features`, `shared`, `api` |
 | Feature | `src/features/<name>/{pages,components,hooks,model}/` | same feature, `shared`, `api` |
 | Shared | `src/shared/{ui,hooks,lib}/` | `shared` |
 | Generated API | `src/api/` | managed by Orval |
@@ -59,7 +59,7 @@ const ticketsRoute = createRoute({
 ### 🚫 Wrong
 
 ```tsx
-import { useTheme } from "@/app/providers"
+import { useTheme } from "@/app/ThemeProvider"
 import { useSession } from "@/features/auth/hooks/useSession"
 
 export function TicketListPage() {

@@ -35,7 +35,7 @@ paths:
 
 | Responsibility | Where it belongs | Example |
 |---|---|---|
-| Session and guest route guards | `src/app/router.tsx` | `RequireSessionLayout`, `GuestOnlyLayout` |
+| Session and guest route guards | `src/app/layouts/` | `RequireSessionLayout`, `GuestOnlyLayout` |
 | URL search param schema | `src/features/<feature>/model/` | `authRedirectSearch` in `redirect.ts` |
 | Reading typed search params | `src/features/<feature>/pages/` | `getRouteApi("/sign-in").useSearch()` |
 | Forms, panels and interactive UI | `src/features/<feature>/components/` | `SignInForm`, `DemoSignIn`, `AuthShell` |
