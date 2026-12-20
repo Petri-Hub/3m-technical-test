@@ -49,26 +49,9 @@ Written to be maintained for months by people who weren't here: every decision i
   <img src="docs/images/architecture.svg" width="100%" alt="Employees and support agents use the web app, a static React site on GitHub Pages. It calls the FastAPI service over REST with a session cookie, and FastAPI streams live changes back over SSE. FastAPI handles auth, tickets and the workflow inside the API host's one container, reads and writes one SQLite file on a persistent volume, and can send traces to an optional OpenTelemetry collector." />
 </p>
 
-**The web app is a static React app, and everything else happens in the API.** The browser loads the app from GitHub Pages and calls a REST API built with FastAPI. The API checks who is asking, applies the workflow rules and keeps every user, ticket and history entry in one SQLite file. [API.md](docs/API.md) lists the endpoints.
+**The web app is a static React app, and everything else happens in the API.** The browser loads the app from GitHub Pages and calls a REST API built with FastAPI. The API checks who is asking, applies the workflow rules and keeps every user, ticket and history entry in one SQLite file.
 
-**Everyone works on the same live queue.** When a ticket changes, the API tells every open screen over a live stream, and each one reloads what it shows. If two agents claim the same ticket at once, the first one wins and the second is told who took it, so nobody works a ticket twice. [ARCHITECTURE.md](docs/ARCHITECTURE.md) goes deeper, in C4 views.
-
-## Getting started
-
-Running it needs only Docker:
-
-```bash
-make dev    # the full stack in Docker Compose, with seed data and demo sign-in
-```
-
-Open `http://localhost:5173` and pick **Continue as employee** or **Continue as support agent** to try both sides of the workflow. The API answers on `http://localhost:8000`, with interactive docs at `/docs`.
-
-Working on it also needs [uv](https://docs.astral.sh/uv/) and [pnpm](https://pnpm.io/):
-
-```bash
-make check  # format, lint, types, import boundaries, contract drift, unit and integration tests
-make e2e    # browser tests against the running stack
-```
+**Everyone works on the same live queue.** When a ticket changes, the API tells every open screen over a live stream, and each one reloads what it shows. If two agents claim the same ticket at once, the first one wins and the second is told who took it, so nobody works a ticket twice.
 
 ## Trade-offs
 
