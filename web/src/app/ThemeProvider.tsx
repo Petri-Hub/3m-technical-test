@@ -33,7 +33,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [resolvedTheme])
 
   useEffect(() => {
-    if (typeof window.matchMedia !== "function") {
+    if (!canReadSystemTheme()) {
       return
     }
 
@@ -101,7 +101,7 @@ function readStoredPreference(): ThemePreference {
 }
 
 function readSystemTheme(): ResolvedTheme {
-  if (typeof window.matchMedia !== "function") {
+  if (!canReadSystemTheme()) {
     return "light"
   }
 
@@ -115,4 +115,8 @@ function applyThemeToDocument(theme: ResolvedTheme) {
 
   root.classList.toggle("dark", theme === "dark")
   root.style.colorScheme = theme
+}
+
+function canReadSystemTheme(): boolean {
+  return typeof window.matchMedia === "function"
 }

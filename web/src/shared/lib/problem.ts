@@ -1,13 +1,13 @@
-import { ApiError, type ProblemFieldError } from "./api"
+import { isApiError, type ProblemFieldError } from "./api"
 
 const FALLBACK_PROBLEM_MESSAGE = "Something went wrong. Please try again."
 
 export function describeProblem(error: unknown): string {
-  if (error instanceof ApiError) {
-    return firstNonEmpty(error.detail, error.title) ?? FALLBACK_PROBLEM_MESSAGE
+  if (isApiError(error)) {
+    return firstNonBlank(error.detail, error.title) ?? FALLBACK_PROBLEM_MESSAGE
   }
 
-  if (error instanceof Error && error.message.trim().length > 0) {
+  if (isErrorWithMessage(error)) {
     return error.message
   }
 
@@ -17,15 +17,17 @@ export function describeProblem(error: unknown): string {
 export function extractFieldErrors(
   error: unknown,
 ): readonly ProblemFieldError[] {
-  return error instanceof ApiError ? error.fieldErrors : []
+  return isApiError(error) ? error.fieldErrors : []
 }
 
-function firstNonEmpty(...values: (string | undefined)[]): string | null {
-  for (const value of values) {
-    if (typeof value === "string" && value.trim().length > 0) {
-      return value
-    }
-  }
+function isErrorWithMessage(error: unknown): error is Error {
+  return error instanceof Error && isNonBlank(error.message)
+}
 
-  return null
+function firstNonBlank(...values: (string | undefined)[]): string | null {
+  return values.find(isNonBlank) ?? null
+}
+
+function isNonBlank(value: string | undefined): value is string {
+  return value !== undefined && value.trim().length > 0
 }

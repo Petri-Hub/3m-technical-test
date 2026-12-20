@@ -1,6 +1,6 @@
 import { useGetCurrentUser } from "@/api/endpoints/auth/auth"
-import { Role, type ProblemDetails, type UserProfile } from "@/api/model"
-import { ApiError } from "@/shared/lib/api"
+import type { ProblemDetails, UserProfile } from "@/api/model"
+import { isApiError, type ApiError } from "@/shared/lib/api"
 
 export interface Session {
   readonly user: UserProfile | null
@@ -34,7 +34,7 @@ export function useSession(): Session {
     }
   }
 
-  const user = isUserProfile(query.data) ? query.data : null
+  const user = query.data ?? null
 
   return {
     user,
@@ -45,20 +45,5 @@ export function useSession(): Session {
 }
 
 function isUnauthenticatedError(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 401
-}
-
-function isUserProfile(value: unknown): value is UserProfile {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "id" in value &&
-    typeof value.id === "number" &&
-    "name" in value &&
-    typeof value.name === "string" &&
-    "email" in value &&
-    typeof value.email === "string" &&
-    "role" in value &&
-    (value.role === Role.EMPLOYEE || value.role === Role.SUPPORT)
-  )
+  return isApiError(error) && error.status === 401
 }

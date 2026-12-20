@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useGetCurrentUser } from "@/api/endpoints/auth/auth"
 import { useGetTicket } from "@/api/endpoints/tickets/tickets"
 import type { TicketStatus } from "@/api/model"
-import { ApiError } from "@/shared/lib/api"
+import { isApiError } from "@/shared/lib/api"
 import { describeProblem } from "@/shared/lib/problem"
 import { useTicketEdit } from "../hooks/useTicketEdit"
 import { useTicketTransition } from "../hooks/useTicketTransition"
@@ -161,5 +161,5 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
 }
 
 function isNotFoundError(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 404
+  return isApiError(error) && error.status === 404
 }

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { isApiError } from "@/shared/lib/api"
 import { ThemeProvider } from "./ThemeProvider"
 
 const MAX_QUERY_RETRIES = 2
@@ -41,11 +42,9 @@ export function createQueryClient(): QueryClient {
 }
 
 function isClientError(error: unknown): boolean {
-  if (typeof error !== "object" || error === null || !("status" in error)) {
-    return false
-  }
+  return isApiError(error) && isClientErrorStatus(error.status)
+}
 
-  const status = error.status
-
-  return typeof status === "number" && status >= 400 && status < 500
+function isClientErrorStatus(status: number): boolean {
+  return status >= 400 && status < 500
 }

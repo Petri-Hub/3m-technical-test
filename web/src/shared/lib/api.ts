@@ -45,6 +45,10 @@ export class ApiError<TBody = unknown> extends Error {
 
 export type ErrorType<TBody> = ApiError<TBody>
 
+export function isApiError(error: unknown): error is ApiError {
+  return error instanceof ApiError
+}
+
 export async function apiFetch<T>(
   url: string,
   options?: RequestInit,

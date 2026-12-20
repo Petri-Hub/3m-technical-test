@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { ApiError } from "@/shared/lib/api"
+import { isApiError, type ApiError } from "@/shared/lib/api"
 
 const VERSION_CONFLICT_PROBLEM = "/problems/version-conflict"
 const TICKET_NOT_EDITABLE_PROBLEM = "/problems/ticket-not-editable"
@@ -13,7 +13,7 @@ const conflictBodySchema = z.object({
 })
 
 export function isTicketConflict(error: unknown): boolean {
-  if (!(error instanceof ApiError) || error.status !== 409) {
+  if (!isConflictError(error)) {
     return false
   }
 
@@ -34,8 +34,12 @@ export function describeTicketConflict(error: unknown): string {
   return GENERIC_CONFLICT_MESSAGE
 }
 
+function isConflictError(error: unknown): error is ApiError {
+  return isApiError(error) && error.status === 409
+}
+
 function readConflictActorName(error: unknown): string | null {
-  if (!(error instanceof ApiError)) {
+  if (!isApiError(error)) {
     return null
   }
 
