@@ -26,7 +26,7 @@ Part of [ARCHITECTURE.md](ARCHITECTURE.md).
 | **Types** | `mypy --strict` | `tsc --noEmit` (strict) |
 | **Boundaries** | `import-linter` | `eslint-plugin-boundaries` |
 | **Tests** | `pytest` (unit + real SQLite integration) | Vitest, Testing Library, generated MSW |
-| **Contract** | Exported `api/openapi.json` matches app code | Orval output matches `api/openapi.json` |
+| **Contract** | Exported `contract/openapi.json` matches app code | Orval output matches `contract/openapi.json` |
 | **End to end** | Playwright against full Docker Compose stack (🔵 Main) | |
 
 `make check` runs every gate except Playwright locally, and GitHub Actions runs the full suite on every pull request.

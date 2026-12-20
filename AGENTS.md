@@ -15,6 +15,8 @@
 | [API.md](docs/API.md) · [DATA.md](docs/DATA.md) | Before changing endpoints, schemas or queries |
 | [DESIGN.md](docs/DESIGN.md) | Before building or styling UI |
 | [TESTING.md](docs/TESTING.md) | Before writing tests |
+| [BLUEPRINT.md](docs/BLUEPRINT.md) | Before writing code: folder trees, patterns and principles |
+| [RULES.md](docs/RULES.md) | Before writing or changing a rule in `.claude/rules/` |
 | [WRITING.md](docs/WRITING.md) | Before editing any doc |
 | [GLOSSARY.md](docs/GLOSSARY.md) | When naming anything in the domain |
 
@@ -23,6 +25,7 @@
 ```text
 api/        The FastAPI app and its tests
 web/        The React app and its tests
+contract/   The OpenAPI document both apps are built against
 e2e/        Browser tests for the whole stack
 infra/      Deploy config for the API host
 docs/       Requirements, architecture, decisions and specs
@@ -37,7 +40,7 @@ These targets arrive with the API and web skeletons. Until then, this list is th
 | `make dev` | Runs the full stack in Docker Compose with demo mode and seed data: the web app on `localhost:5173`, the API on `localhost:8000` |
 | `make check` | Runs every gate except the browser tests: format, lint, types, import boundaries, contract drift, unit and integration tests |
 | `make test` | Runs the API and web tests only |
-| `make openapi` | Exports `api/openapi.json` and regenerates the web client |
+| `make openapi` | Exports `contract/openapi.json` and regenerates the web client |
 | `make seed` | Loads the seed data into an empty database |
 | `make e2e` | Runs the Playwright tests against the Compose stack |
 
@@ -48,6 +51,7 @@ These rules hold in both stacks.
 - **Name things after the domain.** Use the words in the glossary (ticket, reporter, assignee, claim, transition) as whole words. A long, precise name beats a short name plus a comment.
 - **Almost no comments.** Comment only a why the code cannot show, such as a workaround or a spec quirk. Never restate the code, never leave commented-out code.
 - **Small functions, one level of abstraction each.** Return early instead of nesting. A function reads top to bottom like a paragraph.
+- **Each step gets its own paragraph.** Separate the steps of a function with a blank line, and move a guard or a calculation that interrupts the story into a named helper.
 - **DRY by knowledge, not by shape.** Extract when the same rule lives in two places, not when two lines happen to look alike.
 - **No speculative design.** No interface without a second implementation, no option nobody asked for, no dead code. The decision records list what we left out on purpose.
 - **The tools settle style.** Formatters and linters decide layout. Disable a rule inline only with the reason on the same line.
@@ -66,17 +70,22 @@ These rules hold in both stacks.
 
 - **Strict TypeScript.** No `any`, no non-null assertions, no type casts to silence the compiler.
 - **Features stay apart.** Code lives in `features/<feature>`, `shared` or `app`. Features never import each other, and eslint-plugin-boundaries enforces it.
+- **No loose files in a feature.** Each file sits in the feature's `pages/`, `components/`, `hooks/` or `model/` folder.
 - **`src/api/` is generated.** Never edit it by hand. Server state flows only through the generated TanStack Query hooks: no `fetch` in components and no global store.
 - **The URL holds filters, sort and page.** Use typed search params.
 - **Forms use React Hook Form with the generated Zod schemas.** The API stays the authority on validation.
 - **Style with the design tokens.** Use the Tailwind theme from DESIGN.md and the shadcn components in `shared/ui`, never raw colour values.
 - **Let the React Compiler memoize.** No manual `useMemo` or `useCallback` without a measured reason. Render user text as text, never as HTML.
 
+## Rules
+
+Path-scoped coding rules live in `.claude/rules/api/` and `.claude/rules/web/`, written the way [RULES.md](docs/RULES.md) describes. Claude Code loads them by itself; any other agent reads the rules whose paths match the files it touches before writing code. Rules that a task triggers, rather than a file, get a row here as they are written.
+
 ## Changing the API contract
 
 1. Change the Pydantic schema or route.
 2. Run `make openapi`.
-3. Commit `api/openapi.json` and `web/src/api/` in the same commit as the change. CI fails when they drift.
+3. Commit `contract/openapi.json` and `web/src/api/` in the same commit as the change. CI fails when they drift.
 
 ## Tests
 
@@ -104,5 +113,6 @@ Every behavior change ships with tests at the cheapest layer that catches it. In
 ## Definition of done
 
 - `make check` passes, and the new behavior has tests.
+- A new kind of file comes with its rule, and a pattern found in review comes with a rule or a lint setting.
 - Docs, decision records and this file still describe the code.
 - The pull request has its track label and a description that explains what changed and why.

@@ -118,6 +118,7 @@ The layout the code is landing in:
 .
 ├── api/             # the FastAPI app and its tests
 ├── web/             # the React app and its tests
+├── contract/        # the OpenAPI document both apps are built against
 ├── e2e/             # browser tests for the whole stack
 ├── infra/           # deploy config for the API host
 ├── docs/            # requirements, architecture, decisions and specs

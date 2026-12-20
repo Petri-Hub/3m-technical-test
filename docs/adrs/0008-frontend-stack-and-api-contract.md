@@ -4,7 +4,7 @@
 
 ## 🎯 In short
 
-> The frontend is a strict TypeScript React 19 SPA built with Vite, Tailwind CSS v4, shadcn/ui, TanStack Router and TanStack Query, with its entire HTTP client, Zod schemas and MSW test handlers generated from `api/openapi.json` by Orval. Filters, sort and page live in typed URL search parameters, and theme tokens come from `docs/DESIGN.md` written before the web skeleton is built.
+> The frontend is a strict TypeScript React 19 SPA built with Vite, Tailwind CSS v4, shadcn/ui, TanStack Router and TanStack Query, with its entire HTTP client, Zod schemas and MSW test handlers generated from `contract/openapi.json` by Orval. Filters, sort and page live in typed URL search parameters, and theme tokens come from `docs/DESIGN.md` written before the web skeleton is built.
 
 ## 🧭 Context
 
@@ -22,8 +22,8 @@ The brief requires a React frontend and a RESTful API we design, and highlights 
 
 ### Contract-first client pipeline
 
-1. **Export OpenAPI.** FastAPI generates the OpenAPI 3.1 schema and a script commits it to `api/openapi.json`.
-2. **Generate client artifacts.** Orval v8 reads `api/openapi.json` and emits TypeScript types, TanStack Query hooks, Zod schemas and MSW handlers into `web/src/api/`.
+1. **Export OpenAPI.** FastAPI generates the OpenAPI 3.1 schema and a script commits it to `contract/openapi.json`.
+2. **Generate client artifacts.** Orval v8 reads `contract/openapi.json` and emits TypeScript types, TanStack Query hooks, Zod schemas and MSW handlers into `web/src/api/`.
 3. **Block drift in CI.** CI regenerates both artifacts and fails the build if the output differs from committed files.
 4. **Readable hook names.** Every FastAPI route sets an explicit `operationId` so generated hooks read cleanly (for example, `useListTickets`).
 5. **Hand-written SSE hook.** Because OpenAPI does not describe Server-Sent Events, one small hook connects to `/api/v1/events` and invalidates matching TanStack Query keys.
