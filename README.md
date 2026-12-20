@@ -16,9 +16,9 @@
 
 ## Showcase
 
-<!-- To add the video: drag the .mp4 into this file in GitHub's web editor. GitHub uploads it and inserts a user-attachments link that plays inline. -->
+https://github.com/user-attachments/assets/d604a3ad-191d-4f56-8bdd-c73c9b56601d
 
-<p align="center"><i>🎬 A short walkthrough lands here: an employee opens a ticket, two agents race to claim it, and every open screen updates live.</i></p>
+<p align="center"><i>A 40-second walkthrough: an employee filters the queue and opens a ticket, then a support agent claims and resolves it.</i></p>
 
 | Ticket queue | Ticket detail |
 |---|---|
