@@ -2,7 +2,7 @@
 
 ## 🎯 In short
 
-> Helpdesk looks calm and precise: square corners, 1px hairlines instead of shadows, small uppercase mono labels, and a single warm accent. Light mode leads, and dark mode comes from the same tokens. It is built on shadcn/ui's Lyra style (boxy and sharp) with Tailwind v4 theme variables, so the whole look lives in a short list of tokens rather than in each component.
+> Helpdesk looks calm and precise: square corners, 1px hairlines instead of shadows, small uppercase mono labels, and a brand red used only for identity. Light mode leads, and dark mode comes from the same tokens. It is built on shadcn/ui's Lyra style (boxy and sharp) with Tailwind v4 theme variables, so the whole look lives in a short list of tokens rather than in each component.
 
 ## 🧭 Direction
 
@@ -10,13 +10,27 @@
 - **Base style: [shadcn/ui Lyra](https://ui.shadcn.com/docs/changelog/2025-12-shadcn-create).** shadcn's boxy, sharp style, designed to pair with mono fonts. We start from it with the neutral base colour and a radius of zero.
 - **Pattern reference for app screens: [Oxide's web console](https://github.com/oxidecomputer/console).** Its list, detail and create screens show how dense data, status badges and forms work in a square, hairline UI.
 
+### Reference images
+
+These show the feel, not the exact screens. Match their density, hairlines, square corners and type, not their content or colours.
+
+| Factory: the canvas, hairlines and mono labels | |
+|---|---|
+| ![Factory home](images/design/factory-home.jpg) | ![Factory docs](images/design/factory-docs.jpg) |
+| ![Factory pricing](images/design/factory-pricing.jpg) | ![shadcn square preset](images/design/shadcn-square-preset.jpg) |
+| Factory pricing: square cards and buttons | shadcn's square preset: the components we start from |
+
+| Oxide console: list, detail and form screens in the same style | | |
+|---|---|---|
+| ![Oxide list](images/design/oxide-console-list.jpg) | ![Oxide detail](images/design/oxide-console-detail.jpg) | ![Oxide form](images/design/oxide-console-form.jpg) |
+
 ## ✅ Principles
 
 - **Square by default.** `--radius` is `0`. Nothing is rounded except avatars and the focus ring's own geometry.
 - **Lines, not shadows.** Structure comes from 1px hairlines: around panels, between table rows, between label and value. Only floating layers (menus, dialogs, toasts) get a faint shadow, so they read as above the page.
 - **Type carries the hierarchy.** A sans for content, a mono in small uppercase for labels, metadata, ticket numbers and buttons. Size and weight do the work that colour does elsewhere.
-- **One accent, used sparingly.** A warm orange marks focus, the current selection and the one action that matters on a screen. Everything else is neutral.
-- **One gradient per screen, at most.** A faint warm glow behind the sign-in panel or a page header, never behind data. If you notice it first, it is too strong.
+- **Red is identity, never state.** A brand red marks the Helpdesk wordmark, the underline under the active navigation item, the hairline under the top bar and the sign-in glow. It never colours a button, a focus ring or a status, because red already means error, destructive and Urgent. If it still reads as an error in use, it changes to blue.
+- **One gradient per screen, at most.** A faint red glow behind the sign-in panel or a page header, never behind data. If you notice it first, it is too strong.
 - **Status at a glance.** Status and priority use small square badges with a tinted fill and a 1px border, so an agent can scan a queue without reading every row.
 
 **Never:** rounded cards or buttons, drop shadows on cards, more than one gradient on a screen, large coloured backgrounds, raw colour values in components, emoji in the UI.
@@ -34,7 +48,8 @@ Tokens follow shadcn's variable names and live in one theme file in the web app.
 | `--border` | light grey hairline | white at about 10% | Layout lines, table rows, panel frames |
 | `--input` | grey dark enough for 3:1 against the page | white at about 25% | Form field borders |
 | `--primary` | near-black | near-white | Primary buttons |
-| `--accent-warm` | warm orange | the same orange, slightly brighter | Focus ring, selection, the one key action |
+| `--brand` | a strong red | the same red, slightly brighter | Wordmark, active navigation underline, top bar hairline, sign-in glow |
+| `--ring` | near-black | near-white | Focus ring, 2px with an offset |
 | `--radius` | `0` | `0` | Every corner |
 
 > [!IMPORTANT]
@@ -49,7 +64,7 @@ Tokens follow shadcn's variable names and live in one theme file in the web app.
 | `RESOLVED` | green | `HIGH` | orange |
 | `CLOSED` | neutral | `URGENT` | red |
 
-**The gradient** is one token, `--glow`: a radial gradient from the warm accent at about 8% opacity to transparent, a little stronger in dark mode.
+**The gradient** is one token, `--glow`: a radial gradient from the brand red at about 6% opacity to transparent, a little stronger in dark mode.
 
 ## 🔤 Typography
 
@@ -61,7 +76,7 @@ Tokens follow shadcn's variable names and live in one theme file in the web app.
 ## 🧩 Components
 
 - **Buttons:** primary is solid near-black with mono uppercase text, and a trailing arrow for forward actions ("Create ticket →"). Secondary is a hairline outline. Destructive actions do not exist in this app yet.
-- **Inputs and selects:** square, `--input` border, accent focus ring. Labels sit above the field in mono uppercase.
+- **Inputs and selects:** square, `--input` border, neutral focus ring. Labels sit above the field in mono uppercase.
 - **Table:** full width inside a hairline frame. Mono uppercase header, 44px rows, hairline row separators, muted background on hover. The whole row links to the ticket.
 - **Badges:** square, tinted fill, 1px border, mono uppercase. One component for status and priority, coloured from the tables above.
 - **History timeline:** a vertical hairline with square 8px markers coloured by status. Each entry shows the change, the actor, a mono timestamp and the time spent in the previous status.
@@ -73,6 +88,7 @@ Tokens follow shadcn's variable names and live in one theme file in the web app.
 - **Ticket list:** a filter bar (status, category, priority, sort) above the table, with numbered pagination below it (previous, page numbers, next) and a count such as "Page 1 of 3 · 60 tickets". Filters, sort and page live in the URL.
 - **Ticket detail:** two columns. On the left, the title, description and history timeline. On the right, a metadata panel of label and value rows separated by hairlines: status, priority, category, reporter, assignee, created, updated. Status actions sit at the top of the panel.
 - **Create ticket:** a single column form inside a hairline frame, with the field limits shown as counters.
+- **On a phone:** the table becomes a stacked list showing number, title, status and priority; the detail columns stack with the metadata panel on top; filters open in a sheet; every touch target is at least 44px.
 
 <details>
 <summary>Wireframes</summary>
