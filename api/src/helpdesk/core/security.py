@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
-from typing import Annotated, Final
+from typing import Annotated, Final, TypeGuard
 
 import jwt
 from fastapi import Depends, Request, Response
@@ -134,7 +134,7 @@ SupportAgent = Annotated[Principal, Depends(require_support)]
 
 
 def _parse_user_id(raw_subject: object) -> int:
-    if not isinstance(raw_subject, str) or not raw_subject.isdigit():
+    if not _is_numeric_text(raw_subject):
         raise NotAuthenticatedError("Invalid session claims")
 
     user_id = int(raw_subject)
@@ -142,6 +142,10 @@ def _parse_user_id(raw_subject: object) -> int:
         raise NotAuthenticatedError("Invalid session claims")
 
     return user_id
+
+
+def _is_numeric_text(value: object) -> TypeGuard[str]:
+    return isinstance(value, str) and value.isdigit()
 
 
 def _parse_role(raw_role: object) -> Role:

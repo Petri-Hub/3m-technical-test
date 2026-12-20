@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 from http import HTTPStatus
-from typing import Any, ClassVar, Final
+from typing import Any, ClassVar, Final, TypeGuard
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -248,7 +248,7 @@ def _rewrite_validation_response(status_code: str, response: dict[str, Any]) -> 
 
 def _move_problem_details_media_type(response: dict[str, Any]) -> None:
     content = response.get("content")
-    if not isinstance(content, dict) or "application/json" not in content:
+    if not _has_json_content(content):
         return
 
     ref = content["application/json"].get("schema", {}).get("$ref")
@@ -259,6 +259,10 @@ def _move_problem_details_media_type(response: dict[str, Any]) -> None:
         return
 
     content[PROBLEM_MEDIA_TYPE] = content.pop("application/json")
+
+
+def _has_json_content(content: object) -> TypeGuard[dict[str, Any]]:
+    return isinstance(content, dict) and "application/json" in content
 
 
 def _register_validation_schemas(schema: dict[str, Any]) -> None:
@@ -285,7 +289,7 @@ def _to_field_error(raw_error: object) -> FieldError:
 
 
 def _format_location(location: object) -> str:
-    if not isinstance(location, Sequence) or isinstance(location, (str, bytes)):
+    if not _is_location_path(location):
         return ""
 
     parts = [str(part) for part in location]
@@ -293,6 +297,10 @@ def _format_location(location: object) -> str:
         parts = parts[1:]
 
     return ".".join(parts)
+
+
+def _is_location_path(location: object) -> TypeGuard[Sequence[object]]:
+    return isinstance(location, Sequence) and not isinstance(location, (str, bytes))
 
 
 def _http_problem_metadata(status_code: int) -> tuple[str, str]:
