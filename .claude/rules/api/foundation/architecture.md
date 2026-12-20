@@ -17,7 +17,8 @@ paths:
 |------|-----------|
 | **Slice by feature** | Put each feature's code in `helpdesk/features/<feature>/` and shared infrastructure in `helpdesk/core/` — grouping by layer instead spreads one feature across the whole tree and makes parallel work collide |
 | **Write inside `write_transaction`** | Wrap every change to the database in `async with write_transaction(session):` — it takes the database's write lock at the start, so two people changing the same ticket queue up instead of one crashing halfway through |
-| **Raise a `DomainError` subclass** | Signal a business failure by raising a `DomainError` subclass, which `core/errors.py` turns into Problem Details — hand-built error responses drift from the error format the web client is generated from |
+| **Wire the app only in `main.py`** | Register every middleware, exception handler, OpenAPI hook, router and instrumentation inside `create_app()`, each as a named step such as `_answer_errors_with_problem_details(app)`; `core` and feature modules expose the functions and never receive the `FastAPI` app — registration scattered across modules hides how the app is assembled and mixes wiring with the code being wired |
+| **Raise a `DomainError` subclass** | Signal a business failure by raising a `DomainError` subclass, which the handlers in `core/problem_details.py` turn into Problem Details — hand-built error responses drift from the error format the web client is generated from |
 | **Export the contract after API changes** | Run `make openapi` and commit `contract/openapi.json` whenever a route or schema changes — `make check` fails while the committed contract and the code disagree |
 | **Expose routes through a module-level router** | Declare routes on an `APIRouter` at module level and include it in `create_app()` — routes defined inside functions are hidden from readers and from tools that scan modules |
 
@@ -44,10 +45,10 @@ paths:
 ### ✅ Correct
 
 ```python
-health_router = APIRouter()
+router = APIRouter(tags=["health"])
 
 
-@health_router.get("/health", operation_id="health", response_model=HealthStatus)
+@router.get("/health", operation_id="health", response_model=HealthStatus)
 async def health(session: Annotated[AsyncSession, Depends(get_session)]) -> HealthStatus:
     try:
         await session.execute(text("SELECT 1"))

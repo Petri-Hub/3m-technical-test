@@ -32,13 +32,14 @@ api/
 ├── alembic.ini
 ├── migrations/                 # Alembic, in batch mode for SQLite
 ├── src/helpdesk/
-│   ├── main.py                 # create_app(): middleware, routers, error handlers
+│   ├── main.py                 # create_app(): the one place the app is wired: CORS, error handlers, OpenAPI, routers, tracing
 │   ├── seed.py                 # deterministic seed data, only into an empty database
 │   ├── core/
 │   │   ├── settings.py         # every setting, read from the environment
 │   │   ├── database.py         # engine, pragmas, session dependency, write_transaction()
 │   │   ├── security.py         # Principal, session tokens, current_principal, require_support
-│   │   ├── errors.py           # the DomainError family and the Problem Details handler
+│   │   ├── errors.py           # the DomainError family, nothing else
+│   │   ├── problem_details.py  # Problem Details models, the error-to-response functions and the OpenAPI rewrite
 │   │   ├── live_updates.py     # the in-memory broker behind the live stream
 │   │   └── telemetry.py        # OpenTelemetry setup
 │   └── features/
@@ -264,7 +265,7 @@ class VersionConflictError(DomainError):
         return {"current": self.current.model_dump(mode="json")}
 
 
-async def problem_details(request: Request, error: DomainError) -> JSONResponse:
+async def respond_to_domain_error(request: Request, error: DomainError) -> JSONResponse:
     return JSONResponse(
         {"type": error.problem, "title": error.title, "status": error.status, **error.extensions()},
         status_code=error.status,

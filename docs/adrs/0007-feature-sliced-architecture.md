@@ -16,7 +16,7 @@ Much of the codebase is implemented by parallel coding agents and judged for cle
 
 ```text
 api/src/helpdesk/
-  main.py              app factory: middleware, routers, error handlers
+  main.py              app factory: the only place the app is wired
   core/                config, database, security, errors, telemetry, event broker
   features/
     auth/              router.py  service.py  repository.py  schemas.py  models.py
