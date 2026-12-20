@@ -7,13 +7,11 @@ from helpdesk.core.database import DatabaseSession, utc_now, write_transaction
 from helpdesk.core.errors import DomainError, ForbiddenError, TicketNotEditableError
 from helpdesk.core.live_updates import AppLiveUpdates, LiveUpdates, TicketChanged
 from helpdesk.core.security import Principal, Role
-from helpdesk.features.auth.models import User
 from helpdesk.features.tickets import workflow
-from helpdesk.features.tickets.models import Ticket, TicketEvent, TicketStatus
+from helpdesk.features.tickets.models import Ticket, TicketStatus
 from helpdesk.features.tickets.repository import TicketRepository
 from helpdesk.features.tickets.schemas import (
     NewTicket,
-    PersonRef,
     TicketDetail,
     TicketEdit,
     TicketEventView,
@@ -62,7 +60,9 @@ class TicketService:
         tickets, total = await self._tickets.list_page(query, reporter_id)
 
         return TicketPage(
-            items=[_to_ticket_summary(ticket) for ticket in tickets],
+            items=[
+                TicketSummary.model_validate(ticket, from_attributes=True) for ticket in tickets
+            ],
             total=total,
             page=query.page,
             page_size=query.page_size,
@@ -206,48 +206,16 @@ def _next_assignee(
     return move.assignee_after(ticket, actor_id)
 
 
-def _to_ticket_summary(ticket: Ticket) -> TicketSummary:
-    return TicketSummary(
-        id=ticket.id,
-        title=ticket.title,
-        category=ticket.category,
-        priority=ticket.priority,
-        status=ticket.status,
-        reporter=_to_person_ref(ticket.reporter),
-        assignee=_to_person_ref(ticket.assignee) if ticket.assignee is not None else None,
-        version=ticket.version,
-        created_at=ticket.created_at,
-        updated_at=ticket.updated_at,
-    )
-
-
 def _to_ticket_detail(ticket: Ticket) -> TicketDetail:
-    return TicketDetail(
-        id=ticket.id,
-        title=ticket.title,
-        description=ticket.description,
-        category=ticket.category,
-        priority=ticket.priority,
-        status=ticket.status,
-        reporter=_to_person_ref(ticket.reporter),
-        assignee=_to_person_ref(ticket.assignee) if ticket.assignee is not None else None,
-        version=ticket.version,
-        created_at=ticket.created_at,
-        updated_at=ticket.updated_at,
-        history=[_to_event_view(event) for event in ticket.events],
+    summary = TicketSummary.model_validate(ticket, from_attributes=True)
+    history = [
+        TicketEventView.model_validate(event, from_attributes=True) for event in ticket.events
+    ]
+
+    return TicketDetail.model_validate(
+        {
+            **summary.model_dump(),
+            "description": ticket.description,
+            "history": history,
+        }
     )
-
-
-def _to_event_view(event: TicketEvent) -> TicketEventView:
-    return TicketEventView(
-        id=event.id,
-        type=event.type,
-        from_status=event.from_status,
-        to_status=event.to_status,
-        actor=_to_person_ref(event.actor),
-        occurred_at=event.occurred_at,
-    )
-
-
-def _to_person_ref(user: User) -> PersonRef:
-    return PersonRef(id=user.id, name=user.name)
