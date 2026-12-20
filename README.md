@@ -65,6 +65,15 @@ Written to be maintained for months by people who weren't here: every decision i
 
 A request goes through the router, which speaks HTTP only, then the service, which applies the rules inside one transaction, then the repository, which runs the queries. Failures are raised as exceptions and come back to the browser as Problem Details (RFC 9457).
 
+```mermaid
+flowchart LR
+    Browser --> Router["Router<br/>HTTP only"]
+    Router --> Service["Service<br/>rules and transactions"]
+    Service --> Repository["Repository<br/>queries"]
+    Repository --> Models["Models<br/>tables"]
+    Models --> SQLite[("SQLite")]
+```
+
 ```text
 api/
 ├── src/helpdesk/
