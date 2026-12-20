@@ -5,3 +5,5 @@
 
 contract/openapi.json linguist-generated=true
 web/src/api/** linguist-generated=true
+**/pnpm-lock.yaml linguist-generated=true
+**/uv.lock linguist-generated=true
