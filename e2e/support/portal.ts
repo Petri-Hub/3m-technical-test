@@ -34,7 +34,7 @@ export interface QueueEntry {
   readonly reporter: string
 }
 
-const DEMO_BUTTON_LABELS: Record<DemoRole, RegExp> = {
+export const DEMO_BUTTON_LABELS: Record<DemoRole, RegExp> = {
   employee: /Continue as employee/,
   support: /Continue as support agent/,
 }
