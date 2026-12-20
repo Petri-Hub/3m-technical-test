@@ -83,12 +83,12 @@ End-to-end tests live in `e2e/` and run Chromium against the Docker Compose stac
 <details>
 <summary>How Schemathesis schema fuzzing works (🟡 Bonus)</summary>
 
-Schemathesis reads `contract/openapi.json`, generates hundreds of valid, boundary and invalid requests per endpoint, and asserts four invariants:
+Run the fuzz suite locally with `make fuzz` (`uv run pytest tests/fuzz` inside `api/`). It stays out of `make check` because property-based fuzzing is slower than unit and integration tests, and runs as a dedicated `fuzz` job on pull requests in CI.
 
-- **No server crashes.** No response returns a `5xx` status code.
-- **Documented status codes.** Every returned status code is declared in the OpenAPI document.
-- **Schema conformance.** Every response body matches its declared JSON schema, including `422` Problem Details responses.
-- **Accurate media types.** Every `Content-Type` header matches the contract.
+- **In-process ASGI target.** `api/tests/fuzz/test_contract_fuzz.py` builds the FastAPI application with `create_app()` against a fresh migrated and seeded SQLite file, loads the schema through `schemathesis.openapi.from_asgi("/openapi.json", app)`, and verifies that it matches `contract/openapi.json` verbatim before generating requests.
+- **Role coverage and security headers.** Every fuzzed operation runs twice: once authenticated with a seeded support-agent session cookie and once with a seeded employee session cookie via Schemathesis's `AuthProvider`, always sending the configured `Origin` header required on mutations. The fuzz fixture injects a high-ceiling `RateLimiter` on `app.state.rate_limiter` so auth endpoints can be fuzzed without weakening the real five-attempts-per-minute limit.
+- **SSE stream excluded.** `GET /api/v1/events` is excluded because it is a long-lived Server-Sent Events stream that stays open until the client disconnects, the queue overflows or the session token expires, rather than a bounded request-response operation; SSE behavior is verified by the live-updates integration tests instead.
+- **Enforced invariants.** Schemathesis asserts no `5xx` server errors, documented status codes only, response schema conformance (including `422` Problem Details), documented `Content-Type` media types, negative-input rejection and authentication enforcement (`ignored_auth`). `positive_data_acceptance` is excluded because Pydantic enforces server-side rules beyond JSON Schema (`email-validator` rejecting reserved `.test` domains, whitespace trimming before length checks and `TicketEdit` requiring at least one editable field).
 
 When a check fails, Schemathesis shrinks the failing input to the smallest counterexample and prints a reproducible `curl` command. Because the frontend's TypeScript client is generated directly from `contract/openapi.json`, catching contract mismatches automatically protects both sides of the boundary. Reference: [Schemathesis documentation](https://schemathesis.readthedocs.io).
 
