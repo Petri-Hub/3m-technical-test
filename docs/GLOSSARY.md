@@ -20,11 +20,12 @@
 | **`RESOLVED`** | Ticket whose issue the support team believes is fixed, pending closure or reopening. Brief: *Resolvido*. | [REQUIREMENTS.md](REQUIREMENTS.md), [Workflow and history](adrs/0003-ticket-workflow-and-history.md) |
 | **`CLOSED`** | Terminal status. A closed ticket cannot transition again; recurring issues get a new ticket. Brief: *Fechado*. | [REQUIREMENTS.md](REQUIREMENTS.md), [Workflow and history](adrs/0003-ticket-workflow-and-history.md) |
 | **Transition** | An allowed move from one status to another, validated against the workflow table and executed by a support agent. | [Workflow and history](adrs/0003-ticket-workflow-and-history.md) |
+| **Edit** | An update by the reporter to an `OPEN` ticket's title, description, category or priority, guarded by its optimistic-lock `version` and recorded as an `EDITED` history event. | [Workflow and history](adrs/0003-ticket-workflow-and-history.md), [API.md](API.md) |
 | **Reopen** | The `RESOLVED` → `IN_PROGRESS` transition used when a fix did not hold. Preserves the existing assignee. | [Workflow and history](adrs/0003-ticket-workflow-and-history.md) |
 | **Workflow** | The fixed directed graph of allowed transitions (`OPEN → IN_PROGRESS → RESOLVED → CLOSED` plus `RESOLVED → IN_PROGRESS`) defined in one backend module. | [Workflow and history](adrs/0003-ticket-workflow-and-history.md) |
 | **Category** | Fixed classification of a ticket: `IT` (*TI*), `FACILITIES` (*Instalações*), `HR` (*RH*) and `OTHER` (our addition). Brief: *categoria*. | [REQUIREMENTS.md](REQUIREMENTS.md) |
 | **Priority** | Ordinal urgency level stored as integer rank and exposed by name: `LOW` (*Baixa*, 1), `MEDIUM` (*Média*, 2), `HIGH` (*Alta*, 3), `URGENT` (*Urgente*, 4). Brief: *prioridade*. | [REQUIREMENTS.md](REQUIREMENTS.md), [Ids and pagination](adrs/0005-identifiers-and-pagination.md) |
-| **History / ticket event** | Append-only row in `ticket_events` (`CREATED` or `STATUS_CHANGED`) recording previous status, new status, actor and UTC timestamp. Brief: *histórico de status*. | [Workflow and history](adrs/0003-ticket-workflow-and-history.md), [DATA.md](DATA.md) |
+| **History / ticket event** | Append-only row in `ticket_events` (`CREATED`, `STATUS_CHANGED` or `EDITED`) recording previous status, new status, actor and UTC timestamp. Brief: *histórico de status*. | [Workflow and history](adrs/0003-ticket-workflow-and-history.md), [DATA.md](DATA.md) |
 | **Time in status** | Duration a ticket spent in each status, computed from the timestamps of consecutive rows in `ticket_events`. | [Workflow and history](adrs/0003-ticket-workflow-and-history.md) |
 
 ## 🧱 Technical terms

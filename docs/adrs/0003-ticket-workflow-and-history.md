@@ -4,7 +4,7 @@
 
 ## 🎯 In short
 
-> Allowed ticket status transitions live in a single transition table covering `OPEN → IN_PROGRESS → RESOLVED → CLOSED` plus reopen (`RESOLVED → IN_PROGRESS`). Only `OPEN → IN_PROGRESS` claims and assigns the ticket, while an append-only `ticket_events` table records `CREATED` and `STATUS_CHANGED` events in the same transaction as every state change.
+> Allowed ticket status transitions live in a single transition table covering `OPEN → IN_PROGRESS → RESOLVED → CLOSED` plus reopen (`RESOLVED → IN_PROGRESS`). Only `OPEN → IN_PROGRESS` claims and assigns the ticket, reporters may edit their own `OPEN` tickets until they are claimed, and an append-only `ticket_events` table records `CREATED`, `STATUS_CHANGED` and `EDITED` events in the same transaction as every change.
 
 ## 🧭 Context
 
@@ -32,8 +32,9 @@ stateDiagram-v2
 | `RESOLVED` | `IN_PROGRESS` | Reopen: any support agent resumes work; existing `assignee` stays unchanged |
 
 - **Creation and role permissions.** Both `EMPLOYEE` and `SUPPORT` users may create tickets, and the creator becomes the `reporter`. Any `SUPPORT` user may execute any allowed transition. `CLOSED` is final; a recurring issue gets a new ticket.
+- **Editing.** The reporter may edit their own ticket's title, description, category and priority while it is `OPEN`, using the same optimistic-lock `version` check as transitions. Once claimed, the ticket can no longer be edited. Each edit appends an `EDITED` event with both `from_status` and `to_status` set to `OPEN`.
 - **Assignment semantics.** Only `OPEN → IN_PROGRESS` sets `assignee_id` to the acting agent. Reopening from `RESOLVED` to `IN_PROGRESS` preserves the existing `assignee_id`.
-- **Append-only `ticket_events` log.** Records `ticket_id`, `type` (`CREATED` or `STATUS_CHANGED`), `from_status` (`null` on `CREATED`), `to_status`, `actor_id` and `occurred_at` in UTC. Events are written in the same transaction as the `tickets` mutation and are never updated or deleted. The `tickets` row remains the source of truth for current state.
+- **Append-only `ticket_events` log.** Records `ticket_id`, `type` (`CREATED`, `STATUS_CHANGED` or `EDITED`), `from_status` (`null` on `CREATED`, `OPEN` on `EDITED`), `to_status`, `actor_id` and `occurred_at` in UTC. Events are written in the same transaction as the `tickets` mutation and are never updated or deleted. The `tickets` row remains the source of truth for current state.
 
 ## ⚖️ Consequences
 

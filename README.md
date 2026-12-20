@@ -16,9 +16,14 @@
 
 ## Showcase
 
-<!-- To add the video: drag the .mp4 into this file in GitHub's web editor. GitHub uploads it and inserts a user-attachments link that plays inline. -->
+https://github.com/user-attachments/assets/d604a3ad-191d-4f56-8bdd-c73c9b56601d
 
-<p align="center"><i>🎬 A short walkthrough lands here once the app runs: an employee opens a ticket, two agents race to claim it, and every open screen updates live.</i></p>
+<p align="center"><i>A 40-second walkthrough: an employee filters the queue and opens a ticket, then a support agent claims and resolves it.</i></p>
+
+| Ticket queue | Ticket detail |
+|---|---|
+| <img src="docs/images/showcase/ticket-list.png" width="100%" alt="The ticket queue: a filter bar, a hairline table with status and priority badges, and numbered pagination" /> | <img src="docs/images/showcase/ticket-detail.png" width="100%" alt="A ticket's page: title, description and history timeline on the left, the Resolve action and the ticket's details on the right" /> |
+| <img src="docs/images/showcase/ticket-list-phone.png" width="100%" alt="The ticket queue on a phone as a stacked list" /> | <img src="docs/images/showcase/ticket-detail-phone.png" width="100%" alt="A ticket's page on a phone, with the actions and details on top" /> |
 
 ## Direction
 
@@ -49,7 +54,7 @@ Written to be maintained for months by people who weren't here: every decision i
   <img src="docs/images/architecture.svg" width="100%" alt="Employees and support agents use the web app, a static React site on GitHub Pages. It calls the FastAPI service over REST with a session cookie, and FastAPI streams live changes back over SSE. FastAPI handles auth, tickets and the workflow inside the API host's one container, reads and writes one SQLite file on a persistent volume, and can send traces to an optional OpenTelemetry collector." />
 </p>
 
-**The web app is a static React app, and everything else happens in the API.** The browser loads the app from GitHub Pages and calls a REST API built with FastAPI. The API checks who is asking, applies the workflow rules and keeps every user, ticket and history entry in one SQLite file.
+**The web app is a static React app, and everything else happens in the API.** The browser loads the app as static files and calls a REST API built with FastAPI. The API checks who is asking, applies the workflow rules and keeps every user, ticket and history entry in one SQLite file.
 
 **Everyone works on the same live queue.** When a ticket changes, the API tells every open screen over a live stream, and each one reloads what it shows. If two agents claim the same ticket at once, the first one wins and the second is told who took it, so nobody works a ticket twice.
 
@@ -75,6 +80,7 @@ The brief leaves some product questions open. [REQUIREMENTS.md](docs/REQUIREMENT
 - **There are accounts, though the brief doesn't ask for them,** because the two roles have different powers and the history must say who did what. A demo mode signs in with one click.
 - **Employees see only their own tickets.** Support agents see all tickets, and only they change status. Sign-up creates employees; support accounts come from the seed data.
 - **The workflow moves forward, and a resolved ticket can reopen.** Claiming a ticket makes the agent its assignee, and a closed ticket is final.
+- **Reporters can edit their own tickets while they are Open.** Once a support agent claims a ticket, its details are locked, and every edit is recorded in the ticket's history.
 - **Priority sorts by urgency, Urgent first,** not alphabetically. Categories are IT, Facilities, HR and Other.
 - **The workload is small:** tens to a few hundred people and at most a few hundred tickets a week.
 
@@ -108,11 +114,9 @@ The brief leaves some product questions open. [REQUIREMENTS.md](docs/REQUIREMENT
 | <img src="https://playwright.dev/img/playwright-logo.svg" width="20" height="20" alt="" /> | Playwright | Browser tests against the full stack |
 | <img src="https://cdn.simpleicons.org/opentelemetry/F5A800" width="20" height="20" alt="" /> | OpenTelemetry | Traces for requests and queries, and logs that carry the trace id |
 | <img src="https://cdn.simpleicons.org/docker" width="20" height="20" alt="" /> | Docker | The API image and the local stack |
-| <img src="https://cdn.simpleicons.org/githubactions" width="20" height="20" alt="" /> | GitHub Actions | The checks on every pull request, and both deploys |
+| <img src="https://cdn.simpleicons.org/githubactions" width="20" height="20" alt="" /> | GitHub Actions | The checks on every pull request, the API image and the web build |
 
 ## What's inside
-
-The layout the code is landing in:
 
 ```text
 .
@@ -120,10 +124,19 @@ The layout the code is landing in:
 ├── web/             # the React app and its tests
 ├── contract/        # the OpenAPI document both apps are built against
 ├── e2e/             # browser tests for the whole stack
-├── infra/           # deploy config for the API host
 ├── docs/            # requirements, architecture, decisions and specs
 └── AGENTS.md        # the rules every coding agent follows here
 ```
+
+## Run it locally
+
+You need Docker. `make dev` builds and starts the whole stack in demo mode with about 60 seeded tickets: the web app on [localhost:5173](http://localhost:5173) and the API on [localhost:8000](http://localhost:8000/docs). Pick a demo account on the sign-in page to enter as an employee or a support agent in one click.
+
+| Command | What it does | Needs |
+|---|---|---|
+| `make dev` | Runs the web app and the API in Docker Compose, with demo mode and seed data | Docker |
+| `make check` | Runs every gate except the browser tests: format, lint, types, import boundaries, contract drift, and the API and web tests | uv and pnpm |
+| `make e2e` | Runs the Playwright tests against a fresh Compose stack, then tears it down | Docker and pnpm |
 
 ## With more time
 

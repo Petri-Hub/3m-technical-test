@@ -32,19 +32,23 @@ api/
 ├── alembic.ini
 ├── migrations/                 # Alembic, in batch mode for SQLite
 ├── src/helpdesk/
-│   ├── main.py                 # create_app(): middleware, routers, error handlers
+│   ├── main.py                 # create_app(): the one place the app is wired: CORS, error handlers, OpenAPI, routers, tracing
 │   ├── seed.py                 # deterministic seed data, only into an empty database
 │   ├── core/
 │   │   ├── settings.py         # every setting, read from the environment
-│   │   ├── database.py         # engine, pragmas, session dependency, write_transaction()
-│   │   ├── security.py         # Principal, session tokens, current_principal, require_support
-│   │   ├── errors.py           # the DomainError family and the Problem Details handler
+│   │   ├── database.py         # engine, pragmas, write_transaction()
+│   │   ├── security.py         # Principal, session tokens and cookies, nothing injected
+│   │   ├── dependencies.py     # every shared FastAPI dependency: settings, session, principal, support agent, Origin check
+│   │   ├── errors.py           # DomainError and the generic errors (not found, forbidden, rate limited)
+│   │   ├── problem_details.py  # Problem Details models, the error-to-response functions and the OpenAPI rewrite
 │   │   ├── live_updates.py     # the in-memory broker behind the live stream
 │   │   └── telemetry.py        # OpenTelemetry setup
 │   └── features/
 │       ├── auth/
 │       │   ├── router.py       # /auth/register, /login, /logout, /me, /demo-sign-in
 │       │   ├── service.py      # registration, sign-in, demo sign-in
+│       │   ├── dependencies.py # the service provider and the sign-in rate limits
+│       │   ├── errors.py       # EmailTakenError
 │       │   ├── repository.py   # user queries
 │       │   ├── schemas.py      # request and response models
 │       │   ├── models.py       # User
@@ -52,6 +56,8 @@ api/
 │       └── tickets/
 │           ├── router.py       # /tickets, /tickets/{id}, /tickets/{id}/transitions, /events
 │           ├── service.py      # create, list, detail, transition
+│           ├── dependencies.py # the service provider
+│           ├── errors.py       # version conflict, not editable, invalid transition
 │           ├── repository.py   # ticket and history queries
 │           ├── schemas.py
 │           ├── models.py       # Ticket, TicketEvent
@@ -168,7 +174,7 @@ class TicketService:
         ticket = await self._tickets.find(ticket_id)
 
         if ticket is None:
-            raise TicketNotFound(ticket_id)
+            raise TicketNotFoundError(ticket_id)
 
         return ticket
 
@@ -177,7 +183,7 @@ class TicketService:
         applied = await self._tickets.apply_move(ticket.id, expected_version, move.to_status, assignee_id)
 
         if not applied:
-            raise VersionConflict(await self._tickets.detail(ticket.id))
+            raise VersionConflictError(await self._tickets.detail(ticket.id))
 ```
 
 `write_transaction()` opens the transaction with `BEGIN IMMEDIATE`, so two claims queue up instead of one failing with a database error.
@@ -231,7 +237,7 @@ def move(current: TicketStatus, target: TicketStatus) -> Move:
         if candidate.from_status == current and candidate.to_status == target:
             return candidate
 
-    raise InvalidTransition(current, target)
+    raise InvalidTransitionError(current, target)
 ```
 
 ### Errors raised once, mapped once
@@ -239,22 +245,22 @@ def move(current: TicketStatus, target: TicketStatus) -> Move:
 ```python
 class DomainError(Exception):
     status: ClassVar[int]
-    problem_type: ClassVar[str]
+    problem: ClassVar[str]
     title: ClassVar[str]
 
     def extensions(self) -> dict[str, object]:
         return {}
 
 
-class TicketNotFound(DomainError):
+class TicketNotFoundError(DomainError):
     status = 404
-    problem_type = "/problems/not-found"
+    problem = "/problems/not-found"
     title = "Ticket not found"
 
 
-class VersionConflict(DomainError):
+class VersionConflictError(DomainError):
     status = 409
-    problem_type = "/problems/version-conflict"
+    problem = "/problems/version-conflict"
     title = "Someone changed this ticket first"
 
     def __init__(self, current: TicketDetail) -> None:
@@ -264,9 +270,9 @@ class VersionConflict(DomainError):
         return {"current": self.current.model_dump(mode="json")}
 
 
-async def problem_details(request: Request, error: DomainError) -> JSONResponse:
+async def respond_to_domain_error(request: Request, error: DomainError) -> JSONResponse:
     return JSONResponse(
-        {"type": error.problem_type, "title": error.title, "status": error.status, **error.extensions()},
+        {"type": error.problem, "title": error.title, "status": error.status, **error.extensions()},
         status_code=error.status,
         media_type="application/problem+json",
     )
@@ -279,13 +285,13 @@ async def current_principal(
     session_token: Annotated[str | None, Cookie(alias="helpdesk_session")] = None,
 ) -> Principal:
     if session_token is None:
-        raise NotAuthenticated()
+        raise NotAuthenticatedError()
     return decode_session(session_token)
 
 
 async def require_support(principal: Annotated[Principal, Depends(current_principal)]) -> Principal:
     if principal.role is not Role.SUPPORT:
-        raise Forbidden()
+        raise ForbiddenError()
     return principal
 ```
 

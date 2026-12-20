@@ -1,0 +1,96 @@
+import { RouterProvider, createMemoryHistory } from "@tanstack/react-router"
+import { render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { describe, expect, it } from "vitest"
+import { AppProviders, createQueryClient } from "./providers"
+import { createAppRouter } from "./router"
+
+describe("Helpdesk shell", () => {
+  it("shows the wordmark and primary navigation", async () => {
+    renderApp("/tickets")
+
+    const header = await screen.findByRole("banner")
+    expect(
+      within(header).getByRole("link", { name: "Helpdesk" }),
+    ).toBeInTheDocument()
+
+    const primaryNav = within(header).getByRole("navigation", {
+      name: "Primary navigation",
+    })
+    expect(
+      within(primaryNav).getByRole("link", { name: "Tickets" }),
+    ).toBeInTheDocument()
+  })
+
+  it("switches to dark mode from the theme toggle and remembers it", async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderApp("/tickets")
+
+    const themeButton = await screen.findByRole("button", { name: "Theme" })
+    await user.click(themeButton)
+
+    const darkOption = await screen.findByRole("menuitemradio", {
+      name: "Dark",
+    })
+    await user.click(darkOption)
+
+    expect(document.documentElement.classList.contains("dark")).toBe(true)
+    expect(window.localStorage.getItem("helpdesk-theme")).toBe("dark")
+
+    unmount()
+    document.documentElement.classList.remove("dark")
+
+    renderApp("/tickets")
+    await screen.findByRole("heading", { name: "Tickets" })
+
+    expect(document.documentElement.classList.contains("dark")).toBe(true)
+  })
+
+  it("opens the mobile menu sheet and displays navigation links", async () => {
+    const user = userEvent.setup()
+    renderApp("/tickets")
+
+    const menuButton = await screen.findByRole("button", { name: "Open menu" })
+    await user.click(menuButton)
+
+    const dialog = await screen.findByRole("dialog")
+    const mobileNav = within(dialog).getByRole("navigation", {
+      name: "Mobile navigation",
+    })
+    expect(
+      within(mobileNav).getByRole("link", { name: "Tickets" }),
+    ).toBeInTheDocument()
+  })
+
+  it("redirects the root path to the tickets page", async () => {
+    renderApp("/")
+
+    expect(
+      await screen.findByRole("heading", { name: "Tickets" }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /New ticket/ })).toBeInTheDocument()
+  })
+
+  it("shows the not-found page for an unknown path", async () => {
+    renderApp("/does-not-exist")
+
+    expect(
+      await screen.findByRole("heading", { name: "Page not found" }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: /Back to tickets/ }),
+    ).toBeInTheDocument()
+  })
+})
+
+function renderApp(initialPath = "/tickets") {
+  const history = createMemoryHistory({ initialEntries: [initialPath] })
+  const router = createAppRouter(history)
+  const queryClient = createQueryClient()
+
+  return render(
+    <AppProviders queryClient={queryClient}>
+      <RouterProvider router={router} />
+    </AppProviders>,
+  )
+}

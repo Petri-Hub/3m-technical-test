@@ -27,13 +27,12 @@ api/        The FastAPI app and its tests
 web/        The React app and its tests
 contract/   The OpenAPI document both apps are built against
 e2e/        Browser tests for the whole stack
-infra/      Deploy config for the API host
 docs/       Requirements, architecture, decisions and specs
 ```
 
 ## Commands
 
-These targets arrive with the API and web skeletons. Until then, this list is the contract they implement.
+The root `Makefile` defines these targets. GitHub Actions runs `make check-api` and `make check-web` in parallel on every pull request and push to `main`, and runs `make e2e` on pull requests.
 
 | Command | What it does |
 |---|---|
@@ -42,7 +41,7 @@ These targets arrive with the API and web skeletons. Until then, this list is th
 | `make test` | Runs the API and web tests only |
 | `make openapi` | Exports `contract/openapi.json` and regenerates the web client |
 | `make seed` | Loads the seed data into an empty database |
-| `make e2e` | Runs the Playwright tests against the Compose stack |
+| `make e2e` | Starts Docker Compose on a fresh database volume, waits for API and web readiness, runs Playwright tests in `e2e/` and tears the stack down |
 
 ## Code style
 
@@ -52,6 +51,8 @@ These rules hold in both stacks.
 - **Almost no comments.** Comment only a why the code cannot show, such as a workaround or a spec quirk. Never restate the code, never leave commented-out code.
 - **Small functions, one level of abstraction each.** Return early instead of nesting. A function reads top to bottom like a paragraph.
 - **Each step gets its own paragraph.** Separate the steps of a function with a blank line, and move a guard or a calculation that interrupts the story into a named helper.
+- **Read from the top down.** Put a function above the functions it calls, so a file deepens step by step instead of starting from details.
+- **Fan-outs call only named steps.** When a function runs several actions in a row, each one is a call to a function named after what it does, so the body reads as a list of steps at one level of detail. A call that already is a well-named function stays as it is.
 - **DRY by knowledge, not by shape.** Extract when the same rule lives in two places, not when two lines happen to look alike.
 - **No speculative design.** No interface without a second implementation, no option nobody asked for, no dead code. The decision records list what we left out on purpose.
 - **The tools settle style.** Formatters and linters decide layout. Disable a rule inline only with the reason on the same line.
@@ -79,7 +80,7 @@ These rules hold in both stacks.
 
 ## Rules
 
-Path-scoped coding rules live in `.claude/rules/api/` and `.claude/rules/web/`, written the way [RULES.md](docs/RULES.md) describes. Claude Code loads them by itself; any other agent reads the rules whose paths match the files it touches before writing code. Rules that a task triggers, rather than a file, get a row here as they are written.
+Path-scoped coding rules live in `.claude/rules/api/`, `.claude/rules/web/` and `.claude/rules/e2e/`, written the way [RULES.md](docs/RULES.md) describes. Claude Code loads them by itself; any other agent reads the rules whose paths match the files it touches before writing code. Rules that a task triggers, rather than a file, get a row here as they are written.
 
 ## Changing the API contract
 

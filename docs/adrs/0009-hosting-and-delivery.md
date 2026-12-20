@@ -1,6 +1,6 @@
 # ADR-0009: Hosting and delivery
 
-**Status:** 📝 Proposed (API host open; all other delivery choices agreed) · **Date:** 2026-12-19
+**Status:** 📝 Proposed (deploy deferred; this delivery runs locally) · **Date:** 2026-12-19
 
 ## 🎯 In short
 
@@ -78,4 +78,4 @@ All three candidates offer a São Paulo region, persistent storage and zero cold
 
 ## 🔁 Revisit
 
-Choose the API host by **Sunday 2026-12-20 at 12:00 BRT** at the latest so DNS, TLS and the first production deploy have half a day of buffer before the deadline. Once chosen, update this ADR's status to `✅ Accepted`.
+The deploy was deferred on 2026-12-20: this delivery runs locally with `make dev`. The GitHub Pages workflow and its `CNAME` file were removed so `main` doesn't publish a web app with no API behind it. Once an API host is chosen, restore both from history, set up DNS and TLS, and update this decision's status to `✅ Accepted`.

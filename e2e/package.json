@@ -1,0 +1,42 @@
+{
+  "name": "helpdesk-e2e",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright browser tests that run against the whole Helpdesk stack in Docker Compose.",
+  "license": "MIT",
+  "homepage": "https://github.com/Petri-Hub/3m-technical-test#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Petri-Hub/3m-technical-test.git",
+    "directory": "e2e"
+  },
+  "bugs": {
+    "url": "https://github.com/Petri-Hub/3m-technical-test/issues"
+  },
+  "author": {
+    "name": "Fernando Petri",
+    "url": "https://petri.zip"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "test": "playwright test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}
