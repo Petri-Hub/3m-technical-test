@@ -163,7 +163,8 @@ Every error response uses media type `application/problem+json` and a stable `ty
 
 | `type` | HTTP status | Meaning and extra fields |
 |---|---|---|
-| `/problems/validation-error` | `422` | Request body or query parameter failed validation; includes field errors. |
+| `/problems/bad-request` | `400` | Request body could not be read, such as invalid UTF-8 inside JSON. |
+| `/problems/validation-error` | `422` | Request body, path or query parameter failed validation, including ids, pages and versions above 2,147,483,647; includes field errors. |
 | `/problems/unauthenticated` | `401` | Missing, invalid or expired session cookie, or invalid login credentials. |
 | `/problems/forbidden` | `403` | Caller lacks role or ownership permission, or `Origin` header check failed. |
 | `/problems/not-found` | `404` | Ticket does not exist, or demo sign-in is disabled. |
