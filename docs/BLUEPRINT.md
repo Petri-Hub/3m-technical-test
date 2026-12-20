@@ -36,9 +36,10 @@ api/
 │   ├── seed.py                 # deterministic seed data, only into an empty database
 │   ├── core/
 │   │   ├── settings.py         # every setting, read from the environment
-│   │   ├── database.py         # engine, pragmas, session dependency, write_transaction()
-│   │   ├── security.py         # Principal, session tokens, current_principal, require_support
-│   │   ├── errors.py           # the DomainError family, nothing else
+│   │   ├── database.py         # engine, pragmas, write_transaction()
+│   │   ├── security.py         # Principal, session tokens and cookies, nothing injected
+│   │   ├── dependencies.py     # every shared FastAPI dependency: settings, session, principal, support agent, Origin check
+│   │   ├── errors.py           # DomainError and the generic errors (not found, forbidden, rate limited)
 │   │   ├── problem_details.py  # Problem Details models, the error-to-response functions and the OpenAPI rewrite
 │   │   ├── live_updates.py     # the in-memory broker behind the live stream
 │   │   └── telemetry.py        # OpenTelemetry setup
@@ -46,6 +47,8 @@ api/
 │       ├── auth/
 │       │   ├── router.py       # /auth/register, /login, /logout, /me, /demo-sign-in
 │       │   ├── service.py      # registration, sign-in, demo sign-in
+│       │   ├── dependencies.py # the service provider and the sign-in rate limits
+│       │   ├── errors.py       # EmailTakenError
 │       │   ├── repository.py   # user queries
 │       │   ├── schemas.py      # request and response models
 │       │   ├── models.py       # User
@@ -53,6 +56,8 @@ api/
 │       └── tickets/
 │           ├── router.py       # /tickets, /tickets/{id}, /tickets/{id}/transitions, /events
 │           ├── service.py      # create, list, detail, transition
+│           ├── dependencies.py # the service provider
+│           ├── errors.py       # version conflict, not editable, invalid transition
 │           ├── repository.py   # ticket and history queries
 │           ├── schemas.py
 │           ├── models.py       # Ticket, TicketEvent

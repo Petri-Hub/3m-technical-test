@@ -24,7 +24,7 @@ api/src/helpdesk/
 ```
 
 - **Two features with clear ownership.** `auth` owns the `User` model plus register, sign in, sign out, current user and demo sign-in. `tickets` owns `Ticket`, `TicketEvent` and the workflow state machine.
-- **Stateless security dependencies in `core/security.py`.** Decodes the session JWT into a `Principal` (`user_id` and `role`) via `current_principal` and `require_support` dependencies, performing **no database lookup and no feature import** because the token carries both fields.
+- **Stateless security dependencies in `core/dependencies.py`.** Decodes the session JWT into a `Principal` (`user_id` and `role`) via `current_principal` and `require_support` dependencies, performing **no database lookup and no feature import** because the token carries both fields.
 - **Strict import rules.**
   - Within a feature, dependencies flow one way: `router → service → repository → models`. Routers handle HTTP only, services hold business rules and own transactions, and repositories execute queries.
   - A feature may import another feature's **models** (the relational schema is shared for foreign keys and joins) and its **service**, but **never its repository or router**.
