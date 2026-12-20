@@ -5,11 +5,14 @@ from sqlalchemy import MetaData, pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
+from helpdesk.core.database import Base
 from helpdesk.core.settings import Settings
+from helpdesk.features.auth import models as auth_models  # noqa: F401  # Registers User on Base.metadata.
+from helpdesk.features.tickets import models as ticket_models  # noqa: F401  # Registers Ticket tables on Base.metadata.
 
 config = context.config
 
-target_metadata: MetaData | None = None
+target_metadata: MetaData = Base.metadata
 
 
 def run_migrations_offline() -> None:

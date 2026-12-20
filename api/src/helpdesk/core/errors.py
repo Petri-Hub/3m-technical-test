@@ -16,6 +16,17 @@ _HTTP_PROBLEMS: Final[dict[int, tuple[str, str]]] = {
     405: ("/problems/method-not-allowed", "Method not allowed"),
 }
 
+_PROBLEM_DESCRIPTIONS: Final[dict[int, str]] = {
+    401: "Authentication required or invalid credentials",
+    403: "Insufficient permissions or invalid Origin header",
+    404: "Resource not found",
+    409: "Conflict with current resource state",
+    422: "Validation error",
+    429: "Rate limit exceeded",
+    501: "Not implemented",
+    503: "Service unavailable",
+}
+
 _VALIDATION_LOC_PREFIXES: Final = frozenset({"body", "query", "path", "header", "cookie"})
 
 
@@ -48,10 +59,55 @@ class DomainError(Exception):
         return {}
 
 
+class NotAuthenticatedError(DomainError):
+    status = 401
+    problem = "/problems/unauthenticated"
+    title = "Authentication required"
+
+
+class ForbiddenError(DomainError):
+    status = 403
+    problem = "/problems/forbidden"
+    title = "Forbidden"
+
+
+class EmailTakenError(DomainError):
+    status = 409
+    problem = "/problems/email-taken"
+    title = "Email already registered"
+
+
+class TicketNotEditableError(DomainError):
+    status = 409
+    problem = "/problems/ticket-not-editable"
+    title = "Ticket cannot be edited"
+
+
+class NotImplementedYetError(DomainError):
+    status = 501
+    problem = "/problems/not-implemented"
+    title = "Not implemented"
+
+
 class ServiceUnavailableError(DomainError):
     status = 503
     problem = "/problems/service-unavailable"
     title = "Service unavailable"
+
+
+def problem_responses(*status_codes: int) -> dict[int | str, dict[str, Any]]:
+    responses: dict[int | str, dict[str, Any]] = {}
+
+    for status_code in status_codes:
+        model: type[ProblemDetails] = (
+            ValidationProblemDetails if status_code == 422 else ProblemDetails
+        )
+        responses[status_code] = {
+            "model": model,
+            "description": _PROBLEM_DESCRIPTIONS[status_code],
+        }
+
+    return responses
 
 
 def register_error_handlers(app: FastAPI) -> None:
