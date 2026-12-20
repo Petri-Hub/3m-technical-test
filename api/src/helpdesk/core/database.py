@@ -2,9 +2,8 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Annotated, Any, ClassVar, Final, Protocol
+from typing import Any, ClassVar, Final, Protocol
 
-from fastapi import Depends, Request
 from sqlalchemy import DateTime, MetaData, event
 from sqlalchemy.engine import Connection, Dialect
 from sqlalchemy.ext.asyncio import (
@@ -86,18 +85,6 @@ def open_database(database_url: str) -> Database:
     session_factory = async_sessionmaker(engine, expire_on_commit=False)
 
     return Database(engine=engine, session_factory=session_factory)
-
-
-async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
-    database = request.app.state.database
-    if not isinstance(database, Database):
-        raise RuntimeError("Database has not been initialized on application state")
-
-    async with database.session_factory() as session:
-        yield session
-
-
-DatabaseSession = Annotated[AsyncSession, Depends(get_session)]
 
 
 @asynccontextmanager

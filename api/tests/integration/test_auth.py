@@ -8,12 +8,7 @@ from sqlalchemy import select
 
 from helpdesk.core.database import Database
 from helpdesk.core.problem_details import PROBLEM_MEDIA_TYPE
-from helpdesk.core.security import (
-    SESSION_COOKIE_NAME,
-    Principal,
-    Role,
-    create_session_token,
-)
+from helpdesk.core.security import SESSION_COOKIE_NAME, Principal, Role, create_session_token
 from helpdesk.core.settings import Settings
 from helpdesk.features.auth.models import User
 from helpdesk.features.auth.service import DEMO_EMPLOYEE_EMAIL, DEMO_SUPPORT_EMAIL

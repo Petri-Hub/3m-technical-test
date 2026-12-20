@@ -1,19 +1,13 @@
 from datetime import datetime
-from typing import Annotated
 
-from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from helpdesk.core.database import DatabaseSession, utc_now, write_transaction
-from helpdesk.core.errors import (
-    DomainError,
-    ForbiddenError,
-    NotFoundError,
-    TicketNotEditableError,
-)
-from helpdesk.core.live_updates import AppLiveUpdates, LiveUpdates, TicketChanged
+from helpdesk.core.database import utc_now, write_transaction
+from helpdesk.core.errors import ForbiddenError, NotFoundError
+from helpdesk.core.live_updates import LiveUpdates, TicketChanged
 from helpdesk.core.security import Principal, Role
 from helpdesk.features.tickets import workflow
+from helpdesk.features.tickets.errors import TicketNotEditableError, VersionConflictError
 from helpdesk.features.tickets.models import Ticket, TicketStatus
 from helpdesk.features.tickets.repository import TicketRepository
 from helpdesk.features.tickets.schemas import (
@@ -25,24 +19,6 @@ from helpdesk.features.tickets.schemas import (
     TicketPage,
     TicketSummary,
 )
-
-
-class VersionConflictError(DomainError):
-    status = 409
-    problem = "/problems/version-conflict"
-    title = "Someone changed this ticket first"
-
-    def __init__(self, current: TicketDetail) -> None:
-        changed_by = current.history[-1].actor if current.history else current.reporter
-        super().__init__(f"Ticket #{current.id} was updated by {changed_by.name}")
-        self.current = current
-        self.changed_by = changed_by
-
-    def extensions(self) -> dict[str, object]:
-        return {
-            "current": self.current.model_dump(mode="json"),
-            "changed_by": self.changed_by.model_dump(mode="json"),
-        }
 
 
 class TicketService:
@@ -186,16 +162,6 @@ class TicketService:
             raise NotFoundError(f"Ticket #{ticket_id} was not found")
 
         return ticket
-
-
-def get_ticket_service(
-    session: DatabaseSession,
-    live_updates: AppLiveUpdates,
-) -> TicketService:
-    return TicketService(session, live_updates)
-
-
-CurrentTicketService = Annotated[TicketService, Depends(get_ticket_service)]
 
 
 def _require_can_view(ticket: Ticket, principal: Principal) -> None:

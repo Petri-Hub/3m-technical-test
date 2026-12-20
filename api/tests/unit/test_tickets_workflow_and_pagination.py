@@ -3,8 +3,8 @@ from datetime import UTC, datetime
 import pytest
 from pydantic import ValidationError
 
-from helpdesk.core.errors import InvalidTransitionError
 from helpdesk.features.tickets import workflow
+from helpdesk.features.tickets.errors import InvalidTransitionError, VersionConflictError
 from helpdesk.features.tickets.models import (
     PRIORITY_RANKS,
     Category,
@@ -20,7 +20,6 @@ from helpdesk.features.tickets.schemas import (
     TicketEventView,
     TicketListQuery,
 )
-from helpdesk.features.tickets.service import VersionConflictError
 
 ALLOWED_TRANSITIONS = {
     (TicketStatus.OPEN, TicketStatus.IN_PROGRESS),

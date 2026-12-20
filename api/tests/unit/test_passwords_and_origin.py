@@ -4,9 +4,9 @@ import pytest
 import time_machine
 from starlette.requests import Request
 
+from helpdesk.core.dependencies import require_valid_origin
 from helpdesk.core.errors import ForbiddenError, RateLimitedError
 from helpdesk.core.rate_limit import RateLimiter, client_ip
-from helpdesk.core.security import require_valid_origin
 from helpdesk.core.settings import Settings
 from helpdesk.features.auth.passwords import (
     ARGON2_MEMORY_COST_KIB,

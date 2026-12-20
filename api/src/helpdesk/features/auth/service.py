@@ -1,14 +1,14 @@
 import asyncio
-from typing import Annotated, Final
+from typing import Final
 
-from fastapi import Depends
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from helpdesk.core.database import DatabaseSession, write_transaction
-from helpdesk.core.errors import EmailTakenError, NotAuthenticatedError, NotFoundError
-from helpdesk.core.security import AppSettings, Principal, Role
+from helpdesk.core.database import write_transaction
+from helpdesk.core.errors import NotAuthenticatedError, NotFoundError
+from helpdesk.core.security import Principal, Role
 from helpdesk.core.settings import Settings
+from helpdesk.features.auth.errors import EmailTakenError
 from helpdesk.features.auth.models import User
 from helpdesk.features.auth.passwords import (
     hash_password,
@@ -95,10 +95,3 @@ class AuthService:
             return False
 
         return await asyncio.to_thread(verify_password, password, user.password_hash)
-
-
-def get_auth_service(session: DatabaseSession, settings: AppSettings) -> AuthService:
-    return AuthService(session, settings)
-
-
-CurrentAuthService = Annotated[AuthService, Depends(get_auth_service)]

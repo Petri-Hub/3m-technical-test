@@ -8,12 +8,7 @@ from sqlalchemy.exc import IntegrityError, InvalidRequestError
 
 from helpdesk.core.database import Database, open_database, write_transaction
 from helpdesk.core.problem_details import PROBLEM_MEDIA_TYPE
-from helpdesk.core.security import (
-    SESSION_COOKIE_NAME,
-    Principal,
-    Role,
-    create_session_token,
-)
+from helpdesk.core.security import SESSION_COOKIE_NAME, Principal, Role, create_session_token
 from helpdesk.core.settings import Settings
 from helpdesk.features.auth.models import User
 from helpdesk.features.tickets.models import (

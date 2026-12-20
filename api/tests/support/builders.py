@@ -3,12 +3,7 @@ from itertools import count
 from typing import Final
 
 from helpdesk.core.database import Database, utc_now, write_transaction
-from helpdesk.core.security import (
-    SESSION_COOKIE_NAME,
-    Principal,
-    Role,
-    create_session_token,
-)
+from helpdesk.core.security import SESSION_COOKIE_NAME, Principal, Role, create_session_token
 from helpdesk.core.settings import Settings
 from helpdesk.features.auth.models import User
 from helpdesk.features.auth.passwords import hash_password

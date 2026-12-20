@@ -5,8 +5,14 @@ import jwt
 import pytest
 from starlette.requests import Request
 
-from helpdesk.core.live_updates import LiveUpdates, TicketChanged, session_expires_at
-from helpdesk.core.security import SESSION_ALGORITHM, SESSION_COOKIE_NAME, Principal, Role
+from helpdesk.core.live_updates import LiveUpdates, TicketChanged
+from helpdesk.core.security import (
+    SESSION_ALGORITHM,
+    SESSION_COOKIE_NAME,
+    Principal,
+    Role,
+    session_expires_at,
+)
 from helpdesk.core.settings import Settings
 
 

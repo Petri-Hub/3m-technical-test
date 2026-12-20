@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from helpdesk.core.database import DatabaseSession
+from helpdesk.core.dependencies import DatabaseSession
 from helpdesk.core.errors import ServiceUnavailableError
 from helpdesk.core.problem_details import problem_responses
 from helpdesk.features.health.schemas import HealthStatus

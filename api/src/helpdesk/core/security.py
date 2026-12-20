@@ -1,13 +1,12 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
-from typing import Annotated, Final, TypeGuard
+from typing import Final, TypeGuard
 
 import jwt
-from fastapi import Depends, Request, Response
-from fastapi.security import APIKeyCookie
+from fastapi import Request, Response
 
-from helpdesk.core.errors import ForbiddenError, NotAuthenticatedError
+from helpdesk.core.errors import NotAuthenticatedError
 from helpdesk.core.settings import Settings
 
 SESSION_COOKIE_NAME: Final = "helpdesk_session"
@@ -15,12 +14,6 @@ SESSION_ALGORITHM: Final = "HS256"
 SESSION_LIFETIME: Final = timedelta(hours=8)
 
 _REQUIRED_CLAIMS: Final = ("sub", "role", "iat", "exp")
-_STATE_CHANGING_METHODS: Final = frozenset({"POST", "PUT", "PATCH", "DELETE"})
-_SESSION_COOKIE_SCHEME: Final = APIKeyCookie(
-    name=SESSION_COOKIE_NAME,
-    scheme_name="sessionCookie",
-    auto_error=False,
-)
 
 
 class Role(StrEnum):
@@ -90,47 +83,26 @@ def clear_session_cookie(response: Response, settings: Settings) -> None:
     )
 
 
-def get_settings(request: Request) -> Settings:
-    settings = request.app.state.settings
-    if not isinstance(settings, Settings):
-        raise RuntimeError("Settings have not been initialized on application state")
+def session_expires_at(request: Request, settings: Settings) -> datetime | None:
+    token = request.cookies.get(SESSION_COOKIE_NAME)
+    if token is None:
+        return None
 
-    return settings
+    try:
+        payload = jwt.decode(
+            token,
+            settings.session_secret.get_secret_value(),
+            algorithms=[SESSION_ALGORITHM],
+            options={"require": ["exp"]},
+        )
+    except jwt.PyJWTError:
+        return datetime.min.replace(tzinfo=UTC)
 
+    exp = payload.get("exp")
+    if not isinstance(exp, (int, float)):
+        return datetime.min.replace(tzinfo=UTC)
 
-AppSettings = Annotated[Settings, Depends(get_settings)]
-
-
-def require_valid_origin(request: Request, settings: AppSettings) -> None:
-    if request.method.upper() not in _STATE_CHANGING_METHODS:
-        return
-
-    origin = request.headers.get("origin")
-    if origin != settings.frontend_origin:
-        raise ForbiddenError("Invalid or missing Origin header")
-
-
-async def current_principal(
-    settings: AppSettings,
-    session_token: Annotated[str | None, Depends(_SESSION_COOKIE_SCHEME)] = None,
-) -> Principal:
-    if session_token is None:
-        raise NotAuthenticatedError("Authentication required")
-
-    return decode_session_token(session_token, settings)
-
-
-CurrentPrincipal = Annotated[Principal, Depends(current_principal)]
-
-
-async def require_support(principal: CurrentPrincipal) -> Principal:
-    if principal.role is not Role.SUPPORT:
-        raise ForbiddenError("Support role required")
-
-    return principal
-
-
-SupportAgent = Annotated[Principal, Depends(require_support)]
+    return datetime.fromtimestamp(exp, tz=UTC)
 
 
 def _parse_user_id(raw_subject: object) -> int:

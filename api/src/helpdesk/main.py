@@ -9,6 +9,7 @@ from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from helpdesk.core.database import Database, open_database
+from helpdesk.core.dependencies import require_valid_origin
 from helpdesk.core.errors import DomainError
 from helpdesk.core.live_updates import LiveUpdates
 from helpdesk.core.problem_details import (
@@ -18,7 +19,6 @@ from helpdesk.core.problem_details import (
     respond_to_validation_error,
 )
 from helpdesk.core.rate_limit import RateLimiter
-from helpdesk.core.security import require_valid_origin
 from helpdesk.core.settings import Settings
 from helpdesk.core.telemetry import Telemetry, start_telemetry, trace_database_queries
 from helpdesk.features.auth.router import router as auth_router

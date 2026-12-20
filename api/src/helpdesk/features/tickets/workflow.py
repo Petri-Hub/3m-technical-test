@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Final
 
-from helpdesk.core.errors import InvalidTransitionError
+from helpdesk.features.tickets.errors import InvalidTransitionError
 from helpdesk.features.tickets.models import Ticket, TicketStatus
 
 

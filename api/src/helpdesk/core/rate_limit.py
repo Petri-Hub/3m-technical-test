@@ -1,6 +1,6 @@
-from typing import Annotated, Final
+from typing import Final
 
-from fastapi import Depends, Request
+from fastapi import Request
 from limits import RateLimitItemPerMinute
 from limits.aio.storage import MemoryStorage
 from limits.aio.strategies import MovingWindowRateLimiter
@@ -21,17 +21,6 @@ class RateLimiter:
             allowed = await self._limiter.hit(self._limit, namespace, bucket, identifier)
             if not allowed:
                 raise RateLimitedError("Too many authentication attempts. Try again in a minute.")
-
-
-def get_rate_limiter(request: Request) -> RateLimiter:
-    rate_limiter = request.app.state.rate_limiter
-    if not isinstance(rate_limiter, RateLimiter):
-        raise RuntimeError("Rate limiter has not been initialized on application state")
-
-    return rate_limiter
-
-
-AppRateLimiter = Annotated[RateLimiter, Depends(get_rate_limiter)]
 
 
 def client_ip(request: Request) -> str:

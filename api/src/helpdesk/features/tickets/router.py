@@ -4,9 +4,10 @@ from fastapi import APIRouter, Path, Query, Request
 from fastapi.responses import StreamingResponse
 from fastapi.sse import EventSourceResponse
 
-from helpdesk.core.live_updates import AppLiveUpdates, session_expires_at
+from helpdesk.core.dependencies import AppLiveUpdates, AppSettings, CurrentPrincipal, SupportAgent
 from helpdesk.core.problem_details import problem_responses
-from helpdesk.core.security import AppSettings, CurrentPrincipal, SupportAgent
+from helpdesk.core.security import session_expires_at
+from helpdesk.features.tickets.dependencies import CurrentTicketService
 from helpdesk.features.tickets.schemas import (
     MAX_INTEGER,
     NewTicket,
@@ -16,7 +17,6 @@ from helpdesk.features.tickets.schemas import (
     TicketPage,
     TransitionRequest,
 )
-from helpdesk.features.tickets.service import CurrentTicketService
 
 TicketId = Annotated[int, Path(ge=1, le=MAX_INTEGER)]
 

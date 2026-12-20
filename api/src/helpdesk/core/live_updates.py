@@ -5,14 +5,11 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Annotated, Final, Literal, Self
+from typing import Final, Literal, Self
 
-import jwt
-from fastapi import Depends, Request
 from fastapi.sse import EventSourceResponse, format_sse_event
 
-from helpdesk.core.security import SESSION_ALGORITHM, SESSION_COOKIE_NAME, Principal, Role
-from helpdesk.core.settings import Settings
+from helpdesk.core.security import Principal, Role
 
 DEFAULT_QUEUE_SIZE: Final = 100
 DEFAULT_KEEP_ALIVE_SECONDS: Final = 15.0
@@ -150,39 +147,6 @@ class LiveUpdates:
         queues.discard(queue)
         if not queues:
             self._streams.pop(principal, None)
-
-
-def get_live_updates(request: Request) -> LiveUpdates:
-    live_updates = request.app.state.live_updates
-    if not isinstance(live_updates, LiveUpdates):
-        raise RuntimeError("Live updates broker has not been initialized on application state")
-
-    return live_updates
-
-
-AppLiveUpdates = Annotated[LiveUpdates, Depends(get_live_updates)]
-
-
-def session_expires_at(request: Request, settings: Settings) -> datetime | None:
-    token = request.cookies.get(SESSION_COOKIE_NAME)
-    if token is None:
-        return None
-
-    try:
-        payload = jwt.decode(
-            token,
-            settings.session_secret.get_secret_value(),
-            algorithms=[SESSION_ALGORITHM],
-            options={"require": ["exp"]},
-        )
-    except jwt.PyJWTError:
-        return datetime.min.replace(tzinfo=UTC)
-
-    exp = payload.get("exp")
-    if not isinstance(exp, (int, float)):
-        return datetime.min.replace(tzinfo=UTC)
-
-    return datetime.fromtimestamp(exp, tz=UTC)
 
 
 def _offer(queue: StreamQueue, change: TicketChanged) -> bool:
