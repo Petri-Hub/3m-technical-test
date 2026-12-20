@@ -20,6 +20,7 @@ paths:
 | **Style strictly with theme tokens** | Use semantic Tailwind classes (`bg-background`, `text-foreground`, `border-border`, `border-input`, `bg-brand`) and `src/shared/ui/` primitives — tokens guarantee light and dark mode contrast stays verified in `src/app/theme.css` |
 | **Keep touch targets at least 44px on mobile** | Give mobile interactive controls `size-11` or `min-h-11` — smaller hit areas make primary actions hard to tap on phones |
 | **Separate steps with blank lines** | Keep functions short, return early instead of nesting and break logical steps into paragraphs — flat control flow reads like prose and needs no explanatory comments |
+| **Fan-outs call only named steps** | When a function or hook body runs several actions in a row, make each action a call to a function named after what it does, such as `resetApiMockHandlers()` — mixing raw library calls with named steps forces the reader to switch between levels of detail |
 
 ### 🚫 Don't
 

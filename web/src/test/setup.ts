@@ -5,25 +5,41 @@ import { mockApi } from "./mock-api"
 
 beforeAll(() => {
   stubBrowserApisMissingFromJsdom()
-  mockApi.listen({ onUnhandledFrame: "error" })
+  startApiMock()
 })
 
 afterEach(() => {
-  cleanup()
-  mockApi.resetHandlers()
+  unmountRenderedComponents()
+  resetApiMockHandlers()
   forgetThemePreference()
 })
 
 afterAll(() => {
-  mockApi.close()
+  stopApiMock()
 })
 
 function stubBrowserApisMissingFromJsdom() {
   window.scrollTo = () => undefined
 }
 
+function startApiMock() {
+  mockApi.listen({ onUnhandledFrame: "error" })
+}
+
+function unmountRenderedComponents() {
+  cleanup()
+}
+
+function resetApiMockHandlers() {
+  mockApi.resetHandlers()
+}
+
 function forgetThemePreference() {
   window.localStorage.clear()
   document.documentElement.classList.remove("dark")
   document.documentElement.style.colorScheme = ""
+}
+
+function stopApiMock() {
+  mockApi.close()
 }
