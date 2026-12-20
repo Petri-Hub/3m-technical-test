@@ -17,6 +17,7 @@ paths:
 |------|-----------|
 | **Type every signature strictly** | Annotate all parameters and return types so `mypy --strict` passes with zero errors — untyped signatures hide contract drift until runtime |
 | **Separate function steps into paragraphs** | Group each logical step in a function with a blank line and extract interrupting guards or formatting into named helpers — dense blocks hide control flow and make bugs hard to spot |
+| **Fan-outs call only named steps** | When a function runs several actions in a row, make each action a call to a function named after what it does, as `create_app()` does with `_allow_requests_from()` and `_include_routers()` — mixing raw library calls with named steps forces the reader to switch between levels of detail |
 | **Return early on guards** | Handle missing or invalid preconditions at the top of a function instead of nesting `if`/`else` blocks — deep nesting multiplies the state a reader must hold in mind |
 | **Justify inline suppressions on the same line** | Add a concrete reason on the same line whenever a `# type: ignore[...]` or `# noqa: ...` comment is unavoidable — bare suppressions mask regressions when libraries change |
 | **Keep secrets in `SecretStr`** | Represent credentials and signing keys with Pydantic's `SecretStr` on `Settings` — plain `str` fields leak secret values into reprs, tracebacks and debug logs |

@@ -9,7 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from helpdesk.core.database import get_session, open_database
+from helpdesk.core.database import Database, get_session, open_database
 from helpdesk.core.errors import (
     ProblemDetails,
     ServiceUnavailableError,
@@ -43,25 +43,36 @@ async def health(session: Annotated[AsyncSession, Depends(get_session)]) -> Heal
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings = settings or Settings()
     database = open_database(resolved_settings.database_url)
+    app = FastAPI(title="Helpdesk API", version="0.1.0", lifespan=_lifespan)
 
-    @asynccontextmanager
-    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-        yield
-        await database.dispose()
+    _keep_in_state(app, resolved_settings, database)
+    _allow_requests_from(app, resolved_settings.frontend_origin)
+    register_error_handlers(app)
+    _include_routers(app)
 
-    app = FastAPI(title="Helpdesk API", version="0.1.0", lifespan=lifespan)
-    app.state.settings = resolved_settings
+    return app
+
+
+@asynccontextmanager
+async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
+    yield
+    await app.state.database.dispose()
+
+
+def _keep_in_state(app: FastAPI, settings: Settings, database: Database) -> None:
+    app.state.settings = settings
     app.state.database = database
 
+
+def _allow_requests_from(app: FastAPI, frontend_origin: str) -> None:
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[resolved_settings.frontend_origin],
+        allow_origins=[frontend_origin],
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Accept"],
     )
 
-    register_error_handlers(app)
-    app.include_router(health_router)
 
-    return app
+def _include_routers(app: FastAPI) -> None:
+    app.include_router(health_router)
