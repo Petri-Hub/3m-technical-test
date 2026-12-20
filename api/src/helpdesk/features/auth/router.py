@@ -56,7 +56,7 @@ async def _limit_demo_sign_in(
     operation_id="register",
     status_code=201,
     response_model=UserProfile,
-    responses=problem_responses(400, 403, 409, 422, 429, 501),
+    responses=problem_responses(400, 403, 409, 422, 429),
     dependencies=[Depends(_limit_registration)],
 )
 async def register(
@@ -75,7 +75,7 @@ async def register(
     "/login",
     operation_id="signIn",
     response_model=UserProfile,
-    responses=problem_responses(400, 401, 403, 422, 429, 501),
+    responses=problem_responses(400, 401, 403, 422, 429),
     dependencies=[Depends(_limit_sign_in)],
 )
 async def sign_in(
@@ -94,7 +94,7 @@ async def sign_in(
     "/logout",
     operation_id="signOut",
     status_code=204,
-    responses=problem_responses(403, 501),
+    responses=problem_responses(403),
 )
 async def sign_out(response: Response, settings: AppSettings) -> None:
     clear_session_cookie(response, settings)
@@ -104,7 +104,7 @@ async def sign_out(response: Response, settings: AppSettings) -> None:
     "/me",
     operation_id="getCurrentUser",
     response_model=UserProfile,
-    responses=problem_responses(401, 501),
+    responses=problem_responses(401),
 )
 async def get_current_user(
     principal: CurrentPrincipal,
@@ -117,7 +117,7 @@ async def get_current_user(
     "/demo-sign-in",
     operation_id="demoSignIn",
     response_model=UserProfile,
-    responses=problem_responses(400, 403, 404, 422, 429, 501),
+    responses=problem_responses(400, 403, 404, 422, 429),
     dependencies=[Depends(_limit_demo_sign_in)],
 )
 async def demo_sign_in(

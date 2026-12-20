@@ -4,7 +4,12 @@ from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from helpdesk.core.database import DatabaseSession, utc_now, write_transaction
-from helpdesk.core.errors import DomainError, ForbiddenError, TicketNotEditableError
+from helpdesk.core.errors import (
+    DomainError,
+    ForbiddenError,
+    NotFoundError,
+    TicketNotEditableError,
+)
 from helpdesk.core.live_updates import AppLiveUpdates, LiveUpdates, TicketChanged
 from helpdesk.core.security import Principal, Role
 from helpdesk.features.tickets import workflow
@@ -19,16 +24,6 @@ from helpdesk.features.tickets.schemas import (
     TicketPage,
     TicketSummary,
 )
-
-
-class TicketNotFoundError(DomainError):
-    status = 404
-    problem = "/problems/not-found"
-    title = "Ticket not found"
-
-    def __init__(self, ticket_id: int) -> None:
-        super().__init__(f"Ticket #{ticket_id} was not found")
-        self.ticket_id = ticket_id
 
 
 class VersionConflictError(DomainError):
@@ -149,7 +144,7 @@ class TicketService:
     async def _existing_ticket(self, ticket_id: int) -> Ticket:
         ticket = await self._tickets.find(ticket_id)
         if ticket is None:
-            raise TicketNotFoundError(ticket_id)
+            raise NotFoundError(f"Ticket #{ticket_id} was not found")
 
         return ticket
 
@@ -163,7 +158,7 @@ class TicketService:
     async def _existing_detail(self, ticket_id: int) -> Ticket:
         ticket = await self._tickets.find_detail(ticket_id)
         if ticket is None:
-            raise TicketNotFoundError(ticket_id)
+            raise NotFoundError(f"Ticket #{ticket_id} was not found")
 
         return ticket
 

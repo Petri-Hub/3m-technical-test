@@ -173,7 +173,6 @@ Every error response uses media type `application/problem+json` and a stable `ty
 | `/problems/ticket-not-editable` | `409` | Ticket can only be edited while its status is `OPEN`. |
 | `/problems/version-conflict` | `409` | Expected `version` is stale; includes the current ticket snapshot and who changed it. |
 | `/problems/rate-limited` | `429` | Authentication rate limit exceeded. |
-| `/problems/not-implemented` | `501` | Temporary stub response returned before an endpoint's behavior is implemented. |
 | `/problems/service-unavailable` | `503` | Database is unreachable. |
 
 > [!IMPORTANT]

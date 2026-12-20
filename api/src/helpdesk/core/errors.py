@@ -25,7 +25,6 @@ _PROBLEM_DESCRIPTIONS: Final[dict[int, str]] = {
     409: "Conflict with current resource state",
     422: "Validation error",
     429: "Rate limit exceeded",
-    501: "Not implemented",
     503: "Service unavailable",
 }
 
@@ -106,12 +105,6 @@ class InvalidTransitionError(DomainError):
         super().__init__(f"Cannot move ticket from {from_status} to {to_status}")
         self.from_status = from_status
         self.to_status = to_status
-
-
-class NotImplementedYetError(DomainError):
-    status = 501
-    problem = "/problems/not-implemented"
-    title = "Not implemented"
 
 
 class ServiceUnavailableError(DomainError):

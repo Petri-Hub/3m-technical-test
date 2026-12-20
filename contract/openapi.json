@@ -720,16 +720,6 @@
               }
             },
             "description": "Rate limit exceeded"
-          },
-          "501": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            },
-            "description": "Not implemented"
           }
         },
         "summary": "Demo Sign In",
@@ -811,16 +801,6 @@
               }
             },
             "description": "Rate limit exceeded"
-          },
-          "501": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            },
-            "description": "Not implemented"
           }
         },
         "summary": "Sign In",
@@ -845,16 +825,6 @@
               }
             },
             "description": "Insufficient permissions or invalid Origin header"
-          },
-          "501": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            },
-            "description": "Not implemented"
           }
         },
         "summary": "Sign Out",
@@ -886,16 +856,6 @@
               }
             },
             "description": "Authentication required or invalid credentials"
-          },
-          "501": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            },
-            "description": "Not implemented"
           }
         },
         "security": [
@@ -982,16 +942,6 @@
               }
             },
             "description": "Rate limit exceeded"
-          },
-          "501": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            },
-            "description": "Not implemented"
           }
         },
         "summary": "Register",
@@ -1023,16 +973,6 @@
               }
             },
             "description": "Authentication required or invalid credentials"
-          },
-          "501": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            },
-            "description": "Not implemented"
           }
         },
         "security": [
@@ -1159,16 +1099,6 @@
               }
             },
             "description": "Validation error"
-          },
-          "501": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            },
-            "description": "Not implemented"
           }
         },
         "security": [
@@ -1243,16 +1173,6 @@
               }
             },
             "description": "Validation error"
-          },
-          "501": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            },
-            "description": "Not implemented"
           }
         },
         "security": [
@@ -1332,16 +1252,6 @@
               }
             },
             "description": "Validation error"
-          },
-          "501": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            },
-            "description": "Not implemented"
           }
         },
         "security": [
@@ -1449,16 +1359,6 @@
               }
             },
             "description": "Validation error"
-          },
-          "501": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            },
-            "description": "Not implemented"
           }
         },
         "security": [
@@ -1568,16 +1468,6 @@
               }
             },
             "description": "Validation error"
-          },
-          "501": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            },
-            "description": "Not implemented"
           }
         },
         "security": [
