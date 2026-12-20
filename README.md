@@ -35,6 +35,10 @@ Written to be maintained for months by people who weren't here: every decision i
 
 ## How it works
 
+<p align="center">
+  <img src="docs/images/how-it-works.svg" alt="An employee opens a ticket, which starts as Open. A support agent claims it, which moves it to In progress and makes them its assignee. The assignee resolves it, then closes it, and a resolved ticket can be reopened back to In progress if the fix didn't hold. Below, the ticket's history lists every move with when it happened and who made it: Ana, an employee, opened it; Jo claimed it, from Open to In progress; Jo resolved it, from In progress to Resolved." />
+</p>
+
 **A ticket moves through four statuses.** An employee opens a ticket with a title, description, category and priority, and it starts as Open. A support agent claims it, which moves it to In progress and makes them its assignee. The assignee works it, resolves it and finally closes it. A resolved ticket can go back to In progress if the fix didn't hold, and a closed one is final. Every move is recorded in the ticket's history with who made it and when.
 
 **Each side sees what it needs.** Employees see only the tickets they opened. Support agents see the whole queue, filter and sort it, and are the only ones who change a ticket's status. Both sign in with an email and password, and a demo mode signs in with one click.
