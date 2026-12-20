@@ -71,6 +71,12 @@ class ForbiddenError(DomainError):
     title = "Forbidden"
 
 
+class NotFoundError(DomainError):
+    status = 404
+    problem = "/problems/not-found"
+    title = "Not found"
+
+
 class EmailTakenError(DomainError):
     status = 409
     problem = "/problems/email-taken"
@@ -81,6 +87,12 @@ class TicketNotEditableError(DomainError):
     status = 409
     problem = "/problems/ticket-not-editable"
     title = "Ticket cannot be edited"
+
+
+class RateLimitedError(DomainError):
+    status = 429
+    problem = "/problems/rate-limited"
+    title = "Too many requests"
 
 
 class NotImplementedYetError(DomainError):

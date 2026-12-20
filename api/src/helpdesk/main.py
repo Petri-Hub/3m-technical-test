@@ -2,7 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Final, Literal
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy import text
@@ -14,6 +14,8 @@ from helpdesk.core.errors import (
     problem_responses,
     register_error_handlers,
 )
+from helpdesk.core.rate_limit import RateLimiter
+from helpdesk.core.security import require_valid_origin
 from helpdesk.core.settings import Settings
 from helpdesk.features.auth.router import router as auth_router
 from helpdesk.features.tickets.router import router as tickets_router
@@ -24,9 +26,10 @@ API_V1_PREFIX: Final = "/api/v1"
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings = settings or Settings()
     database = open_database(resolved_settings.database_url)
+    rate_limiter = RateLimiter()
     app = FastAPI(title="Helpdesk API", version="0.1.0", lifespan=_lifespan)
 
-    _keep_in_state(app, resolved_settings, database)
+    _keep_in_state(app, resolved_settings, database, rate_limiter)
     _allow_requests_from(app, resolved_settings.frontend_origin)
     register_error_handlers(app)
     _include_routers(app)
@@ -40,9 +43,15 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     await app.state.database.dispose()
 
 
-def _keep_in_state(app: FastAPI, settings: Settings, database: Database) -> None:
+def _keep_in_state(
+    app: FastAPI,
+    settings: Settings,
+    database: Database,
+    rate_limiter: RateLimiter,
+) -> None:
     app.state.settings = settings
     app.state.database = database
+    app.state.rate_limiter = rate_limiter
 
 
 def _allow_requests_from(app: FastAPI, frontend_origin: str) -> None:
@@ -56,9 +65,10 @@ def _allow_requests_from(app: FastAPI, frontend_origin: str) -> None:
 
 
 def _include_routers(app: FastAPI) -> None:
+    origin_guard = [Depends(require_valid_origin)]
     app.include_router(health_router)
-    app.include_router(auth_router, prefix=API_V1_PREFIX)
-    app.include_router(tickets_router, prefix=API_V1_PREFIX)
+    app.include_router(auth_router, prefix=API_V1_PREFIX, dependencies=origin_guard)
+    app.include_router(tickets_router, prefix=API_V1_PREFIX, dependencies=origin_guard)
 
 
 class HealthStatus(BaseModel):

@@ -4,7 +4,7 @@ from enum import StrEnum
 from typing import Annotated, Final
 
 import jwt
-from fastapi import Depends, Request
+from fastapi import Depends, Request, Response
 from fastapi.security import APIKeyCookie
 
 from helpdesk.core.errors import ForbiddenError, NotAuthenticatedError
@@ -15,6 +15,7 @@ SESSION_ALGORITHM: Final = "HS256"
 SESSION_LIFETIME: Final = timedelta(hours=8)
 
 _REQUIRED_CLAIMS: Final = ("sub", "role", "iat", "exp")
+_STATE_CHANGING_METHODS: Final = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 _SESSION_COOKIE_SCHEME: Final = APIKeyCookie(
     name=SESSION_COOKIE_NAME,
     scheme_name="sessionCookie",
@@ -66,6 +67,29 @@ def decode_session_token(token: str, settings: Settings) -> Principal:
     )
 
 
+def set_session_cookie(response: Response, principal: Principal, settings: Settings) -> None:
+    token = create_session_token(principal, settings)
+    response.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=token,
+        max_age=int(SESSION_LIFETIME.total_seconds()),
+        path="/",
+        secure=settings.cookie_secure,
+        httponly=True,
+        samesite="strict",
+    )
+
+
+def clear_session_cookie(response: Response, settings: Settings) -> None:
+    response.delete_cookie(
+        key=SESSION_COOKIE_NAME,
+        path="/",
+        secure=settings.cookie_secure,
+        httponly=True,
+        samesite="strict",
+    )
+
+
 def get_settings(request: Request) -> Settings:
     settings = request.app.state.settings
     if not isinstance(settings, Settings):
@@ -74,8 +98,20 @@ def get_settings(request: Request) -> Settings:
     return settings
 
 
+AppSettings = Annotated[Settings, Depends(get_settings)]
+
+
+def require_valid_origin(request: Request, settings: AppSettings) -> None:
+    if request.method.upper() not in _STATE_CHANGING_METHODS:
+        return
+
+    origin = request.headers.get("origin")
+    if origin != settings.frontend_origin:
+        raise ForbiddenError("Invalid or missing Origin header")
+
+
 async def current_principal(
-    settings: Annotated[Settings, Depends(get_settings)],
+    settings: AppSettings,
     session_token: Annotated[str | None, Depends(_SESSION_COOKIE_SCHEME)] = None,
 ) -> Principal:
     if session_token is None:
