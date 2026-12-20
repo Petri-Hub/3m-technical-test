@@ -57,7 +57,7 @@ Written to be maintained for months by people who weren't here: every decision i
 
 **Everyone works on the same live queue.** When a ticket changes, the API tells every open screen over a live stream, and each one reloads what it shows. If two agents claim the same ticket at once, the first one wins and the second is told who took it, so nobody works a ticket twice.
 
-**One contract keeps the two apps in step.** FastAPI builds the OpenAPI document from the same Pydantic models that validate each request. `make openapi` writes it to `contract/openapi.json`, and Orval turns it into the web app's typed client, its data hooks, the Zod schemas its forms validate with and the mock handlers its tests use. CI fails when the committed contract and the code disagree, so a changed endpoint breaks the web build instead of someone's screen.
+**One contract keeps the two apps in step.** FastAPI generates the OpenAPI document from its Pydantic models, and Orval turns it into the web app's typed client, hooks, form schemas and test mocks. CI fails when the two drift apart, so a changed endpoint breaks the build instead of someone's screen.
 
 **Both apps are cut by feature, not by layer.** Each feature, `auth` and `tickets`, keeps what it needs in one folder, features never import each other, and shared code lives in one place. Linters enforce those boundaries, so crossing one fails the build.
 
