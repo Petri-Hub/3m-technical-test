@@ -1,21 +1,29 @@
 import "@testing-library/jest-dom/vitest"
 import { cleanup } from "@testing-library/react"
 import { afterAll, afterEach, beforeAll } from "vitest"
-import { server } from "./server"
+import { mockApi } from "./mock-api"
 
 beforeAll(() => {
-  window.scrollTo = () => undefined
-  server.listen({ onUnhandledFrame: "error" })
+  stubBrowserApisMissingFromJsdom()
+  mockApi.listen({ onUnhandledFrame: "error" })
 })
 
 afterEach(() => {
   cleanup()
-  server.resetHandlers()
-  window.localStorage.clear()
-  document.documentElement.classList.remove("dark")
-  document.documentElement.style.colorScheme = ""
+  mockApi.resetHandlers()
+  forgetThemePreference()
 })
 
 afterAll(() => {
-  server.close()
+  mockApi.close()
 })
+
+function stubBrowserApisMissingFromJsdom() {
+  window.scrollTo = () => undefined
+}
+
+function forgetThemePreference() {
+  window.localStorage.clear()
+  document.documentElement.classList.remove("dark")
+  document.documentElement.style.colorScheme = ""
+}
