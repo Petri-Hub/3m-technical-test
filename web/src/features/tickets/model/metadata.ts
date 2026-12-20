@@ -1,0 +1,88 @@
+import {
+  Category,
+  Priority,
+  SortOrder,
+  TicketSort,
+  TicketStatus,
+} from "@/api/model"
+
+export const ticketStatuses: readonly TicketStatus[] = [
+  TicketStatus.OPEN,
+  TicketStatus.IN_PROGRESS,
+  TicketStatus.RESOLVED,
+  TicketStatus.CLOSED,
+]
+
+export const ticketCategories: readonly Category[] = [
+  Category.IT,
+  Category.FACILITIES,
+  Category.HR,
+  Category.OTHER,
+]
+
+export const ticketPriorities: readonly Priority[] = [
+  Priority.LOW,
+  Priority.MEDIUM,
+  Priority.HIGH,
+  Priority.URGENT,
+]
+
+export const ticketSorts: readonly TicketSort[] = [
+  TicketSort.created,
+  TicketSort.priority,
+]
+
+export const sortOrders: readonly SortOrder[] = [SortOrder.desc, SortOrder.asc]
+
+export const statusLabels: Record<TicketStatus, string> = {
+  [TicketStatus.OPEN]: "Open",
+  [TicketStatus.IN_PROGRESS]: "In progress",
+  [TicketStatus.RESOLVED]: "Resolved",
+  [TicketStatus.CLOSED]: "Closed",
+}
+
+export const statusBadgeClasses: Record<TicketStatus, string> = {
+  [TicketStatus.OPEN]:
+    "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300",
+  [TicketStatus.IN_PROGRESS]:
+    "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300",
+  [TicketStatus.RESOLVED]:
+    "border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-950/50 dark:text-green-300",
+  [TicketStatus.CLOSED]:
+    "border-neutral-200 bg-neutral-50 text-neutral-700 dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-300",
+}
+
+export const priorityLabels: Record<Priority, string> = {
+  [Priority.LOW]: "Low",
+  [Priority.MEDIUM]: "Medium",
+  [Priority.HIGH]: "High",
+  [Priority.URGENT]: "Urgent",
+}
+
+export const priorityBadgeClasses: Record<Priority, string> = {
+  [Priority.LOW]:
+    "border-neutral-200 bg-neutral-50 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-950/40 dark:text-neutral-400",
+  [Priority.MEDIUM]:
+    "border-neutral-300 bg-neutral-100 text-neutral-800 dark:border-neutral-700 dark:bg-neutral-900/70 dark:text-neutral-200",
+  [Priority.HIGH]:
+    "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-800 dark:bg-orange-950/50 dark:text-orange-300",
+  [Priority.URGENT]:
+    "border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300",
+}
+
+export const categoryLabels: Record<Category, string> = {
+  [Category.IT]: "IT",
+  [Category.FACILITIES]: "Facilities",
+  [Category.HR]: "HR",
+  [Category.OTHER]: "Other",
+}
+
+export const sortLabels: Record<TicketSort, string> = {
+  [TicketSort.created]: "Created",
+  [TicketSort.priority]: "Priority",
+}
+
+export const orderLabels: Record<SortOrder, string> = {
+  [SortOrder.desc]: "Descending",
+  [SortOrder.asc]: "Ascending",
+}

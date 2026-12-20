@@ -68,7 +68,7 @@ describe("Helpdesk shell", () => {
     expect(
       await screen.findByRole("heading", { name: "Tickets" }),
     ).toBeInTheDocument()
-    expect(screen.getByText("No tickets to display yet.")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /New ticket/ })).toBeInTheDocument()
   })
 
   it("shows the not-found page for an unknown path", async () => {

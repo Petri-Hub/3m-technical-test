@@ -6,6 +6,7 @@ import {
   Navigate,
   Outlet,
   redirect,
+  stripSearchParams,
   useLocation,
   useRouter,
   type RouterHistory,
@@ -17,6 +18,12 @@ import {
 } from "@/features/auth/model/redirect"
 import { RegisterPage } from "@/features/auth/pages/RegisterPage"
 import { SignInPage } from "@/features/auth/pages/SignInPage"
+import {
+  ticketListSearchDefaults,
+  ticketListSearchSchema,
+} from "@/features/tickets/model/search"
+import { NewTicketPage } from "@/features/tickets/pages/NewTicketPage"
+import { TicketDetailPage } from "@/features/tickets/pages/TicketDetailPage"
 import { TicketListPage } from "@/features/tickets/pages/TicketListPage"
 import { AppLayout } from "./layout"
 import { NotFoundPage } from "./NotFoundPage"
@@ -54,7 +61,23 @@ const registerRoute = createRoute({
 const ticketsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/tickets",
+  validateSearch: ticketListSearchSchema,
+  search: {
+    middlewares: [stripSearchParams(ticketListSearchDefaults)],
+  },
   component: TicketListPage,
+})
+
+const newTicketRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/tickets/new",
+  component: NewTicketPage,
+})
+
+const ticketDetailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/tickets/$ticketId",
+  component: TicketDetailPage,
 })
 
 const routeTree = rootRoute.addChildren([
@@ -62,6 +85,8 @@ const routeTree = rootRoute.addChildren([
   signInRoute,
   registerRoute,
   ticketsRoute,
+  newTicketRoute,
+  ticketDetailRoute,
 ])
 
 export function createAppRouter(history?: RouterHistory) {
