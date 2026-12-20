@@ -10,6 +10,12 @@
 
 <br>
 
+## Showcase
+
+<!-- To add the video: drag the .mp4 into this file in GitHub's web editor. GitHub uploads it and inserts a user-attachments link that plays inline. -->
+
+<p align="center"><i>🎬 A short walkthrough lands here once the app runs: an employee opens a ticket, two agents race to claim it, and every open screen updates live.</i></p>
+
 ## About
 
 > **TL;DR:** a 3M technical test: a ticketing platform for internal support, with a FastAPI and SQLite backend and a React 19 frontend. Employees open tickets, a support agent claims each one and works it through a fixed workflow as its assignee, and every open screen sees each change as it happens.
@@ -23,27 +29,23 @@ The brief asks for code that reflects how you'd write production software, so ev
 **Real engineering, sized to the problem.**<br>
 Deliberately not over-engineered: the production basics from the first commit (CI, linting, formatting, strict types, regression tests, automated deploys), and nothing this system doesn't need, which is why it runs on SQLite instead of Postgres.
 
-**Ready for AI agents.**<br>
-An [AGENTS.md](AGENTS.md), rules for Claude Code and docs written for people and agents alike, so anyone can direct an agent to extend it without breaking the design.
+**Tailored to work with AI agents.**<br>
+An AGENTS.md that agents read first, rules for Claude Code that load for the code being changed, and automated checks that catch an agent's mistakes, so anyone can direct an agent to extend it without breaking the design.
 
-**Built to last.**<br>
-Made to be maintained for months by people who weren't here: every decision is written down, and schema fuzzing and telemetry ship with it.
-
-## Showcase
-
-<!-- To add the video: drag the .mp4 into this file in GitHub's web editor. GitHub uploads it and inserts a user-attachments link that plays inline. -->
-
-<p align="center"><i>🎬 A short walkthrough lands here once the app runs: an employee opens a ticket, two agents race to claim it, and every open screen updates live.</i></p>
+**Documented to last.**<br>
+Written to be maintained for months by people who weren't here: every decision is recorded with the alternatives that lost, and every doc opens with a short summary for people before the exact rules agents need.
 
 ## How it works
-
-<p align="center">
-  <img src="docs/images/how-it-works.svg" alt="Employees and support agents use the web app, a static React site on GitHub Pages. It calls the FastAPI service over REST with a session cookie, and FastAPI streams live changes back over SSE. FastAPI handles auth, tickets and the workflow inside the API host's one container, reads and writes one SQLite file on a persistent volume, and can send traces to an optional OpenTelemetry collector." />
-</p>
 
 **A ticket moves through four statuses.** An employee opens a ticket with a title, description, category and priority, and it starts as Open. A support agent claims it, which moves it to In progress and makes them its assignee. The assignee works it, resolves it and finally closes it. A resolved ticket can go back to In progress if the fix didn't hold, and a closed one is final. Every move is recorded in the ticket's history with who made it and when.
 
 **Each side sees what it needs.** Employees see only the tickets they opened. Support agents see the whole queue, filter and sort it, and are the only ones who change a ticket's status. Both sign in with an email and password, and a demo mode signs in with one click.
+
+## Architecture
+
+<p align="center">
+  <img src="docs/images/architecture.svg" alt="Employees and support agents use the web app, a static React site on GitHub Pages. It calls the FastAPI service over REST with a session cookie, and FastAPI streams live changes back over SSE. FastAPI handles auth, tickets and the workflow inside the API host's one container, reads and writes one SQLite file on a persistent volume, and can send traces to an optional OpenTelemetry collector." />
+</p>
 
 **The web app is a static React app, and everything else happens in the API.** The browser loads the app from GitHub Pages and calls a REST API built with FastAPI. The API checks who is asking, applies the workflow rules and keeps every user, ticket and history entry in one SQLite file. [API.md](docs/API.md) lists the endpoints.
 
