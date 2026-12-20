@@ -23,6 +23,8 @@ import {
   ticketStatuses,
 } from "../model/metadata"
 import { toggleFilterValue, type TicketListSearch } from "../model/search"
+import { MobileFilterGroup } from "./MobileFilterGroup"
+import { MobileSingleSelectGroup } from "./MobileSingleSelectGroup"
 
 interface MobileFilterSheetProps {
   value: TicketListSearch
@@ -142,88 +144,5 @@ export function MobileFilterSheet({
         </SheetFooter>
       </SheetContent>
     </Sheet>
-  )
-}
-
-interface MobileFilterGroupProps<T extends string> {
-  label: string
-  options: readonly T[]
-  labels: Record<T, string>
-  selected: readonly T[]
-  onToggle: (option: T) => void
-}
-
-function MobileFilterGroup<T extends string>({
-  label,
-  options,
-  labels,
-  selected,
-  onToggle,
-}: MobileFilterGroupProps<T>) {
-  return (
-    <div className="space-y-3 py-4">
-      <p className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-        {label}
-      </p>
-      <div className="grid grid-cols-2 gap-2">
-        {options.map((option) => {
-          const isSelected = selected.includes(option)
-
-          return (
-            <Button
-              key={option}
-              type="button"
-              variant={isSelected ? "default" : "outline"}
-              aria-pressed={isSelected}
-              className="min-h-11"
-              onClick={() => {
-                onToggle(option)
-              }}
-            >
-              {labels[option]}
-            </Button>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
-interface MobileSingleSelectGroupProps<T extends string> {
-  label: string
-  options: readonly T[]
-  labels: Record<T, string>
-  selected: T
-  onSelect: (option: T) => void
-}
-
-function MobileSingleSelectGroup<T extends string>({
-  label,
-  options,
-  labels,
-  selected,
-  onSelect,
-}: MobileSingleSelectGroupProps<T>) {
-  return (
-    <div className="space-y-3 py-4">
-      <p className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-        {label}
-      </p>
-      <div className="grid grid-cols-2 gap-2">
-        {options.map((option) => (
-          <Button
-            key={option}
-            type="button"
-            variant={selected === option ? "default" : "outline"}
-            className="min-h-11"
-            onClick={() => {
-              onSelect(option)
-            }}
-          >
-            {labels[option]}
-          </Button>
-        ))}
-      </div>
-    </div>
   )
 }

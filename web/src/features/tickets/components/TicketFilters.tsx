@@ -1,4 +1,3 @@
-import type { ReactNode } from "react"
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -6,26 +5,17 @@ import {
   XIcon,
 } from "lucide-react"
 import { SortOrder } from "@/api/model"
-import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/shared/ui/dropdown-menu"
 import * as metadata from "../model/metadata"
 import {
   clearFilters,
   countActiveFilters,
-  toggleFilterValue,
   type TicketListSearch,
 } from "../model/search"
 import { MobileFilterSheet } from "./MobileFilterSheet"
+import { MultiSelectFilterMenu } from "./MultiSelectFilterMenu"
+import { SingleSelectMenu } from "./SingleSelectMenu"
 
-const MENU_TRIGGER_CLASS = "h-8 gap-1.5 border-border bg-card px-2.5"
 const MENU_ICON_CLASS = "size-3.5 text-muted-foreground"
 
 interface TicketFiltersProps {
@@ -133,114 +123,5 @@ export function TicketFilters({ value, total, onChange }: TicketFiltersProps) {
         {totalCount}
       </div>
     </div>
-  )
-}
-
-function MultiSelectFilterMenu<T extends string>({
-  label,
-  options,
-  labels,
-  selected,
-  onChange,
-}: {
-  label: string
-  options: readonly T[]
-  labels: Record<T, string>
-  selected: readonly T[]
-  onChange: (next: T[]) => void
-}) {
-  const hasSelection = selected.length > 0
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          aria-label={label}
-          className={cn(
-            MENU_TRIGGER_CLASS,
-            hasSelection && "border-foreground/40 text-foreground",
-          )}
-        >
-          <span>{label}</span>
-          {hasSelection && (
-            <span className="bg-muted px-1 py-0.5 text-[10px] leading-none text-foreground tabular-nums">
-              {selected.length}
-            </span>
-          )}
-          <ChevronDownIcon aria-hidden="true" className={MENU_ICON_CLASS} />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="min-w-44">
-        {options.map((option) => (
-          <DropdownMenuCheckboxItem
-            key={option}
-            checked={selected.includes(option)}
-            onSelect={(event) => {
-              event.preventDefault()
-            }}
-            onCheckedChange={() => {
-              onChange(toggleFilterValue(selected, option))
-            }}
-          >
-            {labels[option]}
-          </DropdownMenuCheckboxItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
-
-function SingleSelectMenu<T extends string>({
-  ariaLabel,
-  options,
-  labels,
-  value,
-  leading,
-  trailing,
-  onChange,
-}: {
-  ariaLabel: string
-  options: readonly T[]
-  labels: Record<T, string>
-  value: T
-  leading?: ReactNode
-  trailing?: ReactNode
-  onChange: (next: T) => void
-}) {
-  function handleValueChange(next: string) {
-    const matched = options.find((option) => option === next)
-    if (matched !== undefined) {
-      onChange(matched)
-    }
-  }
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          aria-label={ariaLabel}
-          className={MENU_TRIGGER_CLASS}
-        >
-          {leading}
-          <span>{labels[value]}</span>
-          {trailing}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="min-w-40">
-        <DropdownMenuRadioGroup value={value} onValueChange={handleValueChange}>
-          {options.map((option) => (
-            <DropdownMenuRadioItem key={option} value={option}>
-              {labels[option]}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
   )
 }

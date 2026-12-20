@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link } from "@tanstack/react-router"
-import { Controller, useForm, useWatch, type Control } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { Category, Priority, type NewTicket } from "@/api/model"
 import {
   CreateTicketBody,
@@ -13,13 +13,6 @@ import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
 import { Label } from "@/shared/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select"
 import { Textarea } from "@/shared/ui/textarea"
 import {
   categoryLabels,
@@ -27,6 +20,8 @@ import {
   ticketCategories,
   ticketPriorities,
 } from "../model/metadata"
+import { CharacterCounter } from "./CharacterCounter"
+import { TicketSelectField } from "./TicketSelectField"
 
 export type TicketFormValues = NewTicket
 
@@ -230,93 +225,6 @@ export function TicketForm({
         </Button>
       </div>
     </form>
-  )
-}
-
-interface TicketSelectFieldProps<
-  TName extends "category" | "priority",
-  TOption extends TicketFormValues[TName],
-> {
-  id: string
-  label: string
-  name: TName
-  placeholder: string
-  options: readonly TOption[]
-  labels: Record<TOption, string>
-  control: Control<TicketFormValues>
-  errorMessage?: string
-}
-
-function TicketSelectField<
-  TName extends "category" | "priority",
-  TOption extends TicketFormValues[TName],
->({
-  id,
-  label,
-  name,
-  placeholder,
-  options,
-  labels,
-  control,
-  errorMessage,
-}: TicketSelectFieldProps<TName, TOption>) {
-  const errorId = `${id}-error`
-
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-
-      <Controller
-        control={control}
-        name={name}
-        render={({ field }) => (
-          <Select value={field.value} onValueChange={field.onChange}>
-            <SelectTrigger
-              id={id}
-              aria-invalid={errorMessage !== undefined}
-              aria-describedby={errorMessage ? errorId : undefined}
-            >
-              <SelectValue placeholder={placeholder} />
-            </SelectTrigger>
-
-            <SelectContent>
-              {options.map((option) => (
-                <SelectItem key={option} value={option}>
-                  {labels[option]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-      />
-
-      {errorMessage && (
-        <p id={errorId} role="alert" className="text-xs text-destructive">
-          {errorMessage}
-        </p>
-      )}
-    </div>
-  )
-}
-
-function CharacterCounter({
-  current,
-  maximum,
-}: {
-  current: number
-  maximum: number
-}) {
-  const overLimit = current > maximum
-
-  return (
-    <span
-      className={cn(
-        "font-mono text-[11px] tracking-wider tabular-nums",
-        overLimit ? "text-destructive" : "text-muted-foreground",
-      )}
-    >
-      {current} / {maximum}
-    </span>
   )
 }
 

@@ -1,14 +1,14 @@
-import type { ReactNode } from "react"
 import type { TicketDetail, TicketStatus } from "@/api/model"
-import { Button } from "@/shared/ui/button"
 import { categoryLabels } from "../model/metadata"
 import {
   formatAbsoluteTimestamp,
   formatShortTimestamp,
 } from "../model/relativeTime"
 import type { WorkflowAction } from "../model/workflow"
+import { MetadataRow } from "./MetadataRow"
 import { PriorityBadge } from "./PriorityBadge"
 import { StatusBadge } from "./StatusBadge"
+import { TransitionActions } from "./TransitionActions"
 
 interface TicketMetadataPanelProps {
   ticket: TicketDetail
@@ -78,62 +78,5 @@ export function TicketMetadataPanel({
         </MetadataRow>
       </dl>
     </aside>
-  )
-}
-
-function TransitionActions({
-  actions,
-  pendingStatus,
-  onTransition,
-}: {
-  actions: readonly WorkflowAction[]
-  pendingStatus: TicketStatus | null
-  onTransition: (toStatus: TicketStatus) => void
-}) {
-  const isPending = pendingStatus !== null
-
-  return (
-    <div className="space-y-2 border-b border-border p-4">
-      {actions.map((action) => {
-        const isCurrentPending = pendingStatus === action.toStatus
-        const buttonLabel = isCurrentPending
-          ? action.pendingLabel
-          : action.variant === "primary"
-            ? `${action.label} →`
-            : action.label
-
-        return (
-          <Button
-            key={action.toStatus}
-            type="button"
-            variant={action.variant === "primary" ? "default" : "outline"}
-            disabled={isPending}
-            onClick={() => {
-              onTransition(action.toStatus)
-            }}
-            className="min-h-11 w-full sm:min-h-9"
-          >
-            {buttonLabel}
-          </Button>
-        )
-      })}
-    </div>
-  )
-}
-
-function MetadataRow({
-  label,
-  children,
-}: {
-  label: string
-  children: ReactNode
-}) {
-  return (
-    <div className="flex items-center justify-between gap-4 px-4 py-3">
-      <dt className="shrink-0 font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-        {label}
-      </dt>
-      <dd className="min-w-0 text-right text-sm text-foreground">{children}</dd>
-    </div>
   )
 }
