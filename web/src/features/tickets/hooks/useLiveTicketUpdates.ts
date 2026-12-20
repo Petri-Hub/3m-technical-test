@@ -7,6 +7,8 @@ import {
 } from "@/api/endpoints/tickets/tickets"
 import { useServerEvents } from "@/shared/hooks/useServerEvents"
 
+type TicketChange = z.infer<typeof ticketChangePayload>
+
 const TICKET_EVENT_NAMES = ["ticket.created", "ticket.updated"] as const
 
 const ticketChangePayload = z.object({
@@ -14,22 +16,34 @@ const ticketChangePayload = z.object({
   version: z.number().int().min(1),
 })
 
-type TicketChange = z.infer<typeof ticketChangePayload>
-
 export function useLiveTicketUpdates() {
   const queryClient = useQueryClient()
 
-  useServerEvents(getStreamTicketEventsUrl(), TICKET_EVENT_NAMES, (rawData) => {
+  useServerEvents(
+    getStreamTicketEventsUrl(),
+    TICKET_EVENT_NAMES,
+    handleTicketEvent,
+  )
+
+  function handleTicketEvent(rawData: string) {
     const change = parseTicketChange(rawData)
     if (change === null) {
       return
     }
 
+    refreshTicketList()
+    refreshTicketDetail(change.ticket_id)
+  }
+
+  function refreshTicketList() {
     void queryClient.invalidateQueries({ queryKey: getListTicketsQueryKey() })
+  }
+
+  function refreshTicketDetail(ticketId: number) {
     void queryClient.invalidateQueries({
-      queryKey: getGetTicketQueryKey(change.ticket_id),
+      queryKey: getGetTicketQueryKey(ticketId),
     })
-  })
+  }
 }
 
 function parseTicketChange(rawData: string): TicketChange | null {

@@ -8,16 +8,31 @@ export function useSignOutSession() {
   const queryClient = useQueryClient()
   const router = useRouter()
 
-  return useSignOut({
+  const signOutMutation = useSignOut({
     mutation: {
       onSuccess: async () => {
-        await queryClient.cancelQueries()
-        queryClient.clear()
-        await router.navigate({ to: "/sign-in", replace: true })
+        await cancelActiveQueries()
+        clearQueryCache()
+
+        await redirectToSignIn()
       },
       onError: (error) => {
         toast.error(describeProblem(error))
       },
     },
   })
+
+  async function cancelActiveQueries() {
+    await queryClient.cancelQueries()
+  }
+
+  function clearQueryCache() {
+    queryClient.clear()
+  }
+
+  async function redirectToSignIn() {
+    await router.navigate({ to: "/sign-in", replace: true })
+  }
+
+  return signOutMutation
 }

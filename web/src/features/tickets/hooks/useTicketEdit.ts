@@ -1,4 +1,4 @@
-import { useQueryClient, type QueryClient } from "@tanstack/react-query"
+import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import {
   getGetTicketQueryKey,
@@ -27,38 +27,76 @@ export function useTicketEdit({
   const queryClient = useQueryClient()
   const ticketKey = getGetTicketQueryKey(ticketId)
 
-  return useEditTicket<EditTicketMutationError, EditContext>({
+  const editTicketMutation = useEditTicket<
+    EditTicketMutationError,
+    EditContext
+  >({
     mutation: {
       onMutate: async ({ data }) => {
-        await queryClient.cancelQueries({ queryKey: ticketKey })
+        await cancelTicketQueries()
 
-        const previous = queryClient.getQueryData<TicketDetail>(ticketKey)
-
-        queryClient.setQueryData<TicketDetail>(ticketKey, (ticket) =>
-          applyOptimisticEdit(ticket, data),
-        )
+        const previous = readCachedTicket()
+        cacheOptimisticEdit(data)
 
         return { previous }
       },
       onSuccess: (updatedTicket) => {
-        queryClient.setQueryData(ticketKey, updatedTicket)
+        cacheTicket(updatedTicket)
         onResolved?.()
-        toast.success("Ticket updated")
+        showUpdatedToast()
       },
       onError: (error, _variables, context) => {
-        restoreTicketSnapshot(queryClient, ticketKey, context?.previous)
-
-        if (isTicketConflict(error)) {
-          const message = describeTicketConflict(error)
-          onConflict?.(message)
-          toast.error(message)
-        }
+        restoreTicketSnapshot(context?.previous)
+        reportEditConflict(error)
       },
       onSettled: async () => {
-        await invalidateTicketQueries(queryClient, ticketKey)
+        await refreshTicketQueries()
       },
     },
   })
+
+  async function cancelTicketQueries() {
+    await queryClient.cancelQueries({ queryKey: ticketKey })
+  }
+
+  function readCachedTicket(): TicketDetail | undefined {
+    return queryClient.getQueryData<TicketDetail>(ticketKey)
+  }
+
+  function cacheOptimisticEdit(edit: TicketEdit) {
+    queryClient.setQueryData<TicketDetail>(ticketKey, (ticket) =>
+      applyOptimisticEdit(ticket, edit),
+    )
+  }
+
+  function cacheTicket(ticket: TicketDetail) {
+    queryClient.setQueryData(ticketKey, ticket)
+  }
+
+  function restoreTicketSnapshot(previous: TicketDetail | undefined) {
+    if (previous !== undefined) {
+      queryClient.setQueryData(ticketKey, previous)
+    }
+  }
+
+  function reportEditConflict(error: EditTicketMutationError) {
+    if (!isTicketConflict(error)) {
+      return
+    }
+
+    const message = describeTicketConflict(error)
+    onConflict?.(message)
+    toast.error(message)
+  }
+
+  async function refreshTicketQueries() {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ticketKey }),
+      queryClient.invalidateQueries({ queryKey: getListTicketsQueryKey() }),
+    ])
+  }
+
+  return editTicketMutation
 }
 
 function applyOptimisticEdit(
@@ -78,22 +116,6 @@ function applyOptimisticEdit(
   }
 }
 
-function restoreTicketSnapshot(
-  queryClient: QueryClient,
-  ticketKey: ReturnType<typeof getGetTicketQueryKey>,
-  previous: TicketDetail | undefined,
-) {
-  if (previous !== undefined) {
-    queryClient.setQueryData(ticketKey, previous)
-  }
-}
-
-async function invalidateTicketQueries(
-  queryClient: QueryClient,
-  ticketKey: ReturnType<typeof getGetTicketQueryKey>,
-) {
-  await Promise.all([
-    queryClient.invalidateQueries({ queryKey: ticketKey }),
-    queryClient.invalidateQueries({ queryKey: getListTicketsQueryKey() }),
-  ])
+function showUpdatedToast() {
+  toast.success("Ticket updated")
 }

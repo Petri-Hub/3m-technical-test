@@ -87,28 +87,40 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
   }
 
   async function handleEditTicket(values: TicketFormValues) {
-    setConflictMessage(null)
+    clearConflictNotice()
 
     try {
-      await editMutation.mutateAsync({
-        ticketId: ticket.id,
-        data: {
-          title: values.title,
-          description: values.description,
-          category: values.category,
-          priority: values.priority,
-          version: ticket.version,
-        },
-      })
-      setIsEditing(false)
+      await saveTicketEdit(values)
+      closeEditForm()
     } catch (mutationError) {
       if (isTicketConflict(mutationError)) {
-        setIsEditing(false)
+        closeEditForm()
         return
       }
 
       throw mutationError
     }
+  }
+
+  function clearConflictNotice() {
+    setConflictMessage(null)
+  }
+
+  async function saveTicketEdit(values: TicketFormValues) {
+    await editMutation.mutateAsync({
+      ticketId: ticket.id,
+      data: {
+        title: values.title,
+        description: values.description,
+        category: values.category,
+        priority: values.priority,
+        version: ticket.version,
+      },
+    })
+  }
+
+  function closeEditForm() {
+    setIsEditing(false)
   }
 
   return (

@@ -1,4 +1,4 @@
-import { useQueryClient, type QueryClient } from "@tanstack/react-query"
+import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import {
   getGetTicketQueryKey,
@@ -32,33 +32,77 @@ export function useTicketTransition({
   const queryClient = useQueryClient()
   const ticketKey = getGetTicketQueryKey(ticketId)
 
-  return useTransitionTicket<TransitionTicketMutationError, TransitionContext>({
+  const transitionTicketMutation = useTransitionTicket<
+    TransitionTicketMutationError,
+    TransitionContext
+  >({
     mutation: {
       onMutate: async ({ data }) => {
-        await queryClient.cancelQueries({ queryKey: ticketKey })
+        await cancelTicketQueries()
 
-        const previous = queryClient.getQueryData<TicketDetail>(ticketKey)
-
-        queryClient.setQueryData<TicketDetail>(ticketKey, (ticket) =>
-          applyOptimisticStatus(ticket, data.to_status, currentUser),
-        )
+        const previous = readCachedTicket()
+        cacheOptimisticStatus(data.to_status)
 
         return { previous }
       },
       onSuccess: (updatedTicket) => {
-        queryClient.setQueryData(ticketKey, updatedTicket)
+        cacheTicket(updatedTicket)
         onResolved?.()
-        toast.success(`Ticket moved to ${statusLabels[updatedTicket.status]}`)
+        showTransitionToast(updatedTicket)
       },
       onError: (error, _variables, context) => {
-        restoreTicketSnapshot(queryClient, ticketKey, context?.previous)
-        reportTransitionError(error, onConflict)
+        restoreTicketSnapshot(context?.previous)
+        reportTransitionError(error)
       },
       onSettled: async () => {
-        await invalidateTicketQueries(queryClient, ticketKey)
+        await refreshTicketQueries()
       },
     },
   })
+
+  async function cancelTicketQueries() {
+    await queryClient.cancelQueries({ queryKey: ticketKey })
+  }
+
+  function readCachedTicket(): TicketDetail | undefined {
+    return queryClient.getQueryData<TicketDetail>(ticketKey)
+  }
+
+  function cacheOptimisticStatus(toStatus: TicketStatus) {
+    queryClient.setQueryData<TicketDetail>(ticketKey, (ticket) =>
+      applyOptimisticStatus(ticket, toStatus, currentUser),
+    )
+  }
+
+  function cacheTicket(ticket: TicketDetail) {
+    queryClient.setQueryData(ticketKey, ticket)
+  }
+
+  function restoreTicketSnapshot(previous: TicketDetail | undefined) {
+    if (previous !== undefined) {
+      queryClient.setQueryData(ticketKey, previous)
+    }
+  }
+
+  function reportTransitionError(error: TransitionTicketMutationError) {
+    if (isTicketConflict(error)) {
+      const message = describeTicketConflict(error)
+      onConflict?.(message)
+      toast.error(message)
+      return
+    }
+
+    toast.error(describeProblem(error))
+  }
+
+  async function refreshTicketQueries() {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ticketKey }),
+      queryClient.invalidateQueries({ queryKey: getListTicketsQueryKey() }),
+    ])
+  }
+
+  return transitionTicketMutation
 }
 
 function applyOptimisticStatus(
@@ -83,36 +127,6 @@ function applyOptimisticStatus(
   }
 }
 
-function restoreTicketSnapshot(
-  queryClient: QueryClient,
-  ticketKey: ReturnType<typeof getGetTicketQueryKey>,
-  previous: TicketDetail | undefined,
-) {
-  if (previous !== undefined) {
-    queryClient.setQueryData(ticketKey, previous)
-  }
-}
-
-function reportTransitionError(
-  error: TransitionTicketMutationError,
-  onConflict?: (message: string) => void,
-) {
-  if (isTicketConflict(error)) {
-    const message = describeTicketConflict(error)
-    onConflict?.(message)
-    toast.error(message)
-    return
-  }
-
-  toast.error(describeProblem(error))
-}
-
-async function invalidateTicketQueries(
-  queryClient: QueryClient,
-  ticketKey: ReturnType<typeof getGetTicketQueryKey>,
-) {
-  await Promise.all([
-    queryClient.invalidateQueries({ queryKey: ticketKey }),
-    queryClient.invalidateQueries({ queryKey: getListTicketsQueryKey() }),
-  ])
+function showTransitionToast(ticket: TicketDetail) {
+  toast.success(`Ticket moved to ${statusLabels[ticket.status]}`)
 }
