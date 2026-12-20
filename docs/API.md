@@ -2,10 +2,10 @@
 
 ## 🎯 In short
 
-> This document specifies the HTTP REST and Server-Sent Events contract between the React SPA and the FastAPI backend. Every business endpoint lives under `/api/v1`, uses integer ids, authenticates with an httpOnly JWT cookie and returns RFC 9457 Problem Details on error. This file is a draft until the contract is finalized and `contract/openapi.json` is exported from FastAPI as the machine-readable source of truth.
+> This document specifies the HTTP REST and Server-Sent Events contract between the React SPA and the FastAPI backend. Every business endpoint lives under `/api/v1`, uses integer ids, authenticates with an httpOnly JWT cookie and returns RFC 9457 Problem Details on error. FastAPI exports `contract/openapi.json` from the application routes and schemas as the machine-readable source of truth, and Orval generates the web client from it.
 
 > [!NOTE]
-> **Draft until the contract is generated from code.** Once the initial contract and app shell are in place, FastAPI exports `contract/openapi.json` and Orval generates the TypeScript client, TanStack Query hooks, Zod schemas and MSW handlers.
+> **Contract exported from code.** FastAPI exports `contract/openapi.json` and Orval generates the TypeScript client, TanStack Query hooks, Zod schemas and MSW handlers. CI fails whenever the exported contract and the routes drift.
 
 ## 🌐 Base URL and versioning
 
@@ -25,7 +25,7 @@
 
 | Method | Path | Who | Purpose | Success | Errors |
 |---|---|---|---|---|---|
-| `POST` | `/api/v1/auth/register` | Anyone | Create an `EMPLOYEE` account and set session cookie | `201` | `403`, `422`, `429` |
+| `POST` | `/api/v1/auth/register` | Anyone | Create an `EMPLOYEE` account and set session cookie | `201` | `403`, `409`, `422`, `429` |
 | `POST` | `/api/v1/auth/login` | Anyone | Authenticate email and password and set session cookie | `200` | `401`, `403`, `422`, `429` |
 | `POST` | `/api/v1/auth/logout` | Anyone | Clear the session cookie | `204` | `403` |
 | `GET` | `/api/v1/auth/me` | Signed in | Return the authenticated user profile | `200` | `401` |
@@ -33,6 +33,7 @@
 | `GET` | `/api/v1/tickets` | Signed in | List tickets with filters, sort and pagination | `200` | `401`, `422` |
 | `POST` | `/api/v1/tickets` | `EMPLOYEE` or `SUPPORT` | Create a ticket (caller becomes reporter, status `OPEN`) | `201` | `401`, `403`, `422` |
 | `GET` | `/api/v1/tickets/{id}` | Reporter or `SUPPORT` | Fetch full ticket detail with chronological history | `200` | `401`, `403`, `404`, `422` |
+| `PATCH` | `/api/v1/tickets/{id}` | Reporter (`OPEN` only) | Edit title, description, category or priority with optimistic lock `version` | `200` | `401`, `403`, `404`, `409`, `422` |
 | `POST` | `/api/v1/tickets/{id}/transitions` | `SUPPORT` | Transition status with optimistic lock `version` | `200` | `401`, `403`, `404`, `409`, `422` |
 | `GET` | `/api/v1/events` | Signed in | Stream SSE ticket change notifications | `200` | `401` |
 | `GET` | `/health` | Anyone | Liveness and SQLite connectivity check | `200` | `503` |
@@ -89,6 +90,18 @@ Employees always see only tickets where they are the reporter. Support agents se
   "description": "Power light blinks amber after pressing the wall switch.",
   "category": "FACILITIES",
   "priority": "MEDIUM"
+}
+```
+
+**Edit ticket (`PATCH /api/v1/tickets/{id}`)**
+
+Only the ticket's reporter may edit it, and only while its status is `OPEN`. Include `version` and at least one editable field (`title`, `description`, `category` or `priority`). Each edit increments `version` and appends an `EDITED` event (`from_status` and `to_status` both `OPEN`).
+
+```json
+{
+  "title": "Projector in meeting room 3B blinks amber",
+  "priority": "HIGH",
+  "version": 1
 }
 ```
 
@@ -154,9 +167,13 @@ Every error response uses media type `application/problem+json` and a stable `ty
 | `/problems/unauthenticated` | `401` | Missing, invalid or expired session cookie, or invalid login credentials. |
 | `/problems/forbidden` | `403` | Caller lacks role or ownership permission, or `Origin` header check failed. |
 | `/problems/not-found` | `404` | Ticket does not exist, or demo sign-in is disabled. |
+| `/problems/email-taken` | `409` | An account with that email address already exists. |
 | `/problems/invalid-transition` | `409` | Requested status move is not in the workflow transition table. |
+| `/problems/ticket-not-editable` | `409` | Ticket can only be edited while its status is `OPEN`. |
 | `/problems/version-conflict` | `409` | Expected `version` is stale; includes the current ticket snapshot and who changed it. |
 | `/problems/rate-limited` | `429` | Authentication rate limit exceeded. |
+| `/problems/not-implemented` | `501` | Temporary stub response returned before an endpoint's behavior is implemented. |
+| `/problems/service-unavailable` | `503` | Database is unreachable. |
 
 > [!IMPORTANT]
 > **OpenAPI declaration for `422`.** FastAPI emits its own `HTTPValidationError` schema by default. We replace the validation exception handler and explicitly declare `422` as Problem Details in the OpenAPI document so Orval's generated frontend types and Schemathesis match the runtime response.
@@ -165,7 +182,7 @@ Every error response uses media type `application/problem+json` and a stable `ty
 
 The SSE endpoint streams lightweight notifications after each ticket commit. Each connection receives only events its authenticated user is allowed to see.
 
-- **Event names.** `ticket.created` when a ticket is opened; `ticket.updated` when a ticket transitions status.
+- **Event names.** `ticket.created` when a ticket is opened; `ticket.updated` when a ticket is edited or transitions status.
 - **Payload.** JSON containing ids only (`{"ticket_id": 1042, "version": 2}`), never ticket content. The client invalidates matching TanStack Query caches and refetches through standard REST endpoints.
 - **Keep-alive.** The server sends an SSE comment line (`: keep-alive`) every 15 seconds to keep proxies from closing idle streams.
 - **Bounded queue and expiry.** Each connection's in-memory queue holds about 100 events. If a slow client overflows the queue or its session token expires, the server closes the stream; the client reconnects and refetches.

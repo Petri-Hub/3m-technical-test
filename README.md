@@ -75,6 +75,7 @@ The brief leaves some product questions open. [REQUIREMENTS.md](docs/REQUIREMENT
 - **There are accounts, though the brief doesn't ask for them,** because the two roles have different powers and the history must say who did what. A demo mode signs in with one click.
 - **Employees see only their own tickets.** Support agents see all tickets, and only they change status. Sign-up creates employees; support accounts come from the seed data.
 - **The workflow moves forward, and a resolved ticket can reopen.** Claiming a ticket makes the agent its assignee, and a closed ticket is final.
+- **Reporters can edit their own tickets while they are Open.** Once a support agent claims a ticket, its details are locked, and every edit is recorded in the ticket's history.
 - **Priority sorts by urgency, Urgent first,** not alphabetically. Categories are IT, Facilities, HR and Other.
 - **The workload is small:** tens to a few hundred people and at most a few hundred tickets a week.
 
