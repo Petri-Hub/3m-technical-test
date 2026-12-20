@@ -36,7 +36,7 @@ flowchart BT
 | **Schema fuzzing** | 🟡 Bonus | Schemathesis | Generated valid, boundary and invalid requests against every endpoint from `contract/openapi.json` | Under a minute |
 
 > [!NOTE]
-> **Local and CI gate.** `make check` runs formatting, linting, strict typing, import boundary checks, contract drift checks and all unit, integration and web tests. End-to-end Playwright tests run in CI against Docker Compose.
+> **Local and CI gate.** `make check` runs formatting, linting, strict typing, import boundary checks, contract drift checks and all unit, integration and web tests. End-to-end Playwright tests run locally via `make e2e` and on every pull request in CI against Docker Compose, uploading the HTML report with retry traces on failure.
 
 ## ✅ What each level must cover
 
@@ -64,7 +64,13 @@ flowchart BT
 
 ### End to end
 
-- **Full ticket lifecycle.** An employee signs in and creates a ticket, a support agent claims and resolves it, and the ticket detail page displays the complete status history.
+End-to-end tests live in `e2e/` and run Chromium against the Docker Compose stack with demo mode and seed data enabled. `make e2e` starts from a fresh database volume, waits for `/health` and the web server, runs Playwright and tears the stack down even when tests fail.
+
+- **Demo sign-in and ticket creation.** An employee signs in with the demo button, creates a ticket and sees it in their ticket list with its status, priority, category and reporter.
+- **Role-scoped visibility.** An employee sees only tickets they reported and does not see tickets reported by other users.
+- **Support queue and URL filter persistence.** A support agent sees the seeded queue across reporters, filters by status, sees the filter written to the URL and keeps the filtered view after a browser reload.
+- **Sign-out clears the session.** Signing out from the user menu returns to the sign-in screen and blocks subsequent visits to `/tickets`.
+- **Full ticket lifecycle.** An employee creates a ticket, a support agent opens it, claims and resolves it, and the ticket detail page displays the status history. Marked `test.fixme` until the ticket detail page lands.
 
 ## 📌 Conventions
 

@@ -33,7 +33,7 @@ docs/       Requirements, architecture, decisions and specs
 
 ## Commands
 
-The root `Makefile` defines these targets (with `make seed` and `make e2e` arriving alongside their packages). GitHub Actions runs `make check-api` and `make check-web` in parallel on every pull request and push to `main`.
+The root `Makefile` defines these targets. GitHub Actions runs `make check-api` and `make check-web` in parallel on every pull request and push to `main`, and runs `make e2e` on pull requests.
 
 | Command | What it does |
 |---|---|
@@ -42,7 +42,7 @@ The root `Makefile` defines these targets (with `make seed` and `make e2e` arriv
 | `make test` | Runs the API and web tests only |
 | `make openapi` | Exports `contract/openapi.json` and regenerates the web client |
 | `make seed` | Loads the seed data into an empty database |
-| `make e2e` | Runs the Playwright tests against the Compose stack |
+| `make e2e` | Starts Docker Compose on a fresh database volume, waits for API and web readiness, runs Playwright tests in `e2e/` and tears the stack down |
 
 ## Code style
 
@@ -81,7 +81,7 @@ These rules hold in both stacks.
 
 ## Rules
 
-Path-scoped coding rules live in `.claude/rules/api/` and `.claude/rules/web/`, written the way [RULES.md](docs/RULES.md) describes. Claude Code loads them by itself; any other agent reads the rules whose paths match the files it touches before writing code. Rules that a task triggers, rather than a file, get a row here as they are written.
+Path-scoped coding rules live in `.claude/rules/api/`, `.claude/rules/web/` and `.claude/rules/e2e/`, written the way [RULES.md](docs/RULES.md) describes. Claude Code loads them by itself; any other agent reads the rules whose paths match the files it touches before writing code. Rules that a task triggers, rather than a file, get a row here as they are written.
 
 ## Changing the API contract
 
