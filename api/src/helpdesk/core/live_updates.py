@@ -66,10 +66,6 @@ class LiveUpdates:
         self._streams: dict[Principal, set[StreamQueue]] = defaultdict(set)
 
     @property
-    def keep_alive_seconds(self) -> float:
-        return self._keep_alive_seconds
-
-    @property
     def active_stream_count(self) -> int:
         return sum(len(queues) for queues in self._streams.values())
 
