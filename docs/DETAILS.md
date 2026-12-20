@@ -36,7 +36,7 @@ Part of [ARCHITECTURE.md](ARCHITECTURE.md).
 Part of [ROADMAP.md](ROADMAP.md).
 
 - **Two tracks that never mix.** `🔵 Main` delivers everything the brief asks for plus the engineering rigor that makes it production-grade. `🟡 Bonus` holds extras that begin only after the main-track package they depend on is merged.
-- **One package, one agent, one PR.** Each package runs on its own branch (for example `m5/tickets-api` or `b1/k6-load-test`) and merges through a pull request labeled `main track` or `bonus track`.
+- **One package, one agent, one PR.** Each package runs on its own branch (for example `m5/tickets-api` or `b1/kanban-board`) and merges through a pull request labeled `main track` or `bonus track`.
 - **Clear roles.** Opus (the orchestrating agent) designs, writes contracts and reviews diffs. Gemini Neon implements packages in isolated worktrees. Gemini Hydrogen runs checks and first-pass reviews. Petri reviews and approves every PR and makes all open decisions.
 - **Definition of done.** `make check` passes, new behavior has tests, docs and `AGENTS.md` stay current, and the PR description explains what changed and why. Any changed architectural decision gets a new ADR.
 

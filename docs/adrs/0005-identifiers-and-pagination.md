@@ -56,4 +56,4 @@ The brief requires a ticket list filtered by status, category or priority and so
 
 ## 🔁 Revisit
 
-Revisit the index set after running the k6 load test on the bonus track to verify whether category-only filters or combined filters need additional indexes.
+Revisit the index set when query traces show category-only or combined filters slowing down.

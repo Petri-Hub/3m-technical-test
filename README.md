@@ -27,7 +27,7 @@ Deliberately not over-engineered: the production basics from the first commit (C
 An [AGENTS.md](AGENTS.md), rules for Claude Code and docs written for people and agents alike, so anyone can direct an agent to extend it without breaking the design.
 
 **Built to last.**<br>
-Made to be maintained for months by people who weren't here: every decision is written down, and load tests, schema fuzzing and telemetry ship with it.
+Made to be maintained for months by people who weren't here: every decision is written down, and schema fuzzing and telemetry ship with it.
 
 ## Showcase
 
@@ -93,19 +93,6 @@ The brief leaves some product questions open. [REQUIREMENTS.md](docs/REQUIREMENT
 - **Priority sorts by urgency, Urgent first,** not alphabetically. Categories are IT, Facilities, HR and Other.
 - **The workload is small:** tens to a few hundred people and at most a few hundred tickets a week.
 
-## Without a team to ask
-
-The brief is short and generic, and there was no team to ask what matters most. So some pieces here are bets on a likely scenario rather than requirements, and each one is really a suggestion I'd confirm with the team first. Shipping with fewer of them would be faster.
-
-| Piece | Here because | I'd drop it if |
-|---|---|---|
-| **k6 load tests** | They show how much traffic the API handles before anyone tunes it | No performance work is planned |
-| **Playwright end-to-end tests** | They're the only check that the real app and the real API work together | The portal is an experiment that may be thrown away |
-| **Live updates over SSE** | Agents sharing one queue never act on a stale ticket | Each agent works a separate queue, so stale data costs little |
-| **OpenTelemetry** | Slow requests and errors are visible once it's live | Nobody will be watching the traces |
-| **Schema fuzzing** | It finds inputs that crash the API before users do | Only our own app ever calls the API |
-| **Our own accounts** | The two roles need different powers, and the history needs a name | The company already has single sign-on to plug into |
-
 ## Documentation
 
 | Doc | Read it for |
@@ -134,7 +121,6 @@ The brief is short and generic, and there was no team to ask what matters most. 
 | <img src="https://cdn.simpleicons.org/sqlite/0F80CC" width="20" height="20" alt="" /> | SQLite | The database |
 | <img src="https://cdn.simpleicons.org/pytest" width="20" height="20" alt="" /> | pytest and Vitest | API and web tests |
 | <img src="https://playwright.dev/img/playwright-logo.svg" width="20" height="20" alt="" /> | Playwright | Browser tests against the full stack |
-| <img src="https://cdn.simpleicons.org/k6" width="20" height="20" alt="" /> | k6 | Load tests on the ticket list (bonus track) |
 | <img src="https://cdn.simpleicons.org/opentelemetry/F5A800" width="20" height="20" alt="" /> | OpenTelemetry | Traces for requests and queries, and logs that carry the trace id |
 | <img src="https://cdn.simpleicons.org/docker" width="20" height="20" alt="" /> | Docker | The API image and the local stack |
 | <img src="https://cdn.simpleicons.org/githubactions" width="20" height="20" alt="" /> | GitHub Actions | The checks on every pull request, and both deploys |
@@ -148,7 +134,6 @@ The layout the code is landing in:
 ├── api/             # the FastAPI app and its tests
 ├── web/             # the React app and its tests
 ├── e2e/             # browser tests for the whole stack
-├── load/            # load tests (bonus track)
 ├── infra/           # deploy config for the API host
 ├── docs/            # requirements, architecture, decisions and specs
 └── AGENTS.md        # the rules every coding agent follows here

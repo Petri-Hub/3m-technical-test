@@ -24,7 +24,6 @@
 api/        The FastAPI app and its tests
 web/        The React app and its tests
 e2e/        Browser tests for the whole stack
-load/       Load tests (bonus track)
 infra/      Deploy config for the API host
 docs/       Requirements, architecture, decisions and specs
 ```

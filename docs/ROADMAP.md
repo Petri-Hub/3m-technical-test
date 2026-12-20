@@ -26,8 +26,8 @@ flowchart LR
     OPS["M11 OTel · M12 CI & Pages"]:::main
     M13["M13 Playwright E2E"]:::main
     SHIP["M14 Deploy · M15 Docs · R2 QA"]:::main
-    B124["B1 k6 · B2 Kanban · B4 Fuzz"]:::bonus
-    B35["B3 Terraform · B5 LGTM"]:::bonus
+    B13["B1 Kanban · B3 Fuzz"]:::bonus
+    B24["B2 Terraform · B4 LGTM"]:::bonus
 
     M0 --> M1
     M0 --> M2
@@ -43,10 +43,10 @@ flowchart LR
     M610 --> M13
     OPS --> SHIP
     M13 --> SHIP
-    API --> B124
-    M610 --> B124
-    WEB --> B124
-    OPS --> B35
+    API --> B13
+    M610 --> B13
+    WEB --> B13
+    OPS --> B24
 ```
 
 ## 🔵 Main track
@@ -80,11 +80,10 @@ flowchart LR
 
 | Id | Status | Package | Depends on | Owner |
 |---|---|---|---|---|
-| **B1** | ⏳ | k6 load test in TypeScript against the list endpoints, with results recorded in `docs/PERFORMANCE.md` | M5, M10 | Neon |
-| **B2** | ⏳ | Kanban board: drag and drop constrained by the workflow state machine, with paginated columns | M9 | Neon |
-| **B3** | ⏳ | Terraform for the API host, built only if AWS Lightsail is chosen | [Hosting and delivery](adrs/0009-hosting-and-delivery.md) | Neon |
-| **B4** | ⏳ | Schemathesis schema fuzzing across every endpoint from `api/openapi.json` ([docs](https://schemathesis.readthedocs.io)) | M4, M5 | Neon |
-| **B5** | ⏳ | Grafana LGTM profile in Docker Compose to inspect OpenTelemetry traces locally | M11 | Neon |
+| **B1** | ⏳ | Kanban board: drag and drop constrained by the workflow state machine, with paginated columns | M9 | Neon |
+| **B2** | ⏳ | Terraform for the API host, built only if AWS Lightsail is chosen | [Hosting and delivery](adrs/0009-hosting-and-delivery.md) | Neon |
+| **B3** | ⏳ | Schemathesis schema fuzzing across every endpoint from `api/openapi.json` ([docs](https://schemathesis.readthedocs.io)) | M4, M5 | Neon |
+| **B4** | ⏳ | Grafana LGTM profile in Docker Compose to inspect OpenTelemetry traces locally | M11 | Neon |
 
 ## 📅 Timeline
 
@@ -125,11 +124,10 @@ gantt
     Submit                            :milestone, submit, 2026-12-20 22:00, 0m
 
     section Bonus, as time allows
-    k6 load test (B1)                 :b1, 2026-12-20 12:00, 90m
-    Kanban board (B2)                 :b2, 2026-12-20 12:00, 4h
-    Terraform, if Lightsail (B3)      :b3, 2026-12-20 13:00, 2h
-    Schemathesis (B4)                 :b4, 2026-12-20 13:30, 1h
-    Grafana LGTM (B5)                 :b5, 2026-12-20 14:30, 1h
+    Kanban board (B1)                 :b1, 2026-12-20 12:00, 4h
+    Terraform, if Lightsail (B2)      :b2, 2026-12-20 13:00, 2h
+    Schemathesis (B3)                 :b3, 2026-12-20 13:30, 1h
+    Grafana LGTM (B4)                 :b4, 2026-12-20 14:30, 1h
 ```
 
 ## 📌 Open decisions
@@ -167,6 +165,6 @@ Out of scope for this deadline. These items feed the README's "what we would imp
 - [REQUIREMENTS.md](REQUIREMENTS.md) — Scope and deliverables driving the main track.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — System layout and request flows.
 - [DATA.md](DATA.md) — Schema and seed dataset specification.
-- [TESTING.md](TESTING.md) — Test layers for end-to-end, load and schema-fuzzing checks.
+- [TESTING.md](TESTING.md) — Test layers for end-to-end and schema-fuzzing checks.
 - [DETAILS.md](DETAILS.md) — Track rules, roles, definition of done and quality gates.
 - [adrs/README.md](adrs/README.md) — Decisions governing each package.

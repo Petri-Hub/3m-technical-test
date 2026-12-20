@@ -49,4 +49,4 @@ The brief allows any database or file-based store as long as we justify the choi
 
 ## 🔁 Revisit
 
-The volume assumptions above are estimates, not measurements. The k6 load test on the bonus track measures list latency under concurrent load and either validates SQLite or triggers a move to Postgres.
+The volume assumptions above are estimates, not measurements. Traces from real use show whether list latency stays low; if it stops being low, the move to Postgres starts here.

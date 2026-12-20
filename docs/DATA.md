@@ -104,7 +104,7 @@ Every secondary index on `tickets` exists to serve a specific list query and its
 | `tickets` | `(reporter_id, id)` | Employee's own ticket list, sorted newest first |
 | `ticket_events` | `(ticket_id, id)` | Chronological history on the ticket detail view |
 
-Filtering by `category` or `priority` without a matching leading column scans at this table size. The k6 load test on the bonus track checks whether those queries stay fast under load and triggers a revisit if needed.
+Filtering by `category` or `priority` without a matching leading column scans at this table size. If query traces show those filters slowing down, they get a matching index.
 
 ## 📌 SQLite settings and migrations
 
