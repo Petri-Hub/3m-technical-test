@@ -239,7 +239,7 @@ def move(current: TicketStatus, target: TicketStatus) -> Move:
 ```python
 class DomainError(Exception):
     status: ClassVar[int]
-    problem_type: ClassVar[str]
+    problem: ClassVar[str]
     title: ClassVar[str]
 
     def extensions(self) -> dict[str, object]:
@@ -248,13 +248,13 @@ class DomainError(Exception):
 
 class TicketNotFoundError(DomainError):
     status = 404
-    problem_type = "/problems/not-found"
+    problem = "/problems/not-found"
     title = "Ticket not found"
 
 
 class VersionConflictError(DomainError):
     status = 409
-    problem_type = "/problems/version-conflict"
+    problem = "/problems/version-conflict"
     title = "Someone changed this ticket first"
 
     def __init__(self, current: TicketDetail) -> None:
@@ -266,7 +266,7 @@ class VersionConflictError(DomainError):
 
 async def problem_details(request: Request, error: DomainError) -> JSONResponse:
     return JSONResponse(
-        {"type": error.problem_type, "title": error.title, "status": error.status, **error.extensions()},
+        {"type": error.problem, "title": error.title, "status": error.status, **error.extensions()},
         status_code=error.status,
         media_type="application/problem+json",
     )

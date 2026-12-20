@@ -48,7 +48,7 @@ paths:
 ```python
 class ServiceUnavailableError(DomainError):
     status = 503
-    problem_type = "/problems/service-unavailable"
+    problem = "/problems/service-unavailable"
     title = "Service unavailable"
 ```
 

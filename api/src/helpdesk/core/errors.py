@@ -37,7 +37,7 @@ class ValidationProblemDetails(ProblemDetails):
 
 class DomainError(Exception):
     status: ClassVar[int]
-    problem_type: ClassVar[str]
+    problem: ClassVar[str]
     title: ClassVar[str]
 
     def __init__(self, detail: str | None = None) -> None:
@@ -50,7 +50,7 @@ class DomainError(Exception):
 
 class ServiceUnavailableError(DomainError):
     status = 503
-    problem_type = "/problems/service-unavailable"
+    problem = "/problems/service-unavailable"
     title = "Service unavailable"
 
 
@@ -59,7 +59,7 @@ async def problem_details(_request: Request, error: Exception) -> JSONResponse:
         raise error
 
     body: dict[str, object] = {
-        "type": error.problem_type,
+        "type": error.problem,
         "title": error.title,
         "status": error.status,
     }
@@ -95,10 +95,10 @@ async def http_problem_details(_request: Request, error: Exception) -> JSONRespo
     if not isinstance(error, StarletteHTTPException):
         raise error
 
-    problem_type, title = _http_problem_metadata(error.status_code)
+    problem, title = _http_problem_metadata(error.status_code)
     detail = error.detail if isinstance(error.detail, str) else None
     payload = ProblemDetails(
-        type=problem_type,
+        type=problem,
         title=title,
         status=error.status_code,
         detail=detail,
