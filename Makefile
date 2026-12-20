@@ -1,4 +1,4 @@
-.PHONY: dev check check-api check-web test test-api test-web openapi openapi-api openapi-web build-web
+.PHONY: dev check check-api check-web test test-api test-web openapi openapi-api openapi-web seed build-web
 
 dev:
 	docker compose up --build
@@ -33,6 +33,9 @@ openapi-api:
 
 openapi-web:
 	cd web && pnpm generate:api
+
+seed:
+	cd api && uv run python -m helpdesk.seed
 
 build-web:
 	cd web && pnpm build

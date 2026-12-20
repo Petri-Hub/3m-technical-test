@@ -7,6 +7,7 @@ from alembic.config import Config
 
 from helpdesk.core.settings import Settings
 from helpdesk.core.telemetry import configure_logging
+from helpdesk.seed import run_seed
 
 
 def run_startup(
@@ -17,6 +18,7 @@ def run_startup(
 
     backup_path = backup_database(resolved_settings.database_path)
     migrate_database(resolved_settings, alembic_ini_path=alembic_ini_path)
+    _seed_for_demo(resolved_settings)
 
     return backup_path
 
@@ -47,6 +49,11 @@ def migrate_database(settings: Settings, alembic_ini_path: Path | None = None) -
     alembic_config.set_main_option("sqlalchemy.url", settings.database_url)
 
     command.upgrade(alembic_config, "head")
+
+
+def _seed_for_demo(settings: Settings) -> None:
+    if settings.demo_mode:
+        run_seed(settings)
 
 
 def _resolve_alembic_ini(explicit_path: Path | None) -> Path:
