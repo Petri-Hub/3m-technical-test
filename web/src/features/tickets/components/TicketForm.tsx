@@ -1,21 +1,12 @@
 import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link } from "@tanstack/react-router"
-import {
-  Controller,
-  useForm,
-  useWatch,
-  type FieldErrors,
-  type Resolver,
-} from "react-hook-form"
+import { Controller, useForm, useWatch, type Control } from "react-hook-form"
 import { Category, Priority, type NewTicket } from "@/api/model"
 import {
   CreateTicketBody,
-  EditTicketBody,
   createTicketBodyDescriptionMax,
   createTicketBodyTitleMax,
-  editTicketBodyDescriptionOneMax,
-  editTicketBodyTitleOneMax,
 } from "@/api/zod/tickets/tickets"
 import { describeProblem, extractFieldErrors } from "@/shared/lib/problem"
 import { cn } from "@/shared/lib/utils"
@@ -60,7 +51,6 @@ const EMPTY_TICKET_DEFAULTS: TicketFormValues = {
 
 export function TicketForm({
   defaultValues = EMPTY_TICKET_DEFAULTS,
-  version,
   submitLabel = "Create ticket →",
   pendingLabel = "Creating...",
   onCancel,
@@ -68,13 +58,6 @@ export function TicketForm({
   onSubmit,
 }: TicketFormProps) {
   const [serverError, setServerError] = useState<string | null>(null)
-  const isEditing = version !== undefined
-  const titleMax = isEditing
-    ? editTicketBodyTitleOneMax
-    : createTicketBodyTitleMax
-  const descriptionMax = isEditing
-    ? editTicketBodyDescriptionOneMax
-    : createTicketBodyDescriptionMax
 
   const {
     control,
@@ -83,9 +66,7 @@ export function TicketForm({
     setError,
     formState: { errors, isSubmitting },
   } = useForm<TicketFormValues>({
-    resolver: isEditing
-      ? createEditFormResolver(version)
-      : zodResolver(CreateTicketBody),
+    resolver: zodResolver(CreateTicketBody),
     defaultValues,
   })
 
@@ -136,7 +117,10 @@ export function TicketForm({
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="ticket-title">Title</Label>
-            <CharacterCounter current={titleValue.length} maximum={titleMax} />
+            <CharacterCounter
+              current={titleValue.length}
+              maximum={createTicketBodyTitleMax}
+            />
           </div>
 
           <Input
@@ -164,7 +148,7 @@ export function TicketForm({
             <Label htmlFor="ticket-description">Description</Label>
             <CharacterCounter
               current={descriptionValue.length}
-              maximum={descriptionMax}
+              maximum={createTicketBodyDescriptionMax}
             />
           </div>
 
@@ -191,85 +175,27 @@ export function TicketForm({
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="ticket-category">Category</Label>
+          <TicketSelectField
+            id="ticket-category"
+            label="Category"
+            name="category"
+            placeholder="Select category"
+            options={ticketCategories}
+            labels={categoryLabels}
+            control={control}
+            errorMessage={errors.category?.message}
+          />
 
-            <Controller
-              control={control}
-              name="category"
-              render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger
-                    id="ticket-category"
-                    aria-invalid={errors.category !== undefined}
-                    aria-describedby={
-                      errors.category ? "ticket-category-error" : undefined
-                    }
-                  >
-                    <SelectValue placeholder="Select category" />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {ticketCategories.map((category) => (
-                      <SelectItem key={category} value={category}>
-                        {categoryLabels[category]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-
-            {errors.category?.message && (
-              <p
-                id="ticket-category-error"
-                role="alert"
-                className="text-xs text-destructive"
-              >
-                {errors.category.message}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="ticket-priority">Priority</Label>
-
-            <Controller
-              control={control}
-              name="priority"
-              render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger
-                    id="ticket-priority"
-                    aria-invalid={errors.priority !== undefined}
-                    aria-describedby={
-                      errors.priority ? "ticket-priority-error" : undefined
-                    }
-                  >
-                    <SelectValue placeholder="Select priority" />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {ticketPriorities.map((priority) => (
-                      <SelectItem key={priority} value={priority}>
-                        {priorityLabels[priority]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-
-            {errors.priority?.message && (
-              <p
-                id="ticket-priority-error"
-                role="alert"
-                className="text-xs text-destructive"
-              >
-                {errors.priority.message}
-              </p>
-            )}
-          </div>
+          <TicketSelectField
+            id="ticket-priority"
+            label="Priority"
+            name="priority"
+            placeholder="Select priority"
+            options={ticketPriorities}
+            labels={priorityLabels}
+            control={control}
+            errorMessage={errors.priority?.message}
+          />
         </div>
       </div>
 
@@ -307,6 +233,72 @@ export function TicketForm({
   )
 }
 
+interface TicketSelectFieldProps<
+  TName extends "category" | "priority",
+  TOption extends TicketFormValues[TName],
+> {
+  id: string
+  label: string
+  name: TName
+  placeholder: string
+  options: readonly TOption[]
+  labels: Record<TOption, string>
+  control: Control<TicketFormValues>
+  errorMessage?: string
+}
+
+function TicketSelectField<
+  TName extends "category" | "priority",
+  TOption extends TicketFormValues[TName],
+>({
+  id,
+  label,
+  name,
+  placeholder,
+  options,
+  labels,
+  control,
+  errorMessage,
+}: TicketSelectFieldProps<TName, TOption>) {
+  const errorId = `${id}-error`
+
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+
+      <Controller
+        control={control}
+        name={name}
+        render={({ field }) => (
+          <Select value={field.value} onValueChange={field.onChange}>
+            <SelectTrigger
+              id={id}
+              aria-invalid={errorMessage !== undefined}
+              aria-describedby={errorMessage ? errorId : undefined}
+            >
+              <SelectValue placeholder={placeholder} />
+            </SelectTrigger>
+
+            <SelectContent>
+              {options.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {labels[option]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+      />
+
+      {errorMessage && (
+        <p id={errorId} role="alert" className="text-xs text-destructive">
+          {errorMessage}
+        </p>
+      )}
+    </div>
+  )
+}
+
 function CharacterCounter({
   current,
   maximum,
@@ -326,46 +318,6 @@ function CharacterCounter({
       {current} / {maximum}
     </span>
   )
-}
-
-function createEditFormResolver(version: number): Resolver<TicketFormValues> {
-  return (values) => {
-    const parsed = EditTicketBody.safeParse({
-      title: values.title,
-      description: values.description,
-      category: values.category,
-      priority: values.priority,
-      version,
-    })
-
-    if (parsed.success) {
-      return { values, errors: {} }
-    }
-
-    return {
-      values: {},
-      errors: toFieldErrors(parsed.error.issues),
-    }
-  }
-}
-
-function toFieldErrors(
-  issues: readonly { path: readonly PropertyKey[]; message: string }[],
-): FieldErrors<TicketFormValues> {
-  const fieldErrors: FieldErrors<TicketFormValues> = {}
-
-  for (const issue of issues) {
-    const fieldName = issue.path[0]
-
-    if (typeof fieldName === "string" && isTicketFormField(fieldName)) {
-      fieldErrors[fieldName] ??= {
-        type: "validation",
-        message: issue.message,
-      }
-    }
-  }
-
-  return fieldErrors
 }
 
 function isTicketFormField(field: string): field is TicketFormField {
