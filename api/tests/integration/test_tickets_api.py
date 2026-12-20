@@ -465,6 +465,37 @@ async def test_edit_enforces_reporter_ownership_open_status_and_version_conflict
     assert edit_after_claim.json()["type"] == "/problems/ticket-not-editable"
 
 
+async def test_stale_edit_after_claim_returns_version_conflict_naming_claimant(
+    migrated_settings: Settings,
+    app: FastAPI,
+    client: AsyncClient,
+) -> None:
+    database = _database_from(app)
+    reporter = await persist_user(database, role=Role.EMPLOYEE, name="Jordan Lee")
+    agent = await persist_user(database, role=Role.SUPPORT, name="Morgan Silva")
+    ticket = await persist_ticket(database, reporter=reporter, title="Original title")
+
+    claim = await client.post(
+        f"/api/v1/tickets/{ticket.id}/transitions",
+        headers=session_headers(agent, migrated_settings),
+        json={"to_status": "IN_PROGRESS", "version": 1},
+    )
+    stale_edit = await client.patch(
+        f"/api/v1/tickets/{ticket.id}",
+        headers=session_headers(reporter, migrated_settings),
+        json={"title": "Edited before knowing it was claimed", "version": 1},
+    )
+
+    assert claim.status_code == 200
+    assert stale_edit.status_code == 409
+    assert stale_edit.headers["content-type"] == PROBLEM_MEDIA_TYPE
+    body = stale_edit.json()
+    assert body["type"] == "/problems/version-conflict"
+    assert body["changed_by"] == {"id": agent.id, "name": "Morgan Silva"}
+    assert "Morgan Silva" in body["detail"]
+    assert body["current"] == claim.json()
+
+
 async def test_support_agents_can_claim_resolve_reopen_and_close_preserving_assignee(
     migrated_settings: Settings,
     app: FastAPI,

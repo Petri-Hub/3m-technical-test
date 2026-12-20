@@ -93,6 +93,7 @@ class TicketService:
         async with write_transaction(self._session):
             ticket = await self._existing_ticket(ticket_id)
             _require_reporter(ticket, principal)
+            await self._require_current_version(ticket, payload.version)
             _require_open(ticket)
 
             changed_at = utc_now()
@@ -151,6 +152,10 @@ class TicketService:
             raise TicketNotFoundError(ticket_id)
 
         return ticket
+
+    async def _require_current_version(self, ticket: Ticket, expected_version: int) -> None:
+        if ticket.version != expected_version:
+            raise VersionConflictError(await self._load_detail(ticket.id))
 
     async def _load_detail(self, ticket_id: int) -> TicketDetail:
         return _to_ticket_detail(await self._existing_detail(ticket_id))
