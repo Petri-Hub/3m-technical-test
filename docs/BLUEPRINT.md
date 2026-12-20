@@ -22,6 +22,8 @@
 
 ## 📁 Folder structure
 
+The API contract sits between the two apps, at `contract/openapi.json`: the API exports it, the web app generates its client from it, and CI fails when either side drifts.
+
 ### API
 
 ```text
@@ -29,7 +31,6 @@ api/
 ├── pyproject.toml              # uv project; ruff, mypy, pytest and import-linter settings
 ├── alembic.ini
 ├── migrations/                 # Alembic, in batch mode for SQLite
-├── openapi.json                # the exported contract, committed
 ├── src/helpdesk/
 │   ├── main.py                 # create_app(): middleware, routers, error handlers
 │   ├── seed.py                 # deterministic seed data, only into an empty database
@@ -56,7 +57,9 @@ api/
 │           ├── models.py       # Ticket, TicketEvent
 │           └── workflow.py     # the transition table
 └── tests/
-    ├── builders.py             # make_user(), make_ticket(): defaults for everything
+    ├── conftest.py             # pytest fixtures: a fresh database, the app client, signed-in users
+    ├── support/
+    │   └── builders.py         # make_user(), make_ticket(): defaults for everything
     ├── unit/                   # workflow, schemas, page bounds
     └── integration/            # the real app over HTTP, against a real SQLite file
 ```

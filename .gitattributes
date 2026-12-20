@@ -3,5 +3,5 @@
 *.jpg binary
 *.png binary
 
-api/openapi.json linguist-generated=true
+contract/openapi.json linguist-generated=true
 web/src/api/** linguist-generated=true

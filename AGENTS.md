@@ -25,6 +25,7 @@
 ```text
 api/        The FastAPI app and its tests
 web/        The React app and its tests
+contract/   The OpenAPI document both apps are built against
 e2e/        Browser tests for the whole stack
 infra/      Deploy config for the API host
 docs/       Requirements, architecture, decisions and specs
@@ -39,7 +40,7 @@ These targets arrive with the API and web skeletons. Until then, this list is th
 | `make dev` | Runs the full stack in Docker Compose with demo mode and seed data: the web app on `localhost:5173`, the API on `localhost:8000` |
 | `make check` | Runs every gate except the browser tests: format, lint, types, import boundaries, contract drift, unit and integration tests |
 | `make test` | Runs the API and web tests only |
-| `make openapi` | Exports `api/openapi.json` and regenerates the web client |
+| `make openapi` | Exports `contract/openapi.json` and regenerates the web client |
 | `make seed` | Loads the seed data into an empty database |
 | `make e2e` | Runs the Playwright tests against the Compose stack |
 
@@ -82,7 +83,7 @@ Path-scoped coding rules live in `.claude/rules/api/` and `.claude/rules/web/`, 
 
 1. Change the Pydantic schema or route.
 2. Run `make openapi`.
-3. Commit `api/openapi.json` and `web/src/api/` in the same commit as the change. CI fails when they drift.
+3. Commit `contract/openapi.json` and `web/src/api/` in the same commit as the change. CI fails when they drift.
 
 ## Tests
 

@@ -82,7 +82,7 @@ flowchart LR
 |---|---|---|---|---|
 | **B1** | ⏳ | Kanban board: drag and drop constrained by the workflow state machine, with paginated columns | M9 | Neon |
 | **B2** | ⏳ | Terraform for the API host, built only if AWS Lightsail is chosen | [Hosting and delivery](adrs/0009-hosting-and-delivery.md) | Neon |
-| **B3** | ⏳ | Schemathesis schema fuzzing across every endpoint from `api/openapi.json` ([docs](https://schemathesis.readthedocs.io)) | M4, M5 | Neon |
+| **B3** | ⏳ | Schemathesis schema fuzzing across every endpoint from `contract/openapi.json` ([docs](https://schemathesis.readthedocs.io)) | M4, M5 | Neon |
 | **B4** | ⏳ | Grafana LGTM profile in Docker Compose to inspect OpenTelemetry traces locally | M11 | Neon |
 
 ## 📅 Timeline
