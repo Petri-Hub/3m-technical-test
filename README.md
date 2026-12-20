@@ -20,10 +20,9 @@ https://github.com/user-attachments/assets/d604a3ad-191d-4f56-8bdd-c73c9b56601d
 
 <p align="center"><i>A 40-second walkthrough: an employee filters the queue and opens a ticket, then a support agent claims and resolves it.</i></p>
 
-| Ticket queue | Ticket detail |
-|---|---|
-| <img src="docs/images/showcase/ticket-list.png" width="100%" alt="The ticket queue: a filter bar, a hairline table with status and priority badges, and numbered pagination" /> | <img src="docs/images/showcase/ticket-detail.png" width="100%" alt="A ticket's page: title, description and history timeline on the left, the Resolve action and the ticket's details on the right" /> |
-| <img src="docs/images/showcase/ticket-list-phone.png" width="100%" alt="The ticket queue on a phone as a stacked list" /> | <img src="docs/images/showcase/ticket-detail-phone.png" width="100%" alt="A ticket's page on a phone, with the actions and details on top" /> |
+| Sign in | Ticket queue | Ticket detail |
+|---|---|---|
+| <img src="docs/images/showcase/sign-in.png" width="100%" alt="The sign-in page: an email and password form, two one-click demo buttons for an employee and a support agent, and the Helpdesk brand panel on a grid" /> | <img src="docs/images/showcase/ticket-list.png" width="100%" alt="The ticket queue: a filter bar, a hairline table with status and priority badges, and numbered pagination" /> | <img src="docs/images/showcase/ticket-detail.png" width="100%" alt="A ticket's page: title, description and history timeline on the left, the Resolve action and the ticket's details on the right" /> |
 
 ## Direction
 
