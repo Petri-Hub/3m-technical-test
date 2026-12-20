@@ -1,7 +1,10 @@
 [project]
 name = "helpdesk"
 version = "0.1.0"
-description = "Internal support-ticket portal API"
+description = "Helpdesk's FastAPI service: sign-in, tickets, the support workflow and live updates over one SQLite file."
+license = "MIT"
+authors = [{ name = "Fernando Petri" }]
+classifiers = ["Private :: Do Not Upload"]
 requires-python = ">=3.14"
 dependencies = [
     "aiosqlite>=0.22.1",
@@ -20,6 +23,11 @@ dependencies = [
     "sqlalchemy[asyncio]>=2.1.10",
     "uvicorn[standard]>=0.58.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Petri-Hub/3m-technical-test#readme"
+Repository = "https://github.com/Petri-Hub/3m-technical-test"
+Issues = "https://github.com/Petri-Hub/3m-technical-test/issues"
 
 [build-system]
 requires = ["uv_build>=0.12.21,<0.13.0"]
