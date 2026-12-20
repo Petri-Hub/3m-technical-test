@@ -6,24 +6,40 @@ import {
   getListTicketsQueryKey,
   useCreateTicket,
 } from "@/api/endpoints/tickets/tickets"
-import type { NewTicket } from "@/api/model"
+import type { NewTicket, TicketDetail } from "@/api/model"
 import { TicketForm } from "../components/TicketForm"
 
 export function NewTicketPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const createTicket = useCreateTicket()
+  const createTicketMutation = useCreateTicket()
 
   async function handleCreateTicket(values: NewTicket) {
-    const created = await createTicket.mutateAsync({ data: values })
+    const ticket = await createTicket(values)
 
-    queryClient.setQueryData(getGetTicketQueryKey(created.id), created)
+    cacheTicket(ticket)
+    refreshTicketList()
+    showCreatedToast(ticket)
+
+    await openTicket(ticket)
+  }
+
+  async function createTicket(values: NewTicket): Promise<TicketDetail> {
+    return createTicketMutation.mutateAsync({ data: values })
+  }
+
+  function cacheTicket(ticket: TicketDetail) {
+    queryClient.setQueryData(getGetTicketQueryKey(ticket.id), ticket)
+  }
+
+  function refreshTicketList() {
     void queryClient.invalidateQueries({ queryKey: getListTicketsQueryKey() })
-    toast.success(`Ticket #${String(created.id)} created`)
+  }
 
+  async function openTicket(ticket: TicketDetail) {
     await navigate({
       to: "/tickets/$ticketId",
-      params: { ticketId: String(created.id) },
+      params: { ticketId: String(ticket.id) },
     })
   }
 
@@ -51,4 +67,8 @@ export function NewTicketPage() {
       </div>
     </section>
   )
+}
+
+function showCreatedToast(ticket: TicketDetail) {
+  toast.success(`Ticket #${String(ticket.id)} created`)
 }
