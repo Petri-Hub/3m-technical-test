@@ -9,6 +9,18 @@ from alembic.config import Config
 from helpdesk.core.settings import Settings
 
 
+def run_startup(
+    settings: Settings | None = None,
+    alembic_ini_path: Path | None = None,
+) -> Path | None:
+    resolved_settings = settings or Settings()
+
+    backup_path = backup_database(resolved_settings.database_path)
+    migrate_database(resolved_settings, alembic_ini_path=alembic_ini_path)
+
+    return backup_path
+
+
 def backup_database(database_path: Path) -> Path | None:
     if not database_path.exists():
         return None
@@ -35,18 +47,6 @@ def migrate_database(settings: Settings, alembic_ini_path: Path | None = None) -
     alembic_config.set_main_option("sqlalchemy.url", settings.database_url)
 
     command.upgrade(alembic_config, "head")
-
-
-def run_startup(
-    settings: Settings | None = None,
-    alembic_ini_path: Path | None = None,
-) -> Path | None:
-    resolved_settings = settings or Settings()
-
-    backup_path = backup_database(resolved_settings.database_path)
-    migrate_database(resolved_settings, alembic_ini_path=alembic_ini_path)
-
-    return backup_path
 
 
 def _resolve_alembic_ini(explicit_path: Path | None) -> Path:

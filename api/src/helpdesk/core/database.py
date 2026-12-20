@@ -25,17 +25,6 @@ _SQLITE_PRAGMAS: Final = (
 )
 
 
-class _SqliteCursor(Protocol):
-    def execute(self, statement: str) -> object: ...
-    def close(self) -> None: ...
-
-
-class _SqliteConnection(Protocol):
-    isolation_level: str | None
-
-    def cursor(self) -> _SqliteCursor: ...
-
-
 @dataclass(frozen=True)
 class Database:
     engine: AsyncEngine
@@ -70,6 +59,17 @@ async def write_transaction(session: AsyncSession) -> AsyncIterator[None]:
     async with session.begin():
         await session.connection(execution_options={_BEGIN_MODE_OPTION: _IMMEDIATE_MODE})
         yield
+
+
+class _SqliteCursor(Protocol):
+    def execute(self, statement: str) -> object: ...
+    def close(self) -> None: ...
+
+
+class _SqliteConnection(Protocol):
+    isolation_level: str | None
+
+    def cursor(self) -> _SqliteCursor: ...
 
 
 def _configure_sqlite_connection(

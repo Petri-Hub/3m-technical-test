@@ -54,6 +54,13 @@ class ServiceUnavailableError(DomainError):
     title = "Service unavailable"
 
 
+def register_error_handlers(app: FastAPI) -> None:
+    app.add_exception_handler(DomainError, problem_details)
+    app.add_exception_handler(RequestValidationError, validation_problem_details)
+    app.add_exception_handler(StarletteHTTPException, http_problem_details)
+    _install_problem_details_openapi(app)
+
+
 async def problem_details(_request: Request, error: Exception) -> JSONResponse:
     if not isinstance(error, DomainError):
         raise error
@@ -110,13 +117,6 @@ async def http_problem_details(_request: Request, error: Exception) -> JSONRespo
         headers=error.headers,
         media_type=PROBLEM_MEDIA_TYPE,
     )
-
-
-def register_error_handlers(app: FastAPI) -> None:
-    app.add_exception_handler(DomainError, problem_details)
-    app.add_exception_handler(RequestValidationError, validation_problem_details)
-    app.add_exception_handler(StarletteHTTPException, http_problem_details)
-    _install_problem_details_openapi(app)
 
 
 def _install_problem_details_openapi(app: FastAPI) -> None:

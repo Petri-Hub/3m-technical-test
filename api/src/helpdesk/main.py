@@ -18,28 +18,6 @@ from helpdesk.core.errors import (
 from helpdesk.core.settings import Settings
 
 
-class HealthStatus(BaseModel):
-    status: Literal["ok"]
-
-
-health_router = APIRouter()
-
-
-@health_router.get(
-    "/health",
-    operation_id="health",
-    response_model=HealthStatus,
-    responses={503: {"model": ProblemDetails, "description": "Database is unreachable"}},
-)
-async def health(session: Annotated[AsyncSession, Depends(get_session)]) -> HealthStatus:
-    try:
-        await session.execute(text("SELECT 1"))
-    except (SQLAlchemyError, OSError) as error:
-        raise ServiceUnavailableError("Database is unreachable") from error
-
-    return HealthStatus(status="ok")
-
-
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings = settings or Settings()
     database = open_database(resolved_settings.database_url)
@@ -76,3 +54,25 @@ def _allow_requests_from(app: FastAPI, frontend_origin: str) -> None:
 
 def _include_routers(app: FastAPI) -> None:
     app.include_router(health_router)
+
+
+class HealthStatus(BaseModel):
+    status: Literal["ok"]
+
+
+health_router = APIRouter()
+
+
+@health_router.get(
+    "/health",
+    operation_id="health",
+    response_model=HealthStatus,
+    responses={503: {"model": ProblemDetails, "description": "Database is unreachable"}},
+)
+async def health(session: Annotated[AsyncSession, Depends(get_session)]) -> HealthStatus:
+    try:
+        await session.execute(text("SELECT 1"))
+    except (SQLAlchemyError, OSError) as error:
+        raise ServiceUnavailableError("Database is unreachable") from error
+
+    return HealthStatus(status="ok")
