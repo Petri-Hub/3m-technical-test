@@ -85,8 +85,6 @@ make e2e    # browser tests against the running stack
 | **Separate hosting for web and API** | One container | A UI release never restarts the API | Two deploys that must stay compatible | [0009-hosting-and-delivery.md](docs/adrs/0009-hosting-and-delivery.md) |
 | **Feature slices** | Clean or hexagonal architecture | Nothing to swap, so no interfaces to maintain | Some thin files in small features | [0007-feature-sliced-architecture.md](docs/adrs/0007-feature-sliced-architecture.md) |
 
-Kubernetes, Redis, Elasticsearch and the other things we left out on purpose, with what would bring each back, are in [0010-what-we-left-out.md](docs/adrs/0010-what-we-left-out.md).
-
 ## Assumptions
 
 The brief leaves some product questions open. [REQUIREMENTS.md](docs/REQUIREMENTS.md) lists all of them with our answers.
