@@ -1,5 +1,11 @@
 import { z } from "zod"
 
+type Problem = z.infer<typeof problemSchema>
+
+export type ProblemFieldError = z.infer<typeof problemFieldErrorSchema>
+
+export type ErrorType<TBody> = ApiError<TBody>
+
 export const apiUrl = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "")
 
 const problemFieldErrorSchema = z.object({
@@ -14,10 +20,6 @@ const problemSchema = z.object({
   errors: z.array(problemFieldErrorSchema).catch([]),
 })
 
-type Problem = z.infer<typeof problemSchema>
-
-export type ProblemFieldError = z.infer<typeof problemFieldErrorSchema>
-
 export class ApiError<TBody = unknown> extends Error {
   readonly status: number
   readonly type: string
@@ -28,11 +30,9 @@ export class ApiError<TBody = unknown> extends Error {
 
   constructor(status: number, body: TBody) {
     const problem = parseProblem(body)
-    super(
-      problem?.detail ??
-        problem?.title ??
-        `Request failed with status ${String(status)}`,
-    )
+    const message = getProblemMessage(problem, status)
+
+    super(message)
     this.name = "ApiError"
     this.status = status
     this.type = problem?.type ?? "about:blank"
@@ -42,8 +42,6 @@ export class ApiError<TBody = unknown> extends Error {
     this.body = body
   }
 }
-
-export type ErrorType<TBody> = ApiError<TBody>
 
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError
@@ -80,6 +78,15 @@ async function readResponseBody(response: Response): Promise<unknown> {
 
 function parseProblem(body: unknown): Problem | null {
   const result = problemSchema.safeParse(body)
+  const success = result.success
 
-  return result.success ? result.data : null
+  return success ? result.data : null
+}
+
+function getProblemMessage(problem: Problem | null, status: number): string {
+  return (
+    problem?.detail ??
+    problem?.title ??
+    `Request failed with status ${String(status)}`
+  )
 }
