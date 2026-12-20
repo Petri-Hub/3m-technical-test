@@ -60,6 +60,8 @@ Written to be maintained for months by people who weren't here: every decision i
 
 ## Trade-offs
 
+Every choice here gave something up. Each row names what we picked, what we set aside, why, and what it costs, and links the record with the full reasoning.
+
 | We chose | Over | Because | What it costs | Decision record |
 |---|---|---|---|---|
 | **SQLite on one instance** | Postgres | A small company's tickets fit in one file, with no database server to run | One host and one writer at a time, and none of Postgres' extensions | [0002-sqlite-single-instance.md](docs/adrs/0002-sqlite-single-instance.md) |
@@ -70,8 +72,11 @@ Written to be maintained for months by people who weren't here: every decision i
 | **Integer ids and offset pagination** | UUIDs, cursor pagination | `#1042` is what people say, and numbered pages are simpler and fit a table | Ids hint at how many tickets exist, and rows can shift between pages while tickets change | [0005-identifiers-and-pagination.md](docs/adrs/0005-identifiers-and-pagination.md) |
 | **Stateless JWT authentication** | Server-side sessions | No session store to run | A session can't be ended before it expires | [0006-authentication-and-abuse-protection.md](docs/adrs/0006-authentication-and-abuse-protection.md) |
 | **OpenAPI-generated client (Orval)** | A hand-written client | The web app can't drift from the API | One more build step, and generated code in diffs | [0008-frontend-stack-and-api-contract.md](docs/adrs/0008-frontend-stack-and-api-contract.md) |
-| **Split deploys: GitHub Pages and an API host** | One container serving both | A UI release never restarts the API | Two deploys that must stay compatible | [0009-hosting-and-delivery.md](docs/adrs/0009-hosting-and-delivery.md) |
+| **A single-page app built with Vite** | Next.js | An internal tool behind sign-in needs neither server rendering nor SEO | The first visit loads the whole app before anything shows | [0008-frontend-stack-and-api-contract.md](docs/adrs/0008-frontend-stack-and-api-contract.md) |
+| **Filters, sort and page in the URL** | A client store such as Redux | Links can be shared, and the back button and a reload keep the view | Every search param needs a schema on its route | [0008-frontend-stack-and-api-contract.md](docs/adrs/0008-frontend-stack-and-api-contract.md) |
 | **Feature-sliced architecture** | Clean or hexagonal architecture | Nothing to swap, so no interfaces to maintain | Some thin files in small features | [0007-feature-sliced-architecture.md](docs/adrs/0007-feature-sliced-architecture.md) |
+| **Tests against a real database** | Mocking our own code | They catch real SQL, locking and migration bugs | A slower suite than pure unit tests | [TESTING.md](docs/TESTING.md) |
+| **Rules for coding agents, enforced by tools** | Agents with no project rules | Code from every agent follows one style and one architecture | About 2,200 lines of rules to keep in step with the code | [0011-coding-agents-and-enforced-rules.md](docs/adrs/0011-coding-agents-and-enforced-rules.md) |
 
 ## Assumptions
 
