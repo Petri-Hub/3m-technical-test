@@ -169,13 +169,7 @@ async def _persist_ticket_plan(
     users_by_email: dict[str, User],
 ) -> int:
     reporter = users_by_email[plan.reporter_email]
-    payload = NewTicket(
-        title=plan.ticket.title,
-        description=plan.ticket.description,
-        category=plan.ticket.category,
-        priority=plan.ticket.priority,
-    )
-    ticket = await tickets.create(payload, reporter.id, plan.created_at)
+    ticket = await _create_seed_ticket(tickets, plan, reporter.id)
     events = 1
 
     if plan.edit_step is not None:
@@ -188,6 +182,21 @@ async def _persist_ticket_plan(
         events += 1
 
     return events
+
+
+async def _create_seed_ticket(
+    tickets: TicketRepository,
+    plan: TicketPlan,
+    reporter_id: int,
+) -> Ticket:
+    payload = NewTicket(
+        title=plan.ticket.title,
+        description=plan.ticket.description,
+        category=plan.ticket.category,
+        priority=plan.ticket.priority,
+    )
+
+    return await tickets.create(payload, reporter_id, plan.created_at)
 
 
 async def _apply_seed_edit(

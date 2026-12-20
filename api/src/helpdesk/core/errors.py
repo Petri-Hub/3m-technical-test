@@ -129,10 +129,14 @@ def problem_responses(*status_codes: int) -> dict[int | str, dict[str, Any]]:
 
 
 def register_error_handlers(app: FastAPI) -> None:
+    _register_exception_handlers(app)
+    _install_problem_details_openapi(app)
+
+
+def _register_exception_handlers(app: FastAPI) -> None:
     app.exception_handler(DomainError)(problem_details)
     app.exception_handler(RequestValidationError)(validation_problem_details)
     app.exception_handler(StarletteHTTPException)(http_problem_details)
-    _install_problem_details_openapi(app)
 
 
 async def problem_details(_request: Request, error: DomainError) -> JSONResponse:

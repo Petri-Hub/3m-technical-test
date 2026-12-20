@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import Depends
@@ -67,9 +68,7 @@ class TicketService:
         async with write_transaction(self._session):
             ticket = await self._tickets.create(payload, principal.user_id, utc_now())
 
-        self._live_updates.publish(
-            TicketChanged.created(ticket.id, ticket.version, ticket.reporter_id)
-        )
+        self._publish_created(ticket)
 
         return await self._load_detail(ticket.id)
 
@@ -92,15 +91,10 @@ class TicketService:
             _require_open(ticket)
 
             changed_at = utc_now()
-            applied = await self._tickets.apply_edit(ticket.id, payload, changed_at)
-            if not applied:
-                raise VersionConflictError(await self._load_detail(ticket.id))
-
+            await self._save_edit(ticket.id, payload, changed_at)
             await self._tickets.record_edit(ticket.id, principal.user_id, changed_at)
 
-        self._live_updates.publish(
-            TicketChanged.updated(ticket.id, payload.version + 1, ticket.reporter_id)
-        )
+        self._publish_updated(ticket, version=payload.version + 1)
 
         return await self._load_detail(ticket.id)
 
@@ -117,16 +111,13 @@ class TicketService:
             assignee_id = _next_assignee(ticket, to_status, expected_version, agent.user_id)
 
             changed_at = utc_now()
-            applied = await self._tickets.apply_move(
+            await self._save_transition(
                 ticket.id,
                 expected_version,
                 to_status,
                 assignee_id,
                 changed_at,
             )
-            if not applied:
-                raise VersionConflictError(await self._load_detail(ticket.id))
-
             await self._tickets.record_status_change(
                 ticket.id,
                 previous_status,
@@ -135,9 +126,7 @@ class TicketService:
                 changed_at,
             )
 
-        self._live_updates.publish(
-            TicketChanged.updated(ticket.id, expected_version + 1, ticket.reporter_id)
-        )
+        self._publish_updated(ticket, version=expected_version + 1)
 
         return await self._load_detail(ticket.id)
 
@@ -151,6 +140,42 @@ class TicketService:
     async def _require_current_version(self, ticket: Ticket, expected_version: int) -> None:
         if ticket.version != expected_version:
             raise VersionConflictError(await self._load_detail(ticket.id))
+
+    async def _save_edit(
+        self,
+        ticket_id: int,
+        payload: TicketEdit,
+        changed_at: datetime,
+    ) -> None:
+        applied = await self._tickets.apply_edit(ticket_id, payload, changed_at)
+        if not applied:
+            raise VersionConflictError(await self._load_detail(ticket_id))
+
+    async def _save_transition(
+        self,
+        ticket_id: int,
+        expected_version: int,
+        to_status: TicketStatus,
+        assignee_id: int | None,
+        changed_at: datetime,
+    ) -> None:
+        applied = await self._tickets.apply_move(
+            ticket_id,
+            expected_version,
+            to_status,
+            assignee_id,
+            changed_at,
+        )
+        if not applied:
+            raise VersionConflictError(await self._load_detail(ticket_id))
+
+    def _publish_created(self, ticket: Ticket) -> None:
+        self._live_updates.publish(
+            TicketChanged.created(ticket.id, ticket.version, ticket.reporter_id)
+        )
+
+    def _publish_updated(self, ticket: Ticket, *, version: int) -> None:
+        self._live_updates.publish(TicketChanged.updated(ticket.id, version, ticket.reporter_id))
 
     async def _load_detail(self, ticket_id: int) -> TicketDetail:
         return _to_ticket_detail(await self._existing_detail(ticket_id))

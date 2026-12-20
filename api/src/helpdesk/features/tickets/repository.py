@@ -34,31 +34,8 @@ class TicketRepository:
         reporter_id: int,
         created_at: datetime,
     ) -> Ticket:
-        ticket = Ticket(
-            title=payload.title,
-            description=payload.description,
-            category=payload.category,
-            priority=payload.priority,
-            status=TicketStatus.OPEN,
-            reporter_id=reporter_id,
-            version=1,
-            created_at=created_at,
-            updated_at=created_at,
-        )
-        self._session.add(ticket)
-        await self._session.flush()
-
-        self._session.add(
-            TicketEvent(
-                ticket_id=ticket.id,
-                type=TicketEventType.CREATED,
-                from_status=None,
-                to_status=TicketStatus.OPEN,
-                actor_id=reporter_id,
-                occurred_at=created_at,
-            )
-        )
-        await self._session.flush()
+        ticket = await self._insert_ticket(payload, reporter_id, created_at)
+        await self._record_creation(ticket.id, reporter_id, created_at)
 
         return ticket
 
@@ -68,24 +45,10 @@ class TicketRepository:
         reporter_id: int | None,
     ) -> tuple[list[Ticket], int]:
         conditions = _filter_conditions(query, reporter_id)
-        total = int(
-            (
-                await self._session.execute(select(func.count(Ticket.id)).where(*conditions))
-            ).scalar_one()
-        )
+        total = await self._count_matching(conditions)
+        tickets = await self._fetch_page(conditions, query)
 
-        rows = (
-            await self._session.execute(
-                select(Ticket)
-                .options(selectinload(Ticket.reporter), selectinload(Ticket.assignee))
-                .where(*conditions)
-                .order_by(*_sort_order(query))
-                .offset(page_offset(query.page, query.page_size))
-                .limit(query.page_size)
-            )
-        ).scalars()
-
-        return (list(rows), total)
+        return (tickets, total)
 
     async def find(self, ticket_id: int) -> Ticket | None:
         result = await self._session.execute(
@@ -183,6 +146,69 @@ class TicketRepository:
             )
         )
         await self._session.flush()
+
+    async def _insert_ticket(
+        self,
+        payload: NewTicket,
+        reporter_id: int,
+        created_at: datetime,
+    ) -> Ticket:
+        ticket = Ticket(
+            title=payload.title,
+            description=payload.description,
+            category=payload.category,
+            priority=payload.priority,
+            status=TicketStatus.OPEN,
+            reporter_id=reporter_id,
+            version=1,
+            created_at=created_at,
+            updated_at=created_at,
+        )
+        self._session.add(ticket)
+        await self._session.flush()
+
+        return ticket
+
+    async def _record_creation(
+        self,
+        ticket_id: int,
+        reporter_id: int,
+        occurred_at: datetime,
+    ) -> None:
+        self._session.add(
+            TicketEvent(
+                ticket_id=ticket_id,
+                type=TicketEventType.CREATED,
+                from_status=None,
+                to_status=TicketStatus.OPEN,
+                actor_id=reporter_id,
+                occurred_at=occurred_at,
+            )
+        )
+        await self._session.flush()
+
+    async def _count_matching(self, conditions: list[ColumnElement[bool]]) -> int:
+        result = await self._session.execute(select(func.count(Ticket.id)).where(*conditions))
+
+        return int(result.scalar_one())
+
+    async def _fetch_page(
+        self,
+        conditions: list[ColumnElement[bool]],
+        query: TicketListQuery,
+    ) -> list[Ticket]:
+        rows = (
+            await self._session.execute(
+                select(Ticket)
+                .options(selectinload(Ticket.reporter), selectinload(Ticket.assignee))
+                .where(*conditions)
+                .order_by(*_sort_order(query))
+                .offset(page_offset(query.page, query.page_size))
+                .limit(query.page_size)
+            )
+        ).scalars()
+
+        return list(rows)
 
 
 def _filter_conditions(
