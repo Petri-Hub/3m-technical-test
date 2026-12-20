@@ -6,6 +6,7 @@ import { TicketPagination } from "../components/TicketPagination"
 import { TicketTable } from "../components/TicketTable"
 import { describeProblem } from "@/shared/lib/problem"
 import {
+  clearFilters,
   countActiveFilters,
   toListTicketsParams,
   type TicketListSearch,
@@ -34,14 +35,8 @@ export function TicketListPage() {
     })
   }
 
-  function clearFilters() {
-    updateSearch({
-      ...search,
-      status: [],
-      category: [],
-      priority: [],
-      page: 1,
-    })
+  function handleClearFilters() {
+    updateSearch(clearFilters(search))
   }
 
   return (
@@ -85,7 +80,7 @@ export function TicketListPage() {
         <TicketListEmpty
           hasFilters={hasFilters}
           hasTotalTickets={total > 0}
-          onClearFilters={clearFilters}
+          onClearFilters={handleClearFilters}
           onResetPage={() => {
             changePage(1)
           }}

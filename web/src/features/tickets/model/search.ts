@@ -92,6 +92,16 @@ export function countActiveFilters(search: TicketListSearch): number {
   return search.status.length + search.category.length + search.priority.length
 }
 
+export function clearFilters(search: TicketListSearch): TicketListSearch {
+  return {
+    ...search,
+    status: [],
+    category: [],
+    priority: [],
+    page: 1,
+  }
+}
+
 export function toggleFilterValue<T extends string>(
   current: readonly T[],
   value: T,
