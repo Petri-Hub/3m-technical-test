@@ -95,6 +95,19 @@ The brief leaves some product questions open. [REQUIREMENTS.md](docs/REQUIREMENT
 - **Priority sorts by urgency, Urgent first,** not alphabetically. Categories are IT, Facilities, HR and Other.
 - **The workload is small:** tens to a few hundred people and at most a few hundred tickets a week.
 
+## Without a team to ask
+
+The brief is short and generic, and there was no team to ask what matters most. So some pieces here are bets on a likely scenario rather than requirements, and each one is really a suggestion I'd confirm with the team first. Shipping with fewer of them would be faster.
+
+| Piece | Here because | I'd drop it if |
+|---|---|---|
+| **k6 load tests** | They show how much traffic the API handles before anyone tunes it | No performance work is planned |
+| **Playwright end-to-end tests** | They're the only check that the real app and the real API work together | The portal is an experiment that may be thrown away |
+| **Live updates over SSE** | Agents sharing one queue never act on a stale ticket | Each agent works a separate queue, so stale data costs little |
+| **OpenTelemetry** | Slow requests and errors are visible once it's live | Nobody will be watching the traces |
+| **Schema fuzzing** | It finds inputs that crash the API before users do | Only our own app ever calls the API |
+| **Our own accounts** | The two roles need different powers, and the history needs a name | The company already has single sign-on to plug into |
+
 ## Documentation
 
 | Doc | Read it for |
