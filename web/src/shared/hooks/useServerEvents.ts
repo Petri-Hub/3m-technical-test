@@ -7,9 +7,15 @@ export function useServerEvents(
   onEvent: (data: string) => void,
 ) {
   const handleEvent = useEffectEvent((event: Event) => {
-    if (event instanceof MessageEvent && typeof event.data === "string") {
-      onEvent(event.data)
+    if (!isMessageEvent(event)) {
+      return
     }
+
+    if (!isEventDataPlainText(event)) {
+      return
+    }
+
+    onEvent(event.data)
   })
 
   useEffect(() => {
@@ -25,4 +31,14 @@ export function useServerEvents(
       stream.close()
     }
   }, [path, eventNames])
+}
+
+function isMessageEvent(event: Event): event is MessageEvent {
+  return event instanceof MessageEvent
+}
+
+function isEventDataPlainText(
+  event: MessageEvent,
+): event is MessageEvent<string> {
+  return typeof event.data === "string"
 }
