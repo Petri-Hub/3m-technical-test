@@ -1,4 +1,4 @@
-.PHONY: dev check check-api check-web test test-api test-web openapi openapi-api openapi-web seed build-web
+.PHONY: dev check check-api check-web test test-api test-web openapi openapi-api openapi-web seed build-web e2e
 
 dev:
 	docker compose up --build
@@ -39,3 +39,6 @@ seed:
 
 build-web:
 	cd web && pnpm build
+
+e2e:
+	./e2e/scripts/run-e2e.sh
