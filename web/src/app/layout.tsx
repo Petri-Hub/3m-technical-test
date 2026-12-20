@@ -24,9 +24,10 @@ import { useTheme, type ThemePreference } from "./providers"
 const navigationItems = [{ label: "Tickets", to: "/tickets" as const }]
 
 export function AppLayout() {
+  useLiveTicketUpdates()
+
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      {typeof EventSource !== "undefined" ? <LiveTicketUpdates /> : null}
       <header className="sticky top-0 z-40 border-b border-brand/40 bg-background/95 backdrop-blur-xs">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex h-full items-center gap-2 sm:gap-8">
@@ -68,12 +69,6 @@ export function AppLayout() {
       </main>
     </div>
   )
-}
-
-function LiveTicketUpdates() {
-  useLiveTicketUpdates()
-
-  return null
 }
 
 function MobileNavigation() {
