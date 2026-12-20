@@ -147,17 +147,17 @@ You need Docker. `make dev` builds and starts the whole stack in demo mode with 
 
 This project wasn't built over a free weekend. I was away from home on some of the days, so a few things were left out, and there is still plenty I would improve in the codebase.
 
+### For the code
+
+- **A deeper pass on code quality in the backend and the frontend.** Much of this code was written with AI agents, and it meets about 70% of my own standard. I would clean up the generated parts that are longer, more repetitive or more indirect than they need to be.
+- **SOLID, DRY and KISS across the whole codebase,** with smaller modules that each do one job, one place for each rule, and the simplest code that does the work.
+
 ### For the project
 
 - **Off-site backups,** copying the SQLite file to cloud storage on a schedule, so a lost disk or a bad deploy never loses the tickets.
 - **Full-text search,** with SQLite's built-in FTS5, so anyone can find a ticket by a word in its title or description.
 - **Comments and attachments,** so employees and support agents can talk on a ticket and upload screenshots, photos or logs to it.
 - **A Kanban board,** with a column for each status, so the support team sees the whole queue at a glance and moves a ticket by dragging its card to the next column.
-
-### For the code
-
-- **A deeper pass on code quality in the backend and the frontend.** Much of this code was written with AI agents, and it meets about 70% of my own standard. I would clean up the generated parts that are longer, more repetitive or more indirect than they need to be.
-- **SOLID, DRY and KISS across the whole codebase,** with smaller modules that each do one job, one place for each rule, and the simplest code that does the work.
 
 ## Where it started
 
