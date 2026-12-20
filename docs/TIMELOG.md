@@ -1,6 +1,26 @@
 # Time log
 
-Time spent on the assessment, per working session, in Brasília time (BRT, UTC−3). Deadline: Sunday 2026-12-20, end of day.
+## 🎯 In short
+
+> Time spent on the assessment, per working session, in Brasília time (BRT, UTC−3). Deadline: Sunday 2026-12-20, end of day.
+
+## 📅 Timeline
+
+Each working session is a bar here and a row in the table below.
+
+```mermaid
+gantt
+    title Saturday 2026-12-19 (BRT)
+    dateFormat YYYY-MM-DD HH:mm
+    axisFormat %H:%M
+    todayMarker off
+
+    Thinking and dictation :done, 2026-12-19 15:50, 2026-12-19 17:10
+    Planning and docs      :done, 2026-12-19 17:10, 2026-12-19 18:36
+    Design direction       :active, 2026-12-19 18:36, 45m
+```
+
+## 🗓️ Sessions
 
 | Date | Start | End | Hours | What |
 |---|---|---|---|---|

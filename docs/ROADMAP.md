@@ -1,78 +1,170 @@
 # Roadmap
 
-What we build, in what order, and who builds it. Deadline: **Sunday 2026-12-20, end of day (BRT)**. The scope comes from [REQUIREMENTS.md](REQUIREMENTS.md), and the decisions behind each item are in [adr/](adr/).
+## 🎯 In short
 
-## How the work flows
+> This roadmap orders every work package from initial planning to final QA against the **Sunday 2026-12-20 end-of-day (BRT)** deadline. The initial adversarial plan review is complete and its design updates are already reflected across `docs/`. Work splits into two isolated tracks: a `🔵 Main` track delivering all required functionality and end-to-end verification, and a `🟡 Bonus` track for optional enhancements built only after their main-track dependencies merge.
 
-- **Two tracks that never mix.** The main track is what the brief requires plus the quality that makes it production-grade. The bonus track holds extras that start only after the main-track item they depend on is merged. Each package is one agent, one branch and one pull request. Branches are named `m5/tickets-api` or `b1/k6-load-test`, and each PR carries a `main track` or `bonus track` label.
-- **Roles.** Opus (the orchestrating agent) designs, writes contracts and reviews diffs. Gemini Neon implements packages in their own worktrees. Gemini Hydrogen runs checks and first-pass reviews. Petri reviews and approves every PR and makes the open decisions.
-- **Done means:** `make check` passes, new behavior has tests, the docs and `AGENTS.md` match the change, and the PR description says what changed and why. A decision that changed gets a new ADR.
+## 🔄 How the work flows
 
-## Main track
+Work splits into isolated main and bonus tracks, with one package per branch and pull request; tracks, roles and the definition of done are detailed in [DETAILS.md](DETAILS.md#-how-the-work-is-organized).
 
-| Id | Package | Depends on | Owner |
-|---|---|---|---|
-| R1 | Adversarial review of the plan: requirements, ADRs, this roadmap. Keep, cut or change before code starts | — | Reviewer model, then Opus and Petri |
-| M0 | Repository bootstrap: git, GitHub, `AGENTS.md`, `CLAUDE.md`, Makefile, editor settings | — | Opus |
-| M1 | API skeleton: uv project, app factory, settings, SQLite engine and pragmas, Alembic, `/health`, Problem Details, ruff, mypy, pytest, import-linter, Dockerfile | M0 | Neon |
-| M2 | Web skeleton: Vite, React 19, strict TypeScript, React Compiler, Tailwind v4, shadcn theme with dark mode, TanStack Router and Query, ESLint with boundaries, Prettier, Vitest with MSW, Orval config | M0 | Neon |
-| M3 | Contract and schema: `docs/API.md`, Pydantic schemas, stubbed routes, SQLAlchemy models, the initial migration, exported `openapi.json`, generated client | M1, M2 | Opus designs, Neon implements |
-| M4 | Auth API: register, sign in, sign out, current user, Argon2id, JWT cookie, role checks, rate limits, demo sign-in | M3 | Neon |
-| M5 | Tickets API: create, list with filters, sort and cursors, detail with history, transitions with version checks | M3 | Neon |
-| M6 | Live updates API: event broker and `GET /events` | M5 | Neon |
-| M7 | Web auth: sign-in and registration screens, session handling, app shell, theme toggle | M3 | Neon |
-| M8 | Web tickets: table with filters and sort kept in the URL, create form | M3 | Neon |
-| M9 | Web ticket detail: history timeline, status actions with optimistic updates and conflict handling | M8 | Neon |
-| M10 | Web live updates: a hook that turns SSE events into query invalidations | M6, M9 | Neon |
-| M11 | Observability: OpenTelemetry traces for FastAPI and SQLAlchemy, JSON logs with trace ids, optional OTLP export, a Compose profile with Grafana LGTM | M1 | Neon |
-| M12 | CI and delivery: API and web checks, contract drift check, image build to GHCR, GitHub Pages deploy | M1, M2 | Neon |
-| M13 | Seed data and demo mode | M4, M5 | Neon |
-| M14 | Deploy the API to the chosen host, with DNS and TLS | M12, [ADR-0009](adr/0009-hosting-and-delivery.md) | Neon and Petri |
-| M15 | Docs: the README the brief asks for (D-3), plus ARCHITECTURE, DESIGN, TESTING and DEPLOYMENT, kept current | Ongoing | Opus and Neon |
-| R2 | Adversarial review of the code, then a final QA pass on the deployed app | M14 | Reviewer model, then Opus and Petri |
+## 🗺️ Dependency map
 
-## Bonus track
+```mermaid
+flowchart LR
+    classDef main fill:#1d4ed8,stroke:#1e3a8a,color:#ffffff
+    classDef bonus fill:#b45309,stroke:#78350f,color:#ffffff
 
-| Id | Package | Depends on | Owner |
-|---|---|---|---|
-| B1 | k6 load test in TypeScript against the list endpoints, with results in `docs/PERFORMANCE.md` | M5, M13 | Neon |
-| B2 | Playwright smoke tests (create a ticket, move its status, see the history) run in CI against Docker Compose | M9 | Neon |
-| B3 | Kanban board: drag and drop that follows the state machine, with paginated columns | M9 | Neon |
-| B4 | Terraform for the API host, only if AWS Lightsail is chosen | [ADR-0009](adr/0009-hosting-and-delivery.md) | Neon |
+    M0["M0 Bootstrap"]:::main
+    D1["D1 Design"]:::main
+    M1["M1 API skeleton"]:::main
+    M2["M2 Web skeleton"]:::main
+    M3["M3 Contract & shell"]:::main
+    API["M4 Auth API · M5 Tickets API"]:::main
+    WEB["M7 Web auth · M8 List · M9 Detail"]:::main
+    M610["M6 Live SSE · M10 Seed"]:::main
+    OPS["M11 OTel · M12 CI & Pages"]:::main
+    M13["M13 Playwright E2E"]:::main
+    SHIP["M14 Deploy · M15 Docs · R2 QA"]:::main
+    B13["B1 Kanban · B3 Fuzz"]:::bonus
+    B24["B2 Terraform · B4 LGTM"]:::bonus
 
-## Timeline
+    M0 --> M1
+    M0 --> M2
+    D1 --> M2
+    M1 --> M3
+    M2 --> M3
+    M1 --> OPS
+    M2 --> OPS
+    M3 --> API
+    M3 --> WEB
+    API --> M610
+    WEB --> M610
+    M610 --> M13
+    OPS --> SHIP
+    M13 --> SHIP
+    API --> B13
+    M610 --> B13
+    WEB --> B13
+    OPS --> B24
+```
 
-| When (BRT) | Goal |
-|---|---|
-| Saturday evening | R1, then M0 to M3: skeletons and the contract, so everything after can run in parallel |
-| Saturday night to Sunday morning | M4, M5, M7, M8, M11 and M12 in parallel |
-| Sunday by 12:00 | API host decided. M6, M9, M10 and M13, then B1 to B3 |
-| Sunday afternoon | M14 deploy, M15 docs, R2 |
-| Sunday night | Submit |
+## 🔵 Main track
 
-## Later
+| Id | Status | Package | Depends on | Owner |
+|---|---|---|---|---|
+| **R1** | ✔️ | Adversarial review of the plan (requirements, ADRs, roadmap); fixes applied across `docs/` | — | Gemini Carbon, then Opus and Petri |
+| **D1** | ✔️ | 🎨 Design direction: write `docs/DESIGN.md` (visual style, theme tokens, light and dark modes) | — | Petri and Opus (before M2) |
+| **M0** | ⏳ | Repository bootstrap: git, GitHub, `AGENTS.md`, path-scoped Claude Code rules in `.claude/rules/`, Makefile, editor settings | — | Opus |
+| **M1** | ⏳ | API skeleton: `uv` project, app factory, settings, SQLite engine and pragmas, Alembic, `/health`, Problem Details, ruff, mypy, pytest, `import-linter`, Dockerfile | M0 | Neon |
+| **M2** | ⏳ | Web skeleton: Vite, React 19, strict TypeScript, React Compiler, Tailwind v4, shadcn theme from `docs/DESIGN.md`, TanStack Router and Query, ESLint with boundaries, Prettier, Vitest with MSW, Orval config | M0, D1 | Neon |
+| **M3** | ⏳ | Contract and foundation: finalize `docs/API.md`, Pydantic schemas (including Problem Details for `422`), stubbed routes, SQLAlchemy models, initial migration, `core/security.py` (`current_principal`, `require_support`), exported `openapi.json`, generated client, web app shell (layout, router, providers, auth context) | M1, M2 | Opus designs, Neon implements |
+| **M4** | ⏳ | Auth API: register, sign in, sign out, current user, Argon2id, JWT cookie (`COOKIE_SECURE`), `Origin` check, rate limits, demo sign-in | M3 | Neon |
+| **M5** | ⏳ | Tickets API: create, list with multi-value filters, sort and page-number pagination, detail with history, transitions with version checks inside `BEGIN IMMEDIATE` | M3 | Neon |
+| **M6** | ⏳ | Live updates: in-memory SSE broker (`GET /api/v1/events`) and frontend SSE invalidation hook in one package | M5, M9 | Neon |
+| **M7** | ⏳ | Web auth screens: sign-in, registration, demo sign-in buttons, theme toggle | M3 | Neon |
+| **M8** | ⏳ | Web ticket list and create form: filters, sort and page persisted in URL, numbered pagination | M3 | Neon |
+| **M9** | ⏳ | Web ticket detail: history timeline, status actions with optimistic updates and `409` conflict rollback | M8 | Neon |
+| **M10** | ⏳ | Seed data: deterministic lived-in dataset loaded only on an empty database (details below) | M4, M5 | Neon |
+| **M11** | ⏳ | Observability: OpenTelemetry traces for FastAPI and SQLAlchemy, JSON logs with trace ids, OTLP export when configured | M1 | Neon |
+| **M12** | ⏳ | CI and delivery: API and web checks, contract drift check, Docker image to GHCR, GitHub Pages deploy | M1, M2 | Neon |
+| **M13** | ⏳ | End-to-end tests with Playwright in CI against Docker Compose; promoted from bonus because it is the only layer joining the real SPA to the real API | M6, M7, M10 | Neon |
+| **M14** | ⏳ | Deploy the API to the chosen host, with DNS and TLS | M12, M13, [Hosting and delivery](adrs/0009-hosting-and-delivery.md) | Neon and Petri |
+| **M15** | ⏳ | Docs: `README.md` written early and kept current, finalized after the deploy; `ARCHITECTURE`, `API`, `DATA`, `DESIGN`, `TESTING` and deployment docs kept current | Ongoing (finalized after M14) | Opus and Neon |
+| **R2** | ⏳ | Adversarial code review, followed by final QA pass on the deployed application | M14, M15 | Reviewer model, then Opus and Petri |
 
-Not for this deadline. These feed the README's "what we would improve with more time".
+> [!IMPORTANT]
+> **Why seed data is mandatory.** Anyone opening the local or hosted demo should land in a lived-in portal, not an empty table. The seed script populates about 60 tickets spread over the last three weeks across every status, category and priority, with realistic titles and descriptions ("VPN drops every ten minutes", "Projector in meeting room 3B won't turn on", "November payslip shows the wrong overtime"), plausible status histories (claimed hours after creation, resolved days later, a few reopened), and six employees plus three support agents including the demo accounts. A fixed random seed keeps screenshots and tests reproducible, and the script runs only when the database is empty.
 
-- Token revocation, or short-lived tokens with refresh.
-- Employees confirm or reject a resolution before the ticket closes.
-- Reassigning and unassigning tickets.
-- Comments and attachments on tickets.
-- SLA timers that count business hours in the responsible team's time zone, and hand-off between regions.
-- Notifications by email or chat.
-- Text search with SQLite FTS5.
-- Portuguese and Spanish UI.
-- AI-suggested category and priority on new tickets, confirmed by a person.
-- Postgres and a second instance, following the way out in [ADR-0002](adr/0002-sqlite-single-instance.md).
-- An accessibility audit against WCAG 2.2.
-- Off-site backups of the database file.
+## 🟡 Bonus track
 
-## Open decisions
+| Id | Status | Package | Depends on | Owner |
+|---|---|---|---|---|
+| **B1** | ⏳ | Kanban board: drag and drop constrained by the workflow state machine, with paginated columns | M9 | Neon |
+| **B2** | ⏳ | Terraform for the API host, built only if AWS Lightsail is chosen | [Hosting and delivery](adrs/0009-hosting-and-delivery.md) | Neon |
+| **B3** | ⏳ | Schemathesis schema fuzzing across every endpoint from `api/openapi.json` ([docs](https://schemathesis.readthedocs.io)) | M4, M5 | Neon |
+| **B4** | ⏳ | Grafana LGTM profile in Docker Compose to inspect OpenTelemetry traces locally | M11 | Neon |
+
+## 📅 Timeline
+
+Planned times in BRT; the gap is the night.
+
+```mermaid
+gantt
+    title Planned schedule (BRT)
+    dateFormat YYYY-MM-DD HH:mm
+    axisFormat %a %H:%M
+    todayMarker off
+
+    section Planning
+    Requirements, decisions, review   :done, plan, 2026-12-19 15:50, 2026-12-19 19:00
+    Design direction (D1)             :done, d1, 2026-12-19 19:00, 45m
+
+    section Main · Saturday
+    Bootstrap (M0)                    :m0, 2026-12-19 19:00, 30m
+    API skeleton (M1)                 :m1, after m0, 90m
+    Web skeleton (M2)                 :m2, after d1, 90m
+    Contract and app shell (M3)       :m3, after m1 m2, 2h
+    Auth API (M4)                     :m4, after m3, 2h
+    Tickets API (M5)                  :m5, after m3, 3h
+    Web sign-in (M7)                  :m7, after m3, 2h
+    Ticket list and form (M8)         :m8, after m3, 3h
+    Observability (M11)               :m11, after m1, 90m
+    CI and Pages (M12)                :m12, after m2, 2h
+
+    section Main · Sunday
+    Ticket detail (M9)                :m9, 2026-12-20 08:30, 2h
+    Seed data (M10)                   :m10, 2026-12-20 08:30, 90m
+    Live updates (M6)                 :m6, after m9, 2h
+    API host decided                  :milestone, host, 2026-12-20 12:00, 0m
+    End-to-end tests (M13)            :m13, after m6, 2h
+    API deploy (M14)                  :m14, after m13, 2h
+    Final docs and README (M15)       :m15, after m14, 2h
+    Code review and QA (R2)           :r2, after m15, 3h
+    Submit                            :milestone, submit, 2026-12-20 22:00, 0m
+
+    section Bonus, as time allows
+    Kanban board (B1)                 :b1, 2026-12-20 12:00, 4h
+    Terraform, if Lightsail (B2)      :b2, 2026-12-20 13:00, 2h
+    Schemathesis (B3)                 :b3, 2026-12-20 13:30, 1h
+    Grafana LGTM (B4)                 :b4, 2026-12-20 14:30, 1h
+```
+
+## 📌 Open decisions
 
 | Decision | Needed by | Where |
 |---|---|---|
-| API host: AWS Lightsail with Terraform (current lean), Fly.io or Northflank | Sunday 12:00 | [ADR-0009](adr/0009-hosting-and-delivery.md) |
-| Final subdomain names, and the fallback if the `.zip` TLD is blocked | M14 | [ADR-0009](adr/0009-hosting-and-delivery.md) |
-| Product name shown in the UI (working name: Helpdesk) | M2 | — |
-| Visual direction for `docs/DESIGN.md` | M2 | — |
-| The model and scope for the adversarial reviews | R1 | — |
+| **API host:** AWS Lightsail with Terraform (current lean), Fly.io or Northflank | Sunday 2026-12-20, 12:00 BRT | [Hosting and delivery](adrs/0009-hosting-and-delivery.md) |
+| **Final subdomain names:** working names are `helpdesk-web.petri.zip` and `helpdesk-api.petri.zip` (`.zip` risk accepted unless a neutral domain is purchased) | Before API deploy | [Hosting and delivery](adrs/0009-hosting-and-delivery.md) |
+| **Reviewer model:** model chosen for the adversarial code review before release | Before code review and QA | Final QA |
+
+## 🔁 Later
+
+Out of scope for this deadline. These items feed the README's "what we would improve with more time" section.
+
+<details>
+<summary>Deferred features and future improvements (12 items)</summary>
+
+- **Session revocation.** Revocation list by `jti`, or short-lived access tokens with refresh tokens.
+- **Resolution confirmation.** Let employees confirm or reject a resolution before the ticket closes.
+- **Reassignment.** Reassigning or unassigning an active ticket between support agents.
+- **Rich ticket discussion.** Comments and file attachments on tickets.
+- **Business-hour SLAs.** SLA timers counting business hours in the responsible team's time zone, with regional hand-off.
+- **Outbound notifications.** Email or chat alerts on status changes.
+- **Full-text search.** Text search backed by SQLite FTS5.
+- **Localization.** Portuguese and Spanish UI translations.
+- **Assisted triage.** AI-suggested category and priority on new tickets, confirmed by a person.
+- **Horizontal scale.** Move to Postgres and a second API instance following the exit path in [SQLite on one instance](adrs/0002-sqlite-single-instance.md).
+- **Accessibility audit.** Full review against WCAG 2.2.
+- **Off-site backups.** Automated off-site snapshots of the SQLite database file.
+
+</details>
+
+## 🔗 Related
+
+- [REQUIREMENTS.md](REQUIREMENTS.md) — Scope and deliverables driving the main track.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — System layout and request flows.
+- [DATA.md](DATA.md) — Schema and seed dataset specification.
+- [TESTING.md](TESTING.md) — Test layers for end-to-end and schema-fuzzing checks.
+- [DETAILS.md](DETAILS.md) — Track rules, roles, definition of done and quality gates.
+- [adrs/README.md](adrs/README.md) — Decisions governing each package.

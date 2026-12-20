@@ -1,2 +1,9 @@
 # Private working notes, kept out of the public repository.
 docs/VERBATIM.md
+
+# Local environment and data.
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
