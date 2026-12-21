@@ -43,7 +43,7 @@ export function TicketTable({ tickets, loading }: TicketTableProps) {
   return (
     <>
       <div className="hidden border border-border bg-card md:block">
-        <Table>
+        <Table className="table-fixed">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="w-20">#</TableHead>
@@ -70,7 +70,7 @@ export function TicketTable({ tickets, loading }: TicketTableProps) {
                   #{ticket.id}
                 </TableCell>
 
-                <TableCell className="max-w-md">
+                <TableCell>
                   <Link
                     to="/tickets/$ticketId"
                     params={{ ticketId: String(ticket.id) }}
