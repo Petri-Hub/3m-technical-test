@@ -4,12 +4,9 @@ import {
   DEMO_BUTTON_LABELS,
   DEMO_EMPLOYEE_NAME,
   DEMO_SUPPORT_NAME,
-  expectAllVisibleTicketsHaveStatus,
   expectDetailShowsHistory,
   type DemoRole,
   type NewTicketInput,
-  type TicketCategory,
-  type TicketStatusLabel,
 } from "../support/portal.ts"
 
 const SHOWCASE_TICKET: NewTicketInput = {
@@ -61,10 +58,11 @@ export default defineScenario({
     const baseUrl = resolveBaseUrl()
 
     await signInFromLandingPage(scene, baseUrl, "employee")
-    await filterEmployeeTickets(scene)
-    await createNewTicket(scene, SHOWCASE_TICKET)
+    await composeTicketFromHome(scene, SHOWCASE_TICKET)
     await switchToSupportAgent(scene, DEMO_EMPLOYEE_NAME)
-    await claimAndResolveTicket(scene, SHOWCASE_TICKET.title)
+    await searchQueueAndOpenTicket(scene, SHOWCASE_TICKET.title)
+    await raisePriority(scene, "Urgent")
+    await claimAndResolveTicket(scene)
   },
 })
 
@@ -87,62 +85,75 @@ async function signInFromLandingPage(
     { label: `sign in as ${role}`, zoom: false },
   )
 
-  await waitForTicketsQueue(scene)
+  await waitForEmployeeHome(scene)
 }
 
-async function filterEmployeeTickets(scene: Scene): Promise<void> {
-  await scene.pause(1200)
-
-  await applyStatusFilter(scene, "Open")
-  await expectAllVisibleTicketsHaveStatus(scene.page, "Open")
-
-  await scene.pause(850)
-
-  await applyCategoryFilter(scene, "IT")
-  await expect(scene.page).toHaveURL(/category=.*IT/)
-
-  await scene.pause(1100)
-}
-
-async function createNewTicket(
+async function composeTicketFromHome(
   scene: Scene,
   ticket: NewTicketInput,
 ): Promise<void> {
-  await scene.click(
-    { role: "link", name: /New ticket/ },
-    { label: "open new ticket form", zoom: false },
+  await scene.pause(1200)
+
+  await scene.type(
+    { label: "What's wrong?" },
+    `${ticket.title}\n${ticket.description}`,
+    { label: "describe the problem", zoom: { depth: 1 } },
   )
-
-  await expect(
-    scene.page.getByRole("heading", { name: "New ticket" }),
-  ).toBeVisible()
-
-  await scene.pause(700)
-
-  await scene.type({ label: "Title" }, ticket.title, {
-    label: "enter ticket title",
-    zoom: { depth: 1 },
-  })
-
-  await scene.type({ label: "Description" }, ticket.description, {
-    label: "enter ticket description",
-    zoom: { depth: 1 },
-  })
 
   await selectFormField(scene, "Category", ticket.category)
   await selectFormField(scene, "Priority", ticket.priority)
 
   await scene.click(
-    { role: "button", name: /Create ticket/ },
-    { label: "submit ticket", zoom: false },
+    { role: "button", name: /^Send/ },
+    { label: "send ticket", zoom: false },
   )
 
-  await expect(scene.page).toHaveURL(/\/tickets\/\d+$/)
   await expect(
-    scene.page.getByRole("heading", { level: 1, name: ticket.title }),
+    scene.page
+      .getByRole("list", { name: "Recent tickets" })
+      .getByRole("link", { name: new RegExp(ticket.title) }),
   ).toBeVisible()
 
-  await scene.pause(1300)
+  await scene.pause(1600)
+}
+
+async function searchQueueAndOpenTicket(
+  scene: Scene,
+  ticketTitle: string,
+): Promise<void> {
+  await scene.pause(900)
+
+  await scene.type({ label: "Search tickets" }, "badge", {
+    label: "search the queue",
+    zoom: { depth: 1 },
+  })
+
+  const ticketLink = scene.page
+    .getByRole("table")
+    .getByRole("link", { name: ticketTitle })
+
+  await expect(ticketLink).toBeVisible()
+  await scene.pause(1000)
+
+  await scene.click(ticketLink, {
+    label: "open reported ticket",
+    zoom: false,
+  })
+
+  await expect(scene.page).toHaveURL(/\/tickets\/\d+$/)
+  await expect(scene.page.getByRole("button", { name: /^Claim/ })).toBeVisible()
+
+  await scene.pause(900)
+}
+
+async function raisePriority(scene: Scene, priority: string): Promise<void> {
+  await selectFormField(scene, "Priority", priority)
+
+  await expect(
+    scene.page.getByText(`Priority set to ${priority}`),
+  ).toBeVisible()
+
+  await scene.pause(900)
 }
 
 async function switchToSupportAgent(
@@ -178,26 +189,7 @@ async function switchToSupportAgent(
   await waitForTicketsQueue(scene)
 }
 
-async function claimAndResolveTicket(
-  scene: Scene,
-  ticketTitle: string,
-): Promise<void> {
-  await scene.pause(1000)
-
-  const ticketLink = scene.page
-    .getByRole("table")
-    .getByRole("link", { name: ticketTitle })
-
-  await scene.click(ticketLink, {
-    label: "open reported ticket",
-    zoom: false,
-  })
-
-  await expect(scene.page).toHaveURL(/\/tickets\/\d+$/)
-  await expect(scene.page.getByRole("button", { name: /^Claim/ })).toBeVisible()
-
-  await scene.pause(900)
-
+async function claimAndResolveTicket(scene: Scene): Promise<void> {
   await scene.click(
     { role: "button", name: /^Claim/ },
     { label: "claim ticket", zoom: { depth: 2 } },
@@ -244,40 +236,6 @@ async function focusHistoryTimeline(scene: Scene): Promise<void> {
   await scene.pause(2400)
 }
 
-async function applyStatusFilter(
-  scene: Scene,
-  status: TicketStatusLabel,
-): Promise<void> {
-  await scene.click(
-    { role: "button", name: "Status" },
-    { label: "open status filter", zoom: { depth: 1 } },
-  )
-
-  await scene.click(
-    { role: "menuitemcheckbox", name: status, exact: true },
-    { label: `filter status ${status}`, zoom: { depth: 1 } },
-  )
-
-  await scene.press("Escape", { label: "close status filter" })
-}
-
-async function applyCategoryFilter(
-  scene: Scene,
-  category: TicketCategory,
-): Promise<void> {
-  await scene.click(
-    { role: "button", name: "Category" },
-    { label: "open category filter", zoom: { depth: 1 } },
-  )
-
-  await scene.click(
-    { role: "menuitemcheckbox", name: category, exact: true },
-    { label: `filter category ${category}`, zoom: { depth: 1 } },
-  )
-
-  await scene.press("Escape", { label: "close category filter" })
-}
-
 async function selectFormField(
   scene: Scene,
   fieldLabel: string,
@@ -292,6 +250,15 @@ async function selectFormField(
     { role: "option", name: optionName, exact: true },
     { label: `select ${optionName}`, zoom: { depth: 1 } },
   )
+}
+
+async function waitForEmployeeHome(scene: Scene): Promise<void> {
+  await expect(
+    scene.page.getByRole("heading", { name: /how can we help\?/i }),
+  ).toBeVisible()
+  await expect(
+    scene.page.getByRole("list", { name: "Recent tickets" }),
+  ).toBeVisible()
 }
 
 async function waitForTicketsQueue(scene: Scene): Promise<void> {
