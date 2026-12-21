@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import type { TicketSummary } from "@/api/model"
+import { Button } from "@/shared/ui/button"
 import { RecentTicketCard } from "./RecentTicketCard"
 import { RecentTicketListSkeleton } from "./RecentTicketListSkeleton"
 import { TicketListError } from "./TicketListError"
@@ -9,6 +10,9 @@ interface RecentTicketListProps {
   loading: boolean
   errorMessage: string | null
   onRetry: () => void
+  hasMore: boolean
+  loadingMore: boolean
+  onShowMore: () => void
 }
 
 export function RecentTicketList({
@@ -16,6 +20,9 @@ export function RecentTicketList({
   loading,
   errorMessage,
   onRetry,
+  hasMore,
+  loadingMore,
+  onShowMore,
 }: RecentTicketListProps) {
   return (
     <section aria-labelledby="recent-tickets-heading" className="space-y-4">
@@ -48,6 +55,18 @@ export function RecentTicketList({
             </li>
           ))}
         </ul>
+      )}
+
+      {hasMore && (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={loadingMore}
+          onClick={onShowMore}
+          className="min-h-11 w-full sm:min-h-9"
+        >
+          {loadingMore ? "Loading..." : "Show more"}
+        </Button>
       )}
 
       <div>

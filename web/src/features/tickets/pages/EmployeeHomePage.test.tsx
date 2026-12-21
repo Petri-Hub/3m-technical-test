@@ -66,6 +66,43 @@ beforeEach(() => {
 })
 
 describe("EmployeeHomePage", () => {
+  it("shows five more tickets each time Show more is pressed, until all are shown", async () => {
+    const user = userEvent.setup()
+    const allTickets = Array.from({ length: 7 }, (_, index) =>
+      makeTicket({
+        id: 2000 - index,
+        title: `Ticket number ${String(index + 1)}`,
+      }),
+    )
+
+    mockApi.use(
+      getListTicketsMockHandler(({ request }) => {
+        const pageSize = Number(
+          new URL(request.url).searchParams.get("page_size"),
+        )
+
+        return {
+          items: allTickets.slice(0, pageSize),
+          total: allTickets.length,
+          page: 1,
+          page_size: pageSize,
+        }
+      }),
+    )
+
+    renderEmployeeHome()
+
+    const list = await screen.findByRole("list", { name: "Recent tickets" })
+    expect(within(list).getAllByRole("listitem")).toHaveLength(5)
+
+    await user.click(screen.getByRole("button", { name: "Show more" }))
+
+    await waitFor(() => {
+      expect(within(list).getAllByRole("listitem")).toHaveLength(7)
+    })
+    expect(screen.queryByRole("button", { name: "Show more" })).toBeNull()
+  })
+
   it("loads the five most recent tickets as linked cards with badges and relative updated time", async () => {
     const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
     const capturedUrls: URL[] = []
