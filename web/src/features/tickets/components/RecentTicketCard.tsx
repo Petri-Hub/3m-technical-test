@@ -1,9 +1,12 @@
 import { Link } from "@tanstack/react-router"
 import type { TicketSummary } from "@/api/model"
+import { cn } from "@/shared/lib/utils"
+import { statusGlowClasses } from "../model/metadata"
 import {
   formatAbsoluteTimestamp,
   formatRelativeTime,
 } from "../model/relativeTime"
+import { CategoryLabel } from "./CategoryLabel"
 import { PriorityBadge } from "./PriorityBadge"
 import { StatusBadge } from "./StatusBadge"
 
@@ -16,7 +19,10 @@ export function RecentTicketCard({ ticket }: RecentTicketCardProps) {
     <Link
       to="/tickets/$ticketId"
       params={{ ticketId: String(ticket.id) }}
-      className="focus-ring group block min-h-11 border border-border bg-card px-4 py-3.5 transition-colors hover:border-foreground/30 hover:bg-muted/50"
+      className={cn(
+        "focus-ring group block min-h-11 border border-border bg-card px-4 py-3.5 transition-colors hover:border-foreground/30 hover:bg-muted/50",
+        statusGlowClasses[ticket.status],
+      )}
     >
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0 space-y-1">
@@ -33,6 +39,8 @@ export function RecentTicketCard({ ticket }: RecentTicketCardProps) {
             >
               {formatRelativeTime(ticket.updated_at)}
             </time>
+            <span aria-hidden="true">·</span>
+            <CategoryLabel category={ticket.category} />
           </div>
         </div>
 

@@ -19,6 +19,7 @@ import {
   ticketCategories,
   ticketPriorities,
 } from "../model/metadata"
+import { CategoryLabel } from "./CategoryLabel"
 import { ComposerSelect } from "./ComposerSelect"
 import { PriorityOption } from "./PriorityOption"
 
@@ -146,6 +147,7 @@ export function TicketComposer({ onSubmit }: TicketComposerProps) {
               options={ticketCategories}
               labels={categoryLabels}
               control={form.control}
+              renderOption={(category) => <CategoryLabel category={category} />}
             />
 
             <ComposerSelect

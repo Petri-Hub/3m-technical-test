@@ -1,4 +1,5 @@
 import { getRouteApi, useRouter } from "@tanstack/react-router"
+import { firstNameOf } from "@/shared/lib/names"
 import { Button } from "@/shared/ui/button"
 import { AuthShell } from "../components/AuthShell"
 import { useCountdown } from "../hooks/useCountdown"
@@ -54,17 +55,9 @@ export function WelcomePage() {
 }
 
 function formatWelcomeTitle(fullName: string | undefined): string {
-  const firstName = getFirstName(fullName)
+  const firstName = firstNameOf(fullName)
 
   return firstName.length > 0 ? `Welcome, ${firstName}` : "Welcome"
-}
-
-function getFirstName(fullName: string | undefined): string {
-  if (fullName === undefined) {
-    return ""
-  }
-
-  return fullName.trim().split(/\s+/, 1)[0] ?? ""
 }
 
 function formatCountdownMessage(remainingSeconds: number): string {

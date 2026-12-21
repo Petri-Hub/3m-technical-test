@@ -1,3 +1,4 @@
+import { ALL_STATUSES, type HomeStatusFilter } from "./homeSearch"
 import {
   Category,
   Priority,
@@ -42,6 +43,11 @@ export const statusLabels: Record<TicketStatus, string> = {
   [TicketStatus.CLOSED]: "Closed",
 }
 
+export const homeStatusFilterLabels: Record<HomeStatusFilter, string> = {
+  ...statusLabels,
+  [ALL_STATUSES]: "All",
+}
+
 export const statusBadgeClasses: Record<TicketStatus, string> = {
   [TicketStatus.OPEN]:
     "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300",
@@ -58,6 +64,17 @@ export const statusMarkerClasses: Record<TicketStatus, string> = {
   [TicketStatus.IN_PROGRESS]: "bg-amber-500 dark:bg-amber-400",
   [TicketStatus.RESOLVED]: "bg-green-600 dark:bg-green-400",
   [TicketStatus.CLOSED]: "bg-neutral-500 dark:bg-neutral-400",
+}
+
+export const statusGlowClasses: Record<TicketStatus, string> = {
+  [TicketStatus.OPEN]:
+    "bg-[radial-gradient(ellipse_55%_130%_at_100%_0%,color-mix(in_oklch,var(--color-blue-500)_10%,transparent),transparent_70%)]",
+  [TicketStatus.IN_PROGRESS]:
+    "bg-[radial-gradient(ellipse_55%_130%_at_100%_0%,color-mix(in_oklch,var(--color-amber-500)_12%,transparent),transparent_70%)]",
+  [TicketStatus.RESOLVED]:
+    "bg-[radial-gradient(ellipse_55%_130%_at_100%_0%,color-mix(in_oklch,var(--color-green-500)_10%,transparent),transparent_70%)]",
+  [TicketStatus.CLOSED]:
+    "bg-[radial-gradient(ellipse_55%_130%_at_100%_0%,color-mix(in_oklch,var(--color-neutral-500)_10%,transparent),transparent_70%)]",
 }
 
 export const priorityMarkerClasses: Record<Priority, string> = {

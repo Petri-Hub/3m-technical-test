@@ -89,7 +89,7 @@ describe("Helpdesk shell", () => {
     )
     renderApp("/")
 
-    await screen.findByRole("heading", { name: "How can we help?" })
+    await screen.findByRole("heading", { name: /how can we help\?/i })
     expect(
       screen.queryByRole("navigation", { name: "Primary navigation" }),
     ).toBeNull()

@@ -165,11 +165,7 @@ describe("EmployeeHomePage", () => {
 
     renderEmployeeHome()
 
-    expect(
-      await screen.findByText(
-        "No tickets yet. Describe a problem above to open your first one.",
-      ),
-    ).toBeInTheDocument()
+    expect(await screen.findByText("No open tickets.")).toBeInTheDocument()
     expect(
       screen.getByRole("link", { name: /All your tickets/ }),
     ).toHaveAttribute("href", "/tickets")

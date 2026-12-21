@@ -15,6 +15,7 @@ import {
   formatShortTimestamp,
 } from "../model/relativeTime"
 import type { WorkflowAction } from "../model/workflow"
+import { CategoryLabel } from "./CategoryLabel"
 import { ClassificationSelect } from "./ClassificationSelect"
 import { MetadataRow } from "./MetadataRow"
 import { PriorityBadge } from "./PriorityBadge"
@@ -88,9 +89,10 @@ export function TicketMetadataPanel({
               labels={categoryLabels}
               disabled={isReclassifying}
               onChange={onChangeCategory}
+              renderOption={(category) => <CategoryLabel category={category} />}
             />
           ) : (
-            categoryLabels[ticket.category]
+            <CategoryLabel category={ticket.category} />
           )}
         </MetadataRow>
 

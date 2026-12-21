@@ -8,11 +8,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/ui/table"
-import { categoryLabels } from "../model/metadata"
 import {
   formatAbsoluteTimestamp,
   formatRelativeTime,
 } from "../model/relativeTime"
+import { CategoryLabel } from "./CategoryLabel"
 import { PriorityBadge } from "./PriorityBadge"
 import { StatusBadge } from "./StatusBadge"
 import { TicketTableSkeleton } from "./TicketTableSkeleton"
@@ -89,7 +89,7 @@ export function TicketTable({ tickets, loading }: TicketTableProps) {
                 </TableCell>
 
                 <TableCell className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-                  {categoryLabels[ticket.category]}
+                  <CategoryLabel category={ticket.category} />
                 </TableCell>
 
                 <TableCell className="truncate text-sm text-foreground">
@@ -143,7 +143,7 @@ export function TicketTable({ tickets, loading }: TicketTableProps) {
                 <StatusBadge status={ticket.status} />
                 <PriorityBadge priority={ticket.priority} />
                 <span className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
-                  {categoryLabels[ticket.category]}
+                  <CategoryLabel category={ticket.category} />
                 </span>
               </div>
             </Link>

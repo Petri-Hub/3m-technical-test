@@ -207,7 +207,7 @@ describe("Sign-in and route guard", () => {
       expect(router.state.location.pathname).toBe("/")
     })
     expect(
-      await screen.findByRole("heading", { name: "How can we help?" }),
+      await screen.findByRole("heading", { name: /how can we help\?/i }),
     ).toBeInTheDocument()
   })
 })

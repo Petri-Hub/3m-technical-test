@@ -13,6 +13,10 @@ import {
   ticketListSearchDefaults,
   ticketListSearchSchema,
 } from "@/features/tickets/model/search"
+import {
+  homeSearchDefaults,
+  homeSearchSchema,
+} from "@/features/tickets/model/homeSearch"
 import { NewTicketPage } from "@/features/tickets/pages/NewTicketPage"
 import { TicketDetailPage } from "@/features/tickets/pages/TicketDetailPage"
 import { TicketListPage } from "@/features/tickets/pages/TicketListPage"
@@ -28,6 +32,10 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
+  validateSearch: homeSearchSchema,
+  search: {
+    middlewares: [stripSearchParams(homeSearchDefaults)],
+  },
   component: HomeByRole,
 })
 

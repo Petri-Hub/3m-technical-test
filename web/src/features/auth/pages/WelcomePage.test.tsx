@@ -95,7 +95,7 @@ describe("Welcome page", () => {
     })
 
     expect(
-      await screen.findByRole("heading", { name: "How can we help?" }),
+      await screen.findByRole("heading", { name: /how can we help\?/i }),
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/")
   })
