@@ -21,6 +21,8 @@ import {
   ticketPriorities,
 } from "../model/metadata"
 import { CharacterCounter } from "./CharacterCounter"
+import { CategoryLabel } from "./CategoryLabel"
+import { PriorityOption } from "./PriorityOption"
 import { TicketSelectField } from "./TicketSelectField"
 
 export type TicketFormValues = NewTicket
@@ -97,103 +99,117 @@ export function TicketForm({
       }}
       className={cn("border border-border bg-card", className)}
     >
-      <div className="space-y-6 p-6">
-        {serverError !== null && (
-          <div
-            role="alert"
-            className="border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-          >
-            {serverError}
-          </div>
+      <div
+        className={cn(
+          includeClassification && "grid sm:grid-cols-[minmax(0,1fr)_15rem]",
         )}
+      >
+        <div className="min-w-0 space-y-6 p-6">
+          {serverError !== null && (
+            <div
+              role="alert"
+              className="border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+            >
+              {serverError}
+            </div>
+          )}
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <Label htmlFor="ticket-title">Title</Label>
-            <CharacterCounter
-              current={titleValue.length}
-              maximum={createTicketBodyTitleMax}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="ticket-title">Title</Label>
+              <CharacterCounter
+                current={titleValue.length}
+                maximum={createTicketBodyTitleMax}
+              />
+            </div>
+
+            <Input
+              id="ticket-title"
+              type="text"
+              placeholder="Brief summary of the issue"
+              aria-invalid={form.formState.errors.title !== undefined}
+              aria-describedby={
+                form.formState.errors.title ? "ticket-title-error" : undefined
+              }
+              {...form.register("title")}
             />
+
+            {form.formState.errors.title?.message && (
+              <p
+                id="ticket-title-error"
+                role="alert"
+                className="text-xs text-destructive"
+              >
+                {form.formState.errors.title.message}
+              </p>
+            )}
           </div>
 
-          <Input
-            id="ticket-title"
-            type="text"
-            placeholder="Brief summary of the issue"
-            aria-invalid={form.formState.errors.title !== undefined}
-            aria-describedby={
-              form.formState.errors.title ? "ticket-title-error" : undefined
-            }
-            {...form.register("title")}
-          />
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="ticket-description">Description</Label>
+              <CharacterCounter
+                current={descriptionValue.length}
+                maximum={createTicketBodyDescriptionMax}
+              />
+            </div>
 
-          {form.formState.errors.title?.message && (
-            <p
-              id="ticket-title-error"
-              role="alert"
-              className="text-xs text-destructive"
-            >
-              {form.formState.errors.title.message}
-            </p>
-          )}
-        </div>
-
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <Label htmlFor="ticket-description">Description</Label>
-            <CharacterCounter
-              current={descriptionValue.length}
-              maximum={createTicketBodyDescriptionMax}
+            <Textarea
+              id="ticket-description"
+              rows={6}
+              placeholder="Include what happened, where it occurs and any error details"
+              aria-invalid={form.formState.errors.description !== undefined}
+              aria-describedby={
+                form.formState.errors.description
+                  ? "ticket-description-error"
+                  : undefined
+              }
+              {...form.register("description")}
             />
+
+            {form.formState.errors.description?.message && (
+              <p
+                id="ticket-description-error"
+                role="alert"
+                className="text-xs text-destructive"
+              >
+                {form.formState.errors.description.message}
+              </p>
+            )}
           </div>
-
-          <Textarea
-            id="ticket-description"
-            rows={6}
-            placeholder="Include what happened, where it occurs and any error details"
-            aria-invalid={form.formState.errors.description !== undefined}
-            aria-describedby={
-              form.formState.errors.description
-                ? "ticket-description-error"
-                : undefined
-            }
-            {...form.register("description")}
-          />
-
-          {form.formState.errors.description?.message && (
-            <p
-              id="ticket-description-error"
-              role="alert"
-              className="text-xs text-destructive"
-            >
-              {form.formState.errors.description.message}
-            </p>
-          )}
         </div>
 
         {includeClassification && (
-          <div className="grid gap-6 sm:grid-cols-2">
-            <TicketSelectField
-              id="ticket-category"
-              label="Category"
-              name="category"
-              placeholder="Select category"
-              options={ticketCategories}
-              labels={categoryLabels}
-              control={form.control}
-              errorMessage={form.formState.errors.category?.message}
-            />
+          <div className="border-t border-border bg-muted/20 sm:border-t-0 sm:border-l">
+            <div className="divide-y divide-border border-b border-border">
+              <TicketSelectField
+                id="ticket-category"
+                label="Category"
+                name="category"
+                placeholder="Select category"
+                options={ticketCategories}
+                labels={categoryLabels}
+                renderOption={(category) => (
+                  <CategoryLabel category={category} />
+                )}
+                control={form.control}
+                errorMessage={form.formState.errors.category?.message}
+              />
 
-            <TicketSelectField
-              id="ticket-priority"
-              label="Priority"
-              name="priority"
-              placeholder="Select priority"
-              options={ticketPriorities}
-              labels={priorityLabels}
-              control={form.control}
-              errorMessage={form.formState.errors.priority?.message}
-            />
+              <TicketSelectField
+                id="ticket-priority"
+                label="Priority"
+                name="priority"
+                placeholder="Select priority"
+                options={ticketPriorities}
+                labels={priorityLabels}
+                renderOption={(priority) => (
+                  <PriorityOption priority={priority} />
+                )}
+                control={form.control}
+                errorMessage={form.formState.errors.priority?.message}
+              />
+            </div>
           </div>
         )}
       </div>
