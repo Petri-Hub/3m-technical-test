@@ -642,6 +642,182 @@ async def test_concurrent_double_claim_gives_one_success_and_one_conflict_naming
     assert [event.type.value for event in events] == ["CREATED", "STATUS_CHANGED"]
 
 
+async def test_support_agent_can_reclassify_priority_category_and_both_with_history(
+    migrated_settings: Settings,
+    app: FastAPI,
+    client: AsyncClient,
+) -> None:
+    database = _database_from(app)
+    reporter = await persist_user(database, role=Role.EMPLOYEE, name="Jordan Lee")
+    agent = await persist_user(database, role=Role.SUPPORT, name="Morgan Silva")
+    created_at = datetime(2026, 12, 20, 14, 0, 0, tzinfo=UTC)
+    ticket = await persist_ticket(
+        database,
+        reporter=reporter,
+        category=Category.IT,
+        priority=Priority.LOW,
+        created_at=created_at,
+    )
+    with time_machine.travel(created_at, tick=False):
+        headers = session_headers(agent, migrated_settings)
+
+    with time_machine.travel(datetime(2026, 12, 20, 14, 15, 0, tzinfo=UTC), tick=False):
+        priority_change = await client.patch(
+            f"/api/v1/tickets/{ticket.id}/classification",
+            headers=headers,
+            json={"priority": "HIGH", "version": 1},
+        )
+
+    with time_machine.travel(datetime(2026, 12, 20, 14, 20, 0, tzinfo=UTC), tick=False):
+        claim = await client.post(
+            f"/api/v1/tickets/{ticket.id}/transitions",
+            headers=headers,
+            json={"to_status": "IN_PROGRESS", "version": 2},
+        )
+
+    with time_machine.travel(datetime(2026, 12, 20, 14, 30, 0, tzinfo=UTC), tick=False):
+        category_change = await client.patch(
+            f"/api/v1/tickets/{ticket.id}/classification",
+            headers=headers,
+            json={"category": "FACILITIES", "version": 3},
+        )
+
+    with time_machine.travel(datetime(2026, 12, 20, 14, 45, 0, tzinfo=UTC), tick=False):
+        both_change = await client.patch(
+            f"/api/v1/tickets/{ticket.id}/classification",
+            headers=headers,
+            json={"category": "HR", "priority": "URGENT", "version": 4},
+        )
+
+    assert priority_change.status_code == 200
+    priority_body = priority_change.json()
+    assert priority_body["category"] == "IT"
+    assert priority_body["priority"] == "HIGH"
+    assert priority_body["version"] == 2
+    assert priority_body["updated_at"] == "2026-12-20T14:15:00Z"
+    assert priority_body["history"][0]["category"] is None
+    assert priority_body["history"][0]["priority"] is None
+    assert priority_body["history"][1]["type"] == "RECLASSIFIED"
+    assert priority_body["history"][1]["from_status"] is None
+    assert priority_body["history"][1]["to_status"] == "OPEN"
+    assert priority_body["history"][1]["category"] == "IT"
+    assert priority_body["history"][1]["priority"] == "HIGH"
+    assert priority_body["history"][1]["actor"] == {"id": agent.id, "name": "Morgan Silva"}
+
+    assert claim.status_code == 200
+    assert category_change.status_code == 200
+    category_body = category_change.json()
+    assert category_body["category"] == "FACILITIES"
+    assert category_body["priority"] == "HIGH"
+    assert category_body["version"] == 4
+    assert category_body["history"][3]["type"] == "RECLASSIFIED"
+    assert category_body["history"][3]["from_status"] is None
+    assert category_body["history"][3]["to_status"] == "IN_PROGRESS"
+    assert category_body["history"][3]["category"] == "FACILITIES"
+    assert category_body["history"][3]["priority"] == "HIGH"
+
+    assert both_change.status_code == 200
+    both_body = both_change.json()
+    assert both_body["category"] == "HR"
+    assert both_body["priority"] == "URGENT"
+    assert both_body["version"] == 5
+    assert both_body["updated_at"] == "2026-12-20T14:45:00Z"
+    assert both_body["history"][4]["type"] == "RECLASSIFIED"
+    assert both_body["history"][4]["from_status"] is None
+    assert both_body["history"][4]["to_status"] == "IN_PROGRESS"
+    assert both_body["history"][4]["category"] == "HR"
+    assert both_body["history"][4]["priority"] == "URGENT"
+    assert both_body["history"][4]["actor"] == {"id": agent.id, "name": "Morgan Silva"}
+
+
+async def test_classification_enforces_support_role_validation_closed_state_and_version_conflict(
+    migrated_settings: Settings,
+    app: FastAPI,
+    client: AsyncClient,
+) -> None:
+    database = _database_from(app)
+    reporter = await persist_user(database, role=Role.EMPLOYEE, name="Jordan Lee")
+    first_agent = await persist_user(database, role=Role.SUPPORT, name="Morgan Silva")
+    second_agent = await persist_user(database, role=Role.SUPPORT, name="Taylor Kim")
+    ticket = await persist_ticket(database, reporter=reporter, priority=Priority.LOW)
+
+    first_headers = session_headers(first_agent, migrated_settings)
+    second_headers = session_headers(second_agent, migrated_settings)
+
+    employee_attempt = await client.patch(
+        f"/api/v1/tickets/{ticket.id}/classification",
+        headers=session_headers(reporter, migrated_settings),
+        json={"priority": "HIGH", "version": 1},
+    )
+    empty_body = await client.patch(
+        f"/api/v1/tickets/{ticket.id}/classification",
+        headers=first_headers,
+        json={"version": 1},
+    )
+    missing_ticket = await client.patch(
+        "/api/v1/tickets/99999/classification",
+        headers=first_headers,
+        json={"priority": "HIGH", "version": 1},
+    )
+
+    first_reclassify = await client.patch(
+        f"/api/v1/tickets/{ticket.id}/classification",
+        headers=first_headers,
+        json={"priority": "HIGH", "version": 1},
+    )
+    stale_reclassify = await client.patch(
+        f"/api/v1/tickets/{ticket.id}/classification",
+        headers=second_headers,
+        json={"category": "HR", "version": 1},
+    )
+
+    closed_ticket = await persist_ticket(
+        database,
+        reporter=reporter,
+        status=TicketStatus.CLOSED,
+        assignee=first_agent,
+        version=4,
+    )
+    closed_reclassify = await client.patch(
+        f"/api/v1/tickets/{closed_ticket.id}/classification",
+        headers=first_headers,
+        json={"priority": "URGENT", "version": 4},
+    )
+    stale_closed_reclassify = await client.patch(
+        f"/api/v1/tickets/{closed_ticket.id}/classification",
+        headers=first_headers,
+        json={"priority": "URGENT", "version": 3},
+    )
+
+    assert employee_attempt.status_code == 403
+    assert employee_attempt.headers["content-type"] == PROBLEM_MEDIA_TYPE
+    assert employee_attempt.json()["type"] == "/problems/forbidden"
+
+    assert empty_body.status_code == 422
+    assert empty_body.headers["content-type"] == PROBLEM_MEDIA_TYPE
+    assert empty_body.json()["type"] == "/problems/validation-error"
+
+    assert missing_ticket.status_code == 404
+    assert missing_ticket.json()["type"] == "/problems/not-found"
+
+    assert first_reclassify.status_code == 200
+    assert stale_reclassify.status_code == 409
+    assert stale_reclassify.headers["content-type"] == PROBLEM_MEDIA_TYPE
+    stale_body = stale_reclassify.json()
+    assert stale_body["type"] == "/problems/version-conflict"
+    assert stale_body["changed_by"] == {"id": first_agent.id, "name": "Morgan Silva"}
+    assert stale_body["current"]["version"] == 2
+    assert stale_body["current"]["priority"] == "HIGH"
+
+    assert closed_reclassify.status_code == 409
+    assert closed_reclassify.headers["content-type"] == PROBLEM_MEDIA_TYPE
+    assert closed_reclassify.json()["type"] == "/problems/ticket-not-editable"
+    assert closed_reclassify.json()["detail"] == "Closed tickets can't be reclassified"
+
+    assert stale_closed_reclassify.status_code == 409
+    assert stale_closed_reclassify.json()["type"] == "/problems/version-conflict"
+
+
 @pytest.mark.parametrize(
     ("method", "path", "payload"),
     [
@@ -659,6 +835,7 @@ async def test_concurrent_double_claim_gives_one_success_and_one_conflict_naming
         ),
         ("GET", "/api/v1/tickets/1", None),
         ("PATCH", "/api/v1/tickets/1", {"title": "New title", "version": 1}),
+        ("PATCH", "/api/v1/tickets/1/classification", {"priority": "HIGH", "version": 1}),
         ("POST", "/api/v1/tickets/1/transitions", {"to_status": "IN_PROGRESS", "version": 1}),
     ],
 )

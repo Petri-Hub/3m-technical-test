@@ -6,6 +6,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from helpdesk.features.tickets.models import (
+    Category,
+    Priority,
     Ticket,
     TicketEvent,
     TicketEventType,
@@ -100,6 +102,54 @@ class TicketRepository:
                 type=TicketEventType.EDITED,
                 from_status=TicketStatus.OPEN,
                 to_status=TicketStatus.OPEN,
+                actor_id=actor_id,
+                occurred_at=occurred_at,
+            )
+        )
+        await self._session.flush()
+
+    async def apply_classification(
+        self,
+        ticket_id: int,
+        expected_version: int,
+        category: Category,
+        priority: Priority,
+        changed_at: datetime,
+    ) -> bool:
+        result = await self._session.execute(
+            update(Ticket)
+            .where(
+                Ticket.id == ticket_id,
+                Ticket.version == expected_version,
+                Ticket.status != TicketStatus.CLOSED,
+            )
+            .values(
+                category=category,
+                priority=priority,
+                version=Ticket.version + 1,
+                updated_at=changed_at,
+            )
+            .returning(Ticket.id)
+        )
+        return result.scalar_one_or_none() is not None
+
+    async def record_reclassification(
+        self,
+        ticket_id: int,
+        status: TicketStatus,
+        category: Category,
+        priority: Priority,
+        actor_id: int,
+        occurred_at: datetime,
+    ) -> None:
+        self._session.add(
+            TicketEvent(
+                ticket_id=ticket_id,
+                type=TicketEventType.RECLASSIFIED,
+                from_status=None,
+                to_status=status,
+                category=category,
+                priority=priority,
                 actor_id=actor_id,
                 occurred_at=occurred_at,
             )
