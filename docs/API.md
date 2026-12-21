@@ -19,6 +19,7 @@
 - **Strict CORS.** The API allows credentials (`Access-Control-Allow-Credentials: true`) strictly for the configured frontend origin. The SPA sends `credentials: "include"` on `fetch` calls and `withCredentials: true` on `EventSource`.
 - **Origin verification on mutations.** Every `POST`, `PUT`, `PATCH` and `DELETE` request must send an `Origin` header matching the frontend origin or receive `403`. This protects bodyless endpoints such as `POST /api/v1/auth/logout` that skip CORS preflight.
 - **Rate limiting.** `POST /api/v1/auth/register`, `POST /api/v1/auth/login` and `POST /api/v1/auth/demo-sign-in` are rate-limited in memory to about five attempts per minute per IP address and per email, with automatic key expiry.
+- **Password policy.** Registration (`POST /api/v1/auth/register`) requires passwords of 12 to 128 characters containing at least one uppercase letter, one lowercase letter, one number and one special character (anything other than a letter or a digit). Sign-in (`POST /api/v1/auth/login`) does not enforce this policy so existing accounts keep working.
 - **Strict request models.** Every JSON body uses Pydantic `extra="forbid"` so clients cannot inject server-owned fields like `status`, `reporter_id` or timestamps.
 
 ## 🌐 Endpoints
