@@ -1,5 +1,9 @@
 import { TicketEventType, type TicketEventView } from "@/api/model"
-import { statusLabels } from "../model/metadata"
+import {
+  eventTypeLabels,
+  formatReclassifiedEvent,
+  statusLabels,
+} from "../model/metadata"
 import { formatDuration } from "../model/relativeTime"
 import { TimelineRow } from "./TimelineRow"
 
@@ -93,11 +97,15 @@ function buildTimelineEntries(
 
 function describeEvent(event: TicketEventView): string {
   if (event.type === TicketEventType.CREATED) {
-    return "Created"
+    return eventTypeLabels[TicketEventType.CREATED]
   }
 
   if (event.type === TicketEventType.EDITED) {
-    return "Edited"
+    return eventTypeLabels[TicketEventType.EDITED]
+  }
+
+  if (event.type === TicketEventType.RECLASSIFIED) {
+    return formatReclassifiedEvent(event.category, event.priority)
   }
 
   const targetLabel = statusLabels[event.to_status]
