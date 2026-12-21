@@ -1,3 +1,4 @@
+import { HardHat, Headset } from "lucide-react"
 import { useState } from "react"
 import { useDemoSignIn } from "@/api/endpoints/auth/auth"
 import { Role } from "@/api/model"
@@ -53,7 +54,8 @@ export function DemoSignIn({ redirectTarget }: DemoSignInProps) {
             handleDemoSignIn(Role.EMPLOYEE)
           }}
         >
-          <span>
+          <span className="flex items-center gap-2.5">
+            <HardHat className="size-4 shrink-0" aria-hidden="true" />
             {pendingRole === Role.EMPLOYEE
               ? "Signing in..."
               : "Continue as employee"}
@@ -70,7 +72,8 @@ export function DemoSignIn({ redirectTarget }: DemoSignInProps) {
             handleDemoSignIn(Role.SUPPORT)
           }}
         >
-          <span>
+          <span className="flex items-center gap-2.5">
+            <Headset className="size-4 shrink-0" aria-hidden="true" />
             {pendingRole === Role.SUPPORT
               ? "Signing in..."
               : "Continue as support agent"}
