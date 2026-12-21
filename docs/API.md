@@ -30,7 +30,7 @@
 | `POST` | `/api/v1/auth/logout` | Anyone | Clear the session cookie | `204` | `403` |
 | `GET` | `/api/v1/auth/me` | Signed in | Return the authenticated user profile | `200` | `401` |
 | `POST` | `/api/v1/auth/demo-sign-in` | Anyone (`DEMO_MODE=true`) | Sign in as a seeded demo employee or support agent | `200` | `403`, `404`, `422`, `429` |
-| `GET` | `/api/v1/tickets` | Signed in | List tickets with filters, sort and pagination | `200` | `401`, `422` |
+| `GET` | `/api/v1/tickets` | Signed in | List tickets with filters, search, sort and pagination | `200` | `401`, `422` |
 | `POST` | `/api/v1/tickets` | `EMPLOYEE` or `SUPPORT` | Create a ticket (caller becomes reporter, status `OPEN`) | `201` | `401`, `403`, `422` |
 | `GET` | `/api/v1/tickets/{id}` | Reporter or `SUPPORT` | Fetch full ticket detail with chronological history | `200` | `401`, `403`, `404`, `422` |
 | `PATCH` | `/api/v1/tickets/{id}` | Reporter (`OPEN` only) | Edit title, description, category or priority with optimistic lock `version` | `200` | `401`, `403`, `404`, `409`, `422` |
@@ -49,12 +49,15 @@ Employees always see only tickets where they are the reporter. Support agents se
 | `status` | Repeatable enum | All | `OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED` |
 | `category` | Repeatable enum | All | `IT`, `FACILITIES`, `HR`, `OTHER` |
 | `priority` | Repeatable enum | All | `LOW`, `MEDIUM`, `HIGH`, `URGENT` |
+| `search` | String | None | Trimmed, maximum 100 characters, empty ignored; case-insensitive substring match on `title` or `description`, plus exact `id` match for a number or `#<number>` |
 | `sort` | Enum | `created` | `created` (orders by `id`) or `priority` (orders by `priority, id`), with `id` breaking ties |
 | `order` | Enum | `desc` | `desc` or `asc`; applies the same direction to every key in the ordering |
 | `page` | Integer | `1` | Minimum `1` |
 | `page_size` | Integer | `25` | Minimum `1`, maximum `100` |
 
 **Filter composition.** Repeating the same filter combines values with OR (for example, `status=OPEN&status=IN_PROGRESS`). Combining different filters applies AND (for example, `status=OPEN&priority=URGENT`).
+
+**Text search.** `search` runs a case-insensitive `LIKE` scan over `title` and `description` with wildcards escaped, combined with an exact `id` match when the term is numeric. A plain `LIKE` scan is fine at this size; SQLite FTS5 is the upgrade path if ticket volume outgrows it.
 
 **List response shape.** Offset pagination returns `items`, `total` (count matching the active filters), `page` and `page_size`. Requesting a page past the end returns empty `items` with the matching `total`.
 
