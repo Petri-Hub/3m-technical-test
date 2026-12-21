@@ -8,6 +8,12 @@ export type TicketCategory = "IT" | "Facilities" | "HR" | "Other"
 export type TicketPriority = "Low" | "Medium" | "High" | "Urgent"
 export type TicketStatusLabel = "Open" | "In progress" | "Resolved" | "Closed"
 
+export interface RegistrationInput {
+  readonly name: string
+  readonly email: string
+  readonly password: string
+}
+
 export interface NewTicketInput {
   readonly title: string
   readonly description: string
@@ -43,8 +49,59 @@ export async function signInWithDemo(
 
   await page.getByRole("button", { name: DEMO_BUTTON_LABELS[role] }).click()
 
+  await expectRoleLanding(page, role)
+}
+
+export async function composeTicket(
+  page: Page,
+  input: NewTicketInput,
+): Promise<void> {
+  await fillTicketComposer(page, input)
+  await submitTicketComposer(page, input.title)
+}
+
+export async function openAllTicketsFromHome(page: Page): Promise<void> {
+  await page.getByRole("link", { name: /All your tickets/ }).click()
+
   await expect(page).toHaveURL(/\/tickets/)
-  await expect(page.getByRole("heading", { name: "Tickets" })).toBeVisible()
+  await expect(page.getByRole("table")).toBeVisible()
+}
+
+export async function registerAccount(
+  page: Page,
+  input: RegistrationInput,
+): Promise<void> {
+  await page.goto("/register")
+
+  await expect(
+    page.getByRole("heading", { name: "Create an account" }),
+  ).toBeVisible()
+
+  await page.getByLabel("Name").fill(input.name)
+  await page.getByLabel("Email").fill(input.email)
+  await page.getByLabel("Password").fill(input.password)
+  await page.getByRole("button", { name: /Create account/ }).click()
+
+  const firstName = input.name.trim().split(/\s+/, 1)[0] ?? input.name
+
+  await expect(page).toHaveURL(/\/welcome/)
+  await expect(
+    page.getByRole("heading", { name: `Welcome, ${firstName}` }),
+  ).toBeVisible()
+}
+
+export async function continueFromWelcome(
+  page: Page,
+  userName: string,
+): Promise<void> {
+  await page.getByRole("button", { name: /Go to your home/ }).click()
+
+  await expect(page).not.toHaveURL(/\/welcome/)
+  await expect(
+    page
+      .getByRole("banner")
+      .getByRole("button", { name: new RegExp(userName) }),
+  ).toBeVisible()
 }
 
 export async function openTicketsQueue(page: Page): Promise<void> {
@@ -62,8 +119,8 @@ export async function createTicket(
 
   await expect(page.getByRole("heading", { name: "New ticket" })).toBeVisible()
 
-  await fillTicketForm(page, input)
-  await submitTicketForm(page, input.title)
+  await fillTicketComposer(page, input)
+  await submitNewTicket(page, input.title)
 }
 
 export async function returnToTicketsQueue(page: Page): Promise<void> {
@@ -226,19 +283,43 @@ export async function expectDetailShowsHistory(
   }
 }
 
-async function fillTicketForm(
+async function expectRoleLanding(page: Page, role: DemoRole): Promise<void> {
+  if (role === "employee") {
+    await expect(page).toHaveURL(/\/$/)
+    await expect(
+      page.getByRole("heading", { name: "How can we help?" }),
+    ).toBeVisible()
+    return
+  }
+
+  await expect(page).toHaveURL(/\/tickets/)
+  await expect(page.getByRole("heading", { name: "Tickets" })).toBeVisible()
+}
+
+async function fillTicketComposer(
   page: Page,
   input: NewTicketInput,
 ): Promise<void> {
-  await page.getByLabel("Title").fill(input.title)
-  await page.getByLabel("Description").fill(input.description)
+  await page
+    .getByLabel("What's wrong?")
+    .fill(`${input.title}\n${input.description}`)
 
   await selectFormOption(page, "Category", input.category)
   await selectFormOption(page, "Priority", input.priority)
 }
 
-async function submitTicketForm(page: Page, title: string): Promise<void> {
-  await page.getByRole("button", { name: /Create ticket/ }).click()
+async function submitTicketComposer(page: Page, title: string): Promise<void> {
+  await page.getByRole("button", { name: /^Send/ }).click()
+
+  await expect(
+    page
+      .getByRole("list", { name: "Recent tickets" })
+      .getByRole("link", { name: title }),
+  ).toBeVisible()
+}
+
+async function submitNewTicket(page: Page, title: string): Promise<void> {
+  await page.getByRole("button", { name: /^Send/ }).click()
 
   await expect(page).toHaveURL(/\/tickets\/\d+$/)
   await expect(

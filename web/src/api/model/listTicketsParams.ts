@@ -14,6 +14,7 @@ export type ListTicketsParams = {
   status?: TicketStatus[];
   category?: Category[];
   priority?: Priority[];
+  search?: string | null;
   sort?: TicketSort;
   order?: SortOrder;
   /**

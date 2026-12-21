@@ -8,10 +8,11 @@ from helpdesk.core.live_updates import LiveUpdates, TicketChanged
 from helpdesk.core.security import Principal, Role
 from helpdesk.features.tickets import workflow
 from helpdesk.features.tickets.errors import TicketNotEditableError, VersionConflictError
-from helpdesk.features.tickets.models import Ticket, TicketStatus
+from helpdesk.features.tickets.models import Category, Priority, Ticket, TicketStatus
 from helpdesk.features.tickets.repository import TicketRepository
 from helpdesk.features.tickets.schemas import (
     NewTicket,
+    TicketClassification,
     TicketDetail,
     TicketEdit,
     TicketEventView,
@@ -74,6 +75,42 @@ class TicketService:
 
         return await self._load_detail(ticket.id)
 
+    async def classify(
+        self,
+        ticket_id: int,
+        payload: TicketClassification,
+        agent: Principal,
+    ) -> TicketDetail:
+        async with write_transaction(self._session):
+            ticket = await self._existing_ticket(ticket_id)
+            await self._require_current_version(ticket, payload.version)
+            _require_not_closed(ticket)
+
+            current_status = ticket.status
+            next_category = payload.category or ticket.category
+            next_priority = payload.priority or ticket.priority
+            changed_at = utc_now()
+
+            await self._save_classification(
+                ticket.id,
+                payload.version,
+                next_category,
+                next_priority,
+                changed_at,
+            )
+            await self._tickets.record_reclassification(
+                ticket.id,
+                current_status,
+                next_category,
+                next_priority,
+                agent.user_id,
+                changed_at,
+            )
+
+        self._publish_updated(ticket, version=payload.version + 1)
+
+        return await self._load_detail(ticket.id)
+
     async def transition(
         self,
         ticket_id: int,
@@ -127,6 +164,24 @@ class TicketService:
         if not applied:
             raise VersionConflictError(await self._load_detail(ticket_id))
 
+    async def _save_classification(
+        self,
+        ticket_id: int,
+        expected_version: int,
+        category: Category,
+        priority: Priority,
+        changed_at: datetime,
+    ) -> None:
+        applied = await self._tickets.apply_classification(
+            ticket_id,
+            expected_version,
+            category,
+            priority,
+            changed_at,
+        )
+        if not applied:
+            raise VersionConflictError(await self._load_detail(ticket_id))
+
     async def _save_transition(
         self,
         ticket_id: int,
@@ -177,6 +232,11 @@ def _require_reporter(ticket: Ticket, principal: Principal) -> None:
 def _require_open(ticket: Ticket) -> None:
     if ticket.status is not TicketStatus.OPEN:
         raise TicketNotEditableError("Tickets can only be edited while OPEN")
+
+
+def _require_not_closed(ticket: Ticket) -> None:
+    if ticket.status is TicketStatus.CLOSED:
+        raise TicketNotEditableError("Closed tickets can't be reclassified")
 
 
 def _next_assignee(

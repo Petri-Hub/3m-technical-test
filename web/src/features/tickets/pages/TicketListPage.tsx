@@ -1,3 +1,4 @@
+import { keepPreviousData } from "@tanstack/react-query"
 import { getRouteApi, Link } from "@tanstack/react-router"
 import { useListTickets } from "@/api/endpoints/tickets/tickets"
 import { describeProblem } from "@/shared/lib/problem"
@@ -19,7 +20,9 @@ const ticketListRoute = getRouteApi("/tickets")
 export function TicketListPage() {
   const search = ticketListRoute.useSearch()
   const navigate = ticketListRoute.useNavigate()
-  const ticketListQuery = useListTickets(toListTicketsParams(search))
+  const ticketListQuery = useListTickets(toListTicketsParams(search), {
+    query: { placeholderData: keepPreviousData },
+  })
 
   const tickets = ticketListQuery.data?.items ?? []
   const total = ticketListQuery.data?.total ?? 0
@@ -79,6 +82,7 @@ export function TicketListPage() {
       ) : tickets.length === 0 ? (
         <TicketListEmpty
           hasFilters={hasFilters}
+          searchQuery={search.search}
           hasTotalTickets={total > 0}
           onClearFilters={handleClearFilters}
           onResetPage={() => {

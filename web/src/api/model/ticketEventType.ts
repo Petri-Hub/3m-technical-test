@@ -12,4 +12,5 @@ export const TicketEventType = {
   CREATED: 'CREATED',
   STATUS_CHANGED: 'STATUS_CHANGED',
   EDITED: 'EDITED',
+  RECLASSIFIED: 'RECLASSIFIED',
 } as const;

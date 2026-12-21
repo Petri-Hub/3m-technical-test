@@ -19,33 +19,48 @@ async def limit_registration(
     payload: Registration,
     request: Request,
     rate_limiter: AppRateLimiter,
-) -> None:
+) -> Registration:
     await rate_limiter.enforce(
         "auth:register",
         ("ip", client_ip(request)),
         ("email", payload.email.lower()),
     )
 
+    return payload
+
+
+LimitedRegistration = Annotated[Registration, Depends(limit_registration)]
+
 
 async def limit_sign_in(
     payload: SignIn,
     request: Request,
     rate_limiter: AppRateLimiter,
-) -> None:
+) -> SignIn:
     await rate_limiter.enforce(
         "auth:login",
         ("ip", client_ip(request)),
         ("email", payload.email.lower()),
     )
 
+    return payload
+
+
+LimitedSignIn = Annotated[SignIn, Depends(limit_sign_in)]
+
 
 async def limit_demo_sign_in(
     payload: DemoSignIn,
     request: Request,
     rate_limiter: AppRateLimiter,
-) -> None:
+) -> DemoSignIn:
     await rate_limiter.enforce(
         "auth:demo-sign-in",
         ("ip", client_ip(request)),
         ("email", demo_email_for(payload.role)),
     )
+
+    return payload
+
+
+LimitedDemoSignIn = Annotated[DemoSignIn, Depends(limit_demo_sign_in)]

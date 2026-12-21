@@ -1,3 +1,5 @@
+import { BrandMark } from "@/shared/ui/brand-mark"
+
 export function BrandPanel() {
   return (
     <aside
@@ -6,7 +8,7 @@ export function BrandPanel() {
     >
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5 font-mono text-xs font-semibold tracking-[0.18em] text-foreground uppercase">
-          <span className="size-2.5 shrink-0 bg-brand" aria-hidden="true" />
+          <BrandMark className="size-4" />
           <span>Helpdesk</span>
         </div>
 
@@ -15,9 +17,9 @@ export function BrandPanel() {
         </span>
       </div>
 
-      <div className="hidden lg:block">
+      <div className="hidden lg:my-auto lg:block">
         <div className="flex items-center gap-4">
-          <span className="size-4 shrink-0 bg-brand" aria-hidden="true" />
+          <BrandMark className="size-10" />
           <p className="text-5xl font-light tracking-tight text-foreground">
             Helpdesk
           </p>
@@ -27,11 +29,6 @@ export function BrandPanel() {
           Internal ticket portal for submitting requests, tracking status
           changes, and resolving issues across teams.
         </p>
-      </div>
-
-      <div className="hidden border-t border-border pt-4 font-mono text-xs tracking-wider text-muted-foreground uppercase lg:flex lg:items-center lg:justify-between">
-        <span>Open → In progress → Resolved → Closed</span>
-        <span>IT · Facilities · HR · Other</span>
       </div>
     </aside>
   )

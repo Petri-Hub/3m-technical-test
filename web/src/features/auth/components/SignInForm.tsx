@@ -74,6 +74,7 @@ export function SignInForm({ redirectTarget }: SignInFormProps) {
           id="sign-in-password"
           type="password"
           autoComplete="current-password"
+          placeholder="Your password"
           aria-invalid={Boolean(errors.password)}
           aria-describedby={
             errors.password ? "sign-in-password-error" : undefined

@@ -1,18 +1,32 @@
 import { RouterProvider, createMemoryHistory } from "@tanstack/react-router"
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it } from "vitest"
+import {
+  getGetCurrentUserMockHandler,
+  getGetCurrentUserResponseMock,
+} from "@/api/endpoints/auth/auth.msw"
+import { Role } from "@/api/model"
+import { mockApi } from "@/test/mock-api"
 import { AppProviders, createQueryClient } from "./providers"
 import { createAppRouter } from "./router"
 
 describe("Helpdesk shell", () => {
+  beforeEach(() => {
+    mockApi.use(
+      getGetCurrentUserMockHandler(
+        getGetCurrentUserResponseMock({ role: Role.SUPPORT }),
+      ),
+    )
+  })
+
   it("shows the wordmark and primary navigation", async () => {
     renderApp("/tickets")
 
     const header = await screen.findByRole("banner")
     expect(
       within(header).getByRole("link", { name: "Helpdesk" }),
-    ).toBeInTheDocument()
+    ).toHaveAttribute("href", "/")
 
     const primaryNav = within(header).getByRole("navigation", {
       name: "Primary navigation",
@@ -46,8 +60,13 @@ describe("Helpdesk shell", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(true)
   })
 
-  it("opens the mobile menu sheet and displays navigation links", async () => {
+  it("opens the mobile menu sheet and displays navigation links for support agents", async () => {
     const user = userEvent.setup()
+    mockApi.use(
+      getGetCurrentUserMockHandler(
+        getGetCurrentUserResponseMock({ role: Role.SUPPORT }),
+      ),
+    )
     renderApp("/tickets")
 
     const menuButton = await screen.findByRole("button", { name: "Open menu" })
@@ -62,7 +81,28 @@ describe("Helpdesk shell", () => {
     ).toBeInTheDocument()
   })
 
-  it("redirects the root path to the tickets page", async () => {
+  it("hides the ticket queue navigation from employees", async () => {
+    mockApi.use(
+      getGetCurrentUserMockHandler(
+        getGetCurrentUserResponseMock({ role: Role.EMPLOYEE }),
+      ),
+    )
+    renderApp("/")
+
+    await screen.findByRole("heading", { name: /how can we help\?/i })
+    expect(
+      screen.queryByRole("navigation", { name: "Primary navigation" }),
+    ).toBeNull()
+    expect(screen.queryByRole("button", { name: "Open menu" })).toBeNull()
+  })
+
+  it("redirects support agents from the root path to the tickets page", async () => {
+    mockApi.use(
+      getGetCurrentUserMockHandler(
+        getGetCurrentUserResponseMock({ role: Role.SUPPORT }),
+      ),
+    )
+
     renderApp("/")
 
     expect(

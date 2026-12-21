@@ -204,8 +204,11 @@ describe("Sign-in and route guard", () => {
     await user.click(screen.getByRole("button", { name: /Sign in/ }))
 
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe("/tickets")
+      expect(router.state.location.pathname).toBe("/")
     })
+    expect(
+      await screen.findByRole("heading", { name: /how can we help\?/i }),
+    ).toBeInTheDocument()
   })
 })
 

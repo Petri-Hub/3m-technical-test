@@ -40,36 +40,7 @@ beforeAll(() => {
 })
 
 describe("NewTicketPage", () => {
-  it("validates title and description limits up front and updates character counters", async () => {
-    const user = userEvent.setup()
-    let submitted = false
-
-    mockApi.use(
-      getCreateTicketMockHandler(() => {
-        submitted = true
-        return getCreateTicketResponseMock({ id: 2001 })
-      }),
-    )
-
-    renderNewTicketApp()
-
-    const titleInput = await screen.findByLabelText("Title")
-    const descriptionInput = screen.getByLabelText("Description")
-
-    expect(screen.getByText("0 / 120")).toBeInTheDocument()
-    expect(screen.getByText("0 / 5000")).toBeInTheDocument()
-
-    await user.type(titleInput, "Hi")
-    expect(screen.getByText("2 / 120")).toBeInTheDocument()
-
-    await user.click(screen.getByRole("button", { name: /Create ticket/ }))
-
-    expect(titleInput).toHaveAttribute("aria-invalid", "true")
-    expect(descriptionInput).toHaveAttribute("aria-invalid", "true")
-    expect(submitted).toBe(false)
-  })
-
-  it("submits a valid ticket and navigates to the new ticket page", async () => {
+  it("creates a ticket from the composer and opens its page", async () => {
     const user = userEvent.setup()
     let receivedBody: NewTicket | null = null
 
@@ -93,12 +64,8 @@ describe("NewTicketPage", () => {
     const { history } = renderNewTicketApp()
 
     await user.type(
-      await screen.findByLabelText("Title"),
-      "Projector in room 3B blinks amber",
-    )
-    await user.type(
-      screen.getByLabelText("Description"),
-      "Power light blinks amber after pressing the wall switch.",
+      await screen.findByLabelText("What's wrong?"),
+      "Projector in room 3B blinks amber{enter}Power light blinks after the wall switch.",
     )
 
     await user.click(screen.getByLabelText("Category"))
@@ -107,24 +74,24 @@ describe("NewTicketPage", () => {
     await user.click(screen.getByLabelText("Priority"))
     await user.click(await screen.findByRole("option", { name: "High" }))
 
-    await user.click(screen.getByRole("button", { name: /Create ticket/ }))
+    await user.click(screen.getByRole("button", { name: /Send/ }))
 
     expect(
       await screen.findByRole("heading", {
         name: "Projector in room 3B blinks amber",
       }),
     ).toBeInTheDocument()
-    expect(screen.getByText("Ticket #1088")).toBeInTheDocument()
     expect(history.location.pathname).toBe("/tickets/1088")
     expect(receivedBody).toEqual({
       title: "Projector in room 3B blinks amber",
-      description: "Power light blinks amber after pressing the wall switch.",
+      description:
+        "Projector in room 3B blinks amber\nPower light blinks after the wall switch.",
       category: Category.FACILITIES,
       priority: Priority.HIGH,
     })
   })
 
-  it("displays field and form errors returned by the API on submit", async () => {
+  it("shows the API's field errors on the composer", async () => {
     const user = userEvent.setup()
 
     mockApi.use(
@@ -147,18 +114,14 @@ describe("NewTicketPage", () => {
 
     renderNewTicketApp()
 
-    await user.type(await screen.findByLabelText("Title"), "Valid length title")
     await user.type(
-      screen.getByLabelText("Description"),
-      "Detailed description of the problem.",
+      await screen.findByLabelText("What's wrong?"),
+      "Valid length title{enter}Detailed description of the problem.",
     )
-    await user.click(screen.getByRole("button", { name: /Create ticket/ }))
+    await user.click(screen.getByRole("button", { name: /Send/ }))
 
     await waitFor(() => {
       expect(screen.getByText("Title must not be blank.")).toBeInTheDocument()
-      expect(
-        screen.getByText("One or more fields are invalid."),
-      ).toBeInTheDocument()
     })
   })
 })

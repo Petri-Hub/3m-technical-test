@@ -27,6 +27,7 @@ import type {
   ListTicketsParams,
   NewTicket,
   ProblemDetails,
+  TicketClassification,
   TicketDetail,
   TicketEdit,
   TicketPage,
@@ -1056,6 +1057,78 @@ export const useEditTicket = <TError = ErrorType<ProblemDetails | ValidationProb
         TContext
       > => {
       return useMutation(getEditTicketMutationOptions(options), queryClient);
+    }
+    export const getClassifyTicketUrl = (ticketId: number,) => {
+
+
+
+
+  return `/api/v1/tickets/${ticketId}/classification`
+}
+
+/**
+ * @summary Classify Ticket
+ */
+export const classifyTicket = async (ticketId: number,
+    ticketClassification: TicketClassification, options?: Parameters<typeof apiFetch>[1]): Promise<TicketDetail> => {
+
+  return apiFetch<TicketDetail>(getClassifyTicketUrl(ticketId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(ticketClassification)
+  }
+);}
+
+
+
+
+
+export const getClassifyTicketMutationKey = () => ['classifyTicket'] as const;
+
+export const getClassifyTicketMutationOptions = <TError = ErrorType<ProblemDetails | ValidationProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof classifyTicket>>, TError,ClassifyTicketMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof classifyTicket>>, TError,ClassifyTicketMutationVariables, TContext> => {
+
+const mutationKey = getClassifyTicketMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof classifyTicket>>, ClassifyTicketMutationVariables> = (props) => {
+          const {ticketId,data} = props ?? {};
+
+          return  classifyTicket(ticketId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClassifyTicketMutationResult = NonNullable<Awaited<ReturnType<typeof classifyTicket>>>
+    export type ClassifyTicketMutationBody = TicketClassification
+    export type ClassifyTicketMutationError = ErrorType<ProblemDetails | ValidationProblemDetails>
+    export type ClassifyTicketMutationVariables = {ticketId: number;data: TicketClassification}
+
+    /** @summary Classify Ticket */
+export const useClassifyTicket = <TError = ErrorType<ProblemDetails | ValidationProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof classifyTicket>>, TError,ClassifyTicketMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof classifyTicket>>,
+        TError,
+        ClassifyTicketMutationVariables,
+        TContext
+      > => {
+      return useMutation(getClassifyTicketMutationOptions(options), queryClient);
     }
     export const getTransitionTicketUrl = (ticketId: number,) => {
 

@@ -1,5 +1,5 @@
 import { RouterProvider, createMemoryHistory } from "@tanstack/react-router"
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { HttpResponse, http } from "msw"
 import { describe, expect, it } from "vitest"
@@ -12,8 +12,10 @@ import { AppProviders, createQueryClient } from "@/app/providers"
 import { createAppRouter } from "@/app/router"
 import { mockApi } from "@/test/mock-api"
 
+const VALID_PASSWORD = "Correct-Horse-9"
+
 describe("Registration page", () => {
-  it("shows the password length hint and signs in on successful registration", async () => {
+  it("updates the live password checklist while typing and lands on the welcome screen after registering", async () => {
     const user = userEvent.setup()
     const createdUser = getGetCurrentUserResponseMock({
       id: 12,
@@ -35,36 +37,59 @@ describe("Registration page", () => {
       }),
     )
 
-    const { router } = renderApp("/register")
+    const { router } = renderApp("/register?redirect=/tickets?page=2")
 
     expect(
       await screen.findByRole("heading", { name: "Create an account" }),
     ).toBeInTheDocument()
-    expect(screen.getByText("12–128 characters")).toBeInTheDocument()
+
+    const passwordInput = screen.getByLabelText("Password")
+    const describedById = passwordInput.getAttribute("aria-describedby")
+    expect(describedById).toBe("register-password-requirements")
+
+    const checklist = screen.getByRole("list")
+    expect(checklist).toHaveAttribute("id", "register-password-requirements")
+    expect(checklist).toHaveAttribute("aria-live", "polite")
+
+    expectRequirementState(checklist, "12–128 characters", false)
+    expectRequirementState(checklist, "An uppercase letter", false)
+    expectRequirementState(checklist, "A lowercase letter", false)
+    expectRequirementState(checklist, "A number", false)
+    expectRequirementState(checklist, "A special character", false)
 
     await user.type(screen.getByLabelText("Name"), "Marina Costa")
     await user.type(screen.getByLabelText("Email"), "marina@company.example")
-    await user.type(
-      screen.getByLabelText("Password"),
-      "a-strong-twelve-plus-passphrase",
-    )
+    await user.type(passwordInput, "abc")
+
+    expectRequirementState(checklist, "A lowercase letter", true)
+    expectRequirementState(checklist, "An uppercase letter", false)
+
+    await user.clear(passwordInput)
+    await user.type(passwordInput, VALID_PASSWORD)
+
+    expectRequirementState(checklist, "12–128 characters", true)
+    expectRequirementState(checklist, "An uppercase letter", true)
+    expectRequirementState(checklist, "A lowercase letter", true)
+    expectRequirementState(checklist, "A number", true)
+    expectRequirementState(checklist, "A special character", true)
+
     await user.click(screen.getByRole("button", { name: /Create account/ }))
 
     expect(
-      await screen.findByRole("heading", { name: "Tickets" }),
+      await screen.findByRole("heading", { name: "Welcome, Marina" }),
     ).toBeInTheDocument()
     expect(submittedBody).toEqual({
       name: "Marina Costa",
       email: "marina@company.example",
-      password: "a-strong-twelve-plus-passphrase",
+      password: VALID_PASSWORD,
     })
-    expect(router.state.location.pathname).toBe("/tickets")
-    expect(
-      screen.getByRole("button", { name: /Marina Costa/ }),
-    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe("/welcome")
+    expect(router.state.location.searchStr).toContain(
+      encodeURIComponent("/tickets?page=2"),
+    )
   })
 
-  it("blocks passwords shorter than 12 characters before calling the API", async () => {
+  it("blocks passwords that fail the policy before calling the API", async () => {
     const user = userEvent.setup()
     let registerCalls = 0
 
@@ -80,14 +105,61 @@ describe("Registration page", () => {
 
     await user.type(await screen.findByLabelText("Name"), "Marina Costa")
     await user.type(screen.getByLabelText("Email"), "marina@company.example")
-    await user.type(screen.getByLabelText("Password"), "too-short")
+    await user.type(screen.getByLabelText("Password"), "alllowercase12")
     await user.click(screen.getByRole("button", { name: /Create account/ }))
 
     expect(await screen.findByLabelText("Password")).toHaveAttribute(
       "aria-invalid",
       "true",
     )
+    expect(
+      screen.getByText("Add an uppercase letter and a special character"),
+    ).toBeInTheDocument()
     expect(registerCalls).toBe(0)
+  })
+
+  it("maps 422 field validation errors from the API onto the form", async () => {
+    const user = userEvent.setup()
+
+    mockApi.use(
+      http.get("*/api/v1/auth/me", () => unauthenticatedResponse()),
+      http.post("*/api/v1/auth/register", () =>
+        HttpResponse.json(
+          {
+            type: "/problems/validation-error",
+            title: "Validation error",
+            status: 422,
+            errors: [
+              {
+                field: "password",
+                message: "Add an uppercase letter and a special character",
+              },
+            ],
+          },
+          {
+            status: 422,
+            headers: { "Content-Type": "application/problem+json" },
+          },
+        ),
+      ),
+    )
+
+    renderApp("/register")
+
+    await user.type(await screen.findByLabelText("Name"), "Marina Costa")
+    await user.type(screen.getByLabelText("Email"), "marina@company.example")
+    await user.type(screen.getByLabelText("Password"), VALID_PASSWORD)
+    await user.click(screen.getByRole("button", { name: /Create account/ }))
+
+    expect(
+      await screen.findByText(
+        "Add an uppercase letter and a special character",
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText("Password")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    )
   })
 
   it("shows the API error below the form when the email is already taken", async () => {
@@ -115,10 +187,7 @@ describe("Registration page", () => {
 
     await user.type(await screen.findByLabelText("Name"), "Marina Costa")
     await user.type(screen.getByLabelText("Email"), "marina@company.example")
-    await user.type(
-      screen.getByLabelText("Password"),
-      "a-strong-twelve-plus-passphrase",
-    )
+    await user.type(screen.getByLabelText("Password"), VALID_PASSWORD)
     await user.click(screen.getByRole("button", { name: /Create account/ }))
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -126,6 +195,16 @@ describe("Registration page", () => {
     )
   })
 })
+
+function expectRequirementState(
+  checklist: HTMLElement,
+  label: string,
+  met: boolean,
+) {
+  const item = within(checklist).getByText(label).closest("li")
+
+  expect(item).toHaveAttribute("data-met", String(met))
+}
 
 function renderApp(initialPath: string) {
   const history = createMemoryHistory({ initialEntries: [initialPath] })

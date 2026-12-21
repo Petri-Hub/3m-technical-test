@@ -17,7 +17,7 @@ from helpdesk.features.tickets.models import (
     TicketStatus,
 )
 
-DEFAULT_USER_PASSWORD: Final = "correct-horse-battery-staple"
+DEFAULT_USER_PASSWORD: Final = "Correct-Horse-Battery-9"
 
 _user_sequence = count(1)
 _ticket_sequence = count(1)

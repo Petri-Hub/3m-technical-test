@@ -1,12 +1,26 @@
-import type { TicketDetail, TicketStatus } from "@/api/model"
-import { categoryLabels } from "../model/metadata"
+import type {
+  Category,
+  Priority,
+  TicketDetail,
+  TicketStatus,
+} from "@/api/model"
+import {
+  categoryLabels,
+  priorityLabels,
+  ticketCategories,
+  ticketPriorities,
+} from "../model/metadata"
 import {
   formatAbsoluteTimestamp,
   formatShortTimestamp,
 } from "../model/relativeTime"
 import type { WorkflowAction } from "../model/workflow"
+import { CategoryLabel } from "./CategoryLabel"
+import { ClassificationSelect } from "./ClassificationSelect"
 import { MetadataRow } from "./MetadataRow"
+import { PersonName } from "./PersonName"
 import { PriorityBadge } from "./PriorityBadge"
+import { PriorityOption } from "./PriorityOption"
 import { StatusBadge } from "./StatusBadge"
 import { TransitionActions } from "./TransitionActions"
 
@@ -14,14 +28,22 @@ interface TicketMetadataPanelProps {
   ticket: TicketDetail
   actions: readonly WorkflowAction[]
   pendingStatus: TicketStatus | null
+  canReclassify: boolean
+  isReclassifying: boolean
   onTransition: (toStatus: TicketStatus) => void
+  onChangeCategory: (category: Category) => void
+  onChangePriority: (priority: Priority) => void
 }
 
 export function TicketMetadataPanel({
   ticket,
   actions,
   pendingStatus,
+  canReclassify,
+  isReclassifying,
   onTransition,
+  onChangeCategory,
+  onChangePriority,
 }: TicketMetadataPanelProps) {
   return (
     <aside
@@ -42,17 +64,47 @@ export function TicketMetadataPanel({
         </MetadataRow>
 
         <MetadataRow label="Priority">
-          <PriorityBadge priority={ticket.priority} />
+          {canReclassify ? (
+            <ClassificationSelect
+              label="Priority"
+              value={ticket.priority}
+              options={ticketPriorities}
+              labels={priorityLabels}
+              disabled={isReclassifying}
+              onChange={onChangePriority}
+              renderOption={(priority) => (
+                <PriorityOption priority={priority} />
+              )}
+            />
+          ) : (
+            <PriorityBadge priority={ticket.priority} />
+          )}
         </MetadataRow>
 
         <MetadataRow label="Category">
-          {categoryLabels[ticket.category]}
+          {canReclassify ? (
+            <ClassificationSelect
+              label="Category"
+              value={ticket.category}
+              options={ticketCategories}
+              labels={categoryLabels}
+              disabled={isReclassifying}
+              onChange={onChangeCategory}
+              renderOption={(category) => <CategoryLabel category={category} />}
+            />
+          ) : (
+            <CategoryLabel category={ticket.category} />
+          )}
         </MetadataRow>
 
-        <MetadataRow label="Reporter">{ticket.reporter.name}</MetadataRow>
+        <MetadataRow label="Reporter">
+          <PersonName name={ticket.reporter.name} />
+        </MetadataRow>
 
         <MetadataRow label="Assignee">
-          {ticket.assignee?.name ?? (
+          {ticket.assignee ? (
+            <PersonName name={ticket.assignee.name} />
+          ) : (
             <span className="text-muted-foreground">—</span>
           )}
         </MetadataRow>

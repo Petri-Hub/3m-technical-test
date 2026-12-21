@@ -1,6 +1,6 @@
 import type { TicketDetail } from "@/api/model"
 import { Button } from "@/shared/ui/button"
-import { TicketForm, type TicketFormValues } from "./TicketForm"
+import { TicketEditForm, type TicketEditValues } from "./TicketEditForm"
 
 export function TicketContentCard({
   ticket,
@@ -15,7 +15,7 @@ export function TicketContentCard({
   showEditForm: boolean
   onStartEdit: () => void
   onCancelEdit: () => void
-  onSubmitEdit: (values: TicketFormValues) => Promise<void>
+  onSubmitEdit: (values: TicketEditValues) => Promise<void>
 }) {
   return (
     <article className="border border-border bg-card">
@@ -43,17 +43,12 @@ export function TicketContentCard({
       </div>
 
       {showEditForm ? (
-        <TicketForm
+        <TicketEditForm
           key={ticket.version}
           defaultValues={{
             title: ticket.title,
             description: ticket.description,
-            category: ticket.category,
-            priority: ticket.priority,
           }}
-          version={ticket.version}
-          submitLabel="Save changes →"
-          pendingLabel="Saving..."
           onCancel={onCancelEdit}
           onSubmit={onSubmitEdit}
           className="border-0"

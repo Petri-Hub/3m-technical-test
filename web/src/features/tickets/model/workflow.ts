@@ -81,3 +81,18 @@ export function canEditTicket(
 
   return ticket.status === TicketStatus.OPEN && ticket.reporter.id === user.id
 }
+
+export function canReclassifyTicket(
+  ticket: TicketDetail,
+  user: UserProfile | null,
+): boolean {
+  if (user === null) {
+    return false
+  }
+
+  return user.role === Role.SUPPORT && ticket.status !== TicketStatus.CLOSED
+}
+
+export function needsConfirmation(toStatus: TicketStatus): boolean {
+  return toStatus === TicketStatus.CLOSED
+}

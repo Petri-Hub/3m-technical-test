@@ -64,7 +64,9 @@ Tokens follow shadcn's variable names and live in one theme file in the web app.
 | `RESOLVED` | green | `HIGH` | orange |
 | `CLOSED` | neutral | `URGENT` | red |
 
-**The gradient** is one token, `--glow`: a radial gradient from the brand red at about 6% opacity to transparent, a little stronger in dark mode.
+**Avatars are the one round shape.** A person's name in the ticket panel sits next to a small circle holding their first initial. Every other corner stays square.
+
+**The gradient** is one token, `--glow`: a radial gradient from the brand red at about 6% opacity to transparent, a little stronger in dark mode. It is centred at the top and fades out before the sides and the bottom, so it never ends at a hard line.
 
 ## 🔤 Typography
 
@@ -85,10 +87,11 @@ Tokens follow shadcn's variable names and live in one theme file in the web app.
 ## 🖥️ Screens
 
 - **Sign in:** a split screen. The left half holds the form, plus demo sign-in buttons when demo mode is on. The right half is a hairline grid with the product name and the one gradient glow.
+- **Employee home:** a single centred column at `/` with a chat-style composer at the top (the first line becomes the title) and the employee's five most recent tickets stacked as square hairline cards below it. Support agents visiting `/` are redirected to the ticket list.
 - **Ticket list:** a filter bar (status, category, priority, sort) above the table, with numbered pagination below it (previous, page numbers, next) and a count such as "Page 1 of 3 · 60 tickets". Filters, sort and page live in the URL.
 - **Ticket detail:** two columns. On the left, the title, description and history timeline. On the right, a metadata panel of label and value rows separated by hairlines: status, priority, category, reporter, assignee, created, updated. Status actions sit at the top of the panel.
 - **Create ticket:** a single column form inside a hairline frame, with the field limits shown as counters.
-- **On a phone:** the table becomes a stacked list showing number, title, status and priority; the detail columns stack with the metadata panel on top; filters open in a sheet; every touch target is at least 44px.
+- **On a phone:** the table becomes a stacked list showing number, title, status and priority; the detail columns stack with the metadata panel on top; composer selects wrap below the textarea; filters open in a sheet; every touch target is at least 44px.
 
 <details>
 <summary>Wireframes</summary>

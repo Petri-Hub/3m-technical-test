@@ -31,6 +31,7 @@ EXPECTED_OPERATIONS: dict[tuple[str, str], str] = {
     ("post", "/api/v1/tickets"): "createTicket",
     ("get", "/api/v1/tickets/{ticket_id}"): "getTicket",
     ("patch", "/api/v1/tickets/{ticket_id}"): "editTicket",
+    ("patch", "/api/v1/tickets/{ticket_id}/classification"): "classifyTicket",
     ("post", "/api/v1/tickets/{ticket_id}/transitions"): "transitionTicket",
     ("get", "/api/v1/events"): "streamTicketEvents",
 }
@@ -118,6 +119,12 @@ async def test_initial_migration_creates_tables_and_indexes(
                     for index in inspect(sync).get_indexes("ticket_events")
                 }
             )
+            event_columns = await connection.run_sync(
+                lambda sync: {
+                    column["name"]: column["nullable"]
+                    for column in inspect(sync).get_columns("ticket_events")
+                }
+            )
     finally:
         await database.dispose()
 
@@ -131,6 +138,8 @@ async def test_initial_migration_creates_tables_and_indexes(
     assert event_indexes == {
         "ix_ticket_events_ticket_id_id": ("ticket_id", "id"),
     }
+    assert event_columns["category"] is True
+    assert event_columns["priority"] is True
 
 
 async def test_user_email_is_unique_and_ticket_models_persist_ranks_and_utc(

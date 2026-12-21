@@ -14,6 +14,7 @@ export interface Registration {
      */
   name: string;
   /**
+     * 12 to 128 characters, including at least one uppercase letter, one lowercase letter, one number and one special character.
      * @minLength 12
      * @maxLength 128
      */

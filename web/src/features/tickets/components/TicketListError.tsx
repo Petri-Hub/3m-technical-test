@@ -1,12 +1,16 @@
 import { Button } from "@/shared/ui/button"
 
-export function TicketListError({
-  message,
-  onRetry,
-}: {
+interface TicketListErrorProps {
+  heading?: string
   message: string
   onRetry: () => void
-}) {
+}
+
+export function TicketListError({
+  heading = "Unable to load queue",
+  message,
+  onRetry,
+}: TicketListErrorProps) {
   return (
     <div
       role="alert"
@@ -14,7 +18,7 @@ export function TicketListError({
     >
       <div className="space-y-1">
         <p className="font-mono text-xs tracking-wider text-destructive uppercase">
-          Unable to load queue
+          {heading}
         </p>
         <p className="text-sm text-foreground">{message}</p>
       </div>

@@ -7,7 +7,12 @@ import {
   type TicketDetail,
   type UserProfile,
 } from "@/api/model"
-import { canEditTicket, getAllowedTransitions } from "./workflow"
+import {
+  canEditTicket,
+  canReclassifyTicket,
+  getAllowedTransitions,
+  needsConfirmation,
+} from "./workflow"
 
 const supportUser: UserProfile = {
   id: 7,
@@ -76,6 +81,24 @@ describe("ticket workflow rules", () => {
     expect(canEditTicket(claimedTicket, reporterUser)).toBe(false)
     expect(canEditTicket(openTicket, null)).toBe(false)
   })
+
+  it("allows only support agents to reclassify non-closed tickets", () => {
+    const openTicket = makeTicketDetail({ status: TicketStatus.OPEN })
+    const inProgressTicket = makeTicketDetail({
+      status: TicketStatus.IN_PROGRESS,
+    })
+    const resolvedTicket = makeTicketDetail({ status: TicketStatus.RESOLVED })
+    const closedTicket = makeTicketDetail({ status: TicketStatus.CLOSED })
+
+    expect(canReclassifyTicket(openTicket, supportUser)).toBe(true)
+    expect(canReclassifyTicket(inProgressTicket, supportUser)).toBe(true)
+    expect(canReclassifyTicket(resolvedTicket, supportUser)).toBe(true)
+    expect(canReclassifyTicket(closedTicket, supportUser)).toBe(false)
+
+    expect(canReclassifyTicket(openTicket, reporterUser)).toBe(false)
+    expect(canReclassifyTicket(openTicket, otherEmployee)).toBe(false)
+    expect(canReclassifyTicket(openTicket, null)).toBe(false)
+  })
 })
 
 function makeTicketDetail(overrides: Partial<TicketDetail> = {}): TicketDetail {
@@ -95,3 +118,11 @@ function makeTicketDetail(overrides: Partial<TicketDetail> = {}): TicketDetail {
     ...overrides,
   }
 }
+
+describe("needsConfirmation", () => {
+  it("asks before closing, which can't be undone, and nothing else", () => {
+    expect(needsConfirmation(TicketStatus.CLOSED)).toBe(true)
+    expect(needsConfirmation(TicketStatus.RESOLVED)).toBe(false)
+    expect(needsConfirmation(TicketStatus.IN_PROGRESS)).toBe(false)
+  })
+})

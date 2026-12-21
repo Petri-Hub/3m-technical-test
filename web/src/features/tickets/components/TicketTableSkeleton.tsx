@@ -18,7 +18,7 @@ export function TicketTableSkeleton() {
         aria-hidden="true"
         className="hidden border border-border bg-card md:block"
       >
-        <Table>
+        <Table className="table-fixed">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="w-20">#</TableHead>

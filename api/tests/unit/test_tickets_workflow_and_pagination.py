@@ -95,6 +95,7 @@ def test_ticket_list_query_enforces_page_and_page_size_bounds() -> None:
 
     assert defaults.page == 1
     assert defaults.page_size == 25
+    assert defaults.search is None
     assert page_offset(1, 25) == 0
     assert page_offset(3, 10) == 20
 
@@ -106,6 +107,16 @@ def test_ticket_list_query_enforces_page_and_page_size_bounds() -> None:
 
     with pytest.raises(ValidationError):
         TicketListQuery(page_size=101)
+
+
+def test_ticket_list_query_trims_caps_and_normalizes_empty_search() -> None:
+    assert TicketListQuery(search="  VPN drops  ").search == "VPN drops"
+    assert TicketListQuery(search="").search is None
+    assert TicketListQuery(search="   ").search is None
+    assert TicketListQuery(search="a" * 100).search == "a" * 100
+
+    with pytest.raises(ValidationError):
+        TicketListQuery(search="a" * 101)
 
 
 def test_priority_ranks_order_by_urgency_not_alphabetically() -> None:

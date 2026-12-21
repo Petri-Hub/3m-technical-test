@@ -1,23 +1,28 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, Final
 
-from sqlalchemy import ColumnElement, func, select, update
+from sqlalchemy import ColumnElement, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from helpdesk.features.tickets.models import (
+    Category,
+    Priority,
     Ticket,
     TicketEvent,
     TicketEventType,
     TicketStatus,
 )
 from helpdesk.features.tickets.schemas import (
+    MAX_INTEGER,
     NewTicket,
     SortOrder,
     TicketEdit,
     TicketListQuery,
     TicketSort,
 )
+
+_LIKE_ESCAPE: Final = "\\"
 
 
 def page_offset(page: int, page_size: int) -> int:
@@ -100,6 +105,54 @@ class TicketRepository:
                 type=TicketEventType.EDITED,
                 from_status=TicketStatus.OPEN,
                 to_status=TicketStatus.OPEN,
+                actor_id=actor_id,
+                occurred_at=occurred_at,
+            )
+        )
+        await self._session.flush()
+
+    async def apply_classification(
+        self,
+        ticket_id: int,
+        expected_version: int,
+        category: Category,
+        priority: Priority,
+        changed_at: datetime,
+    ) -> bool:
+        result = await self._session.execute(
+            update(Ticket)
+            .where(
+                Ticket.id == ticket_id,
+                Ticket.version == expected_version,
+                Ticket.status != TicketStatus.CLOSED,
+            )
+            .values(
+                category=category,
+                priority=priority,
+                version=Ticket.version + 1,
+                updated_at=changed_at,
+            )
+            .returning(Ticket.id)
+        )
+        return result.scalar_one_or_none() is not None
+
+    async def record_reclassification(
+        self,
+        ticket_id: int,
+        status: TicketStatus,
+        category: Category,
+        priority: Priority,
+        actor_id: int,
+        occurred_at: datetime,
+    ) -> None:
+        self._session.add(
+            TicketEvent(
+                ticket_id=ticket_id,
+                type=TicketEventType.RECLASSIFIED,
+                from_status=None,
+                to_status=status,
+                category=category,
+                priority=priority,
                 actor_id=actor_id,
                 occurred_at=occurred_at,
             )
@@ -229,7 +282,44 @@ def _filter_conditions(
     if query.priority:
         conditions.append(Ticket.priority.in_(query.priority))
 
+    if query.search is not None:
+        conditions.append(_search_condition(query.search))
+
     return conditions
+
+
+def _search_condition(term: str) -> ColumnElement[bool]:
+    pattern = f"%{_escape_like(term)}%"
+    text_matches: list[ColumnElement[bool]] = [
+        Ticket.title.ilike(pattern, escape=_LIKE_ESCAPE),
+        Ticket.description.ilike(pattern, escape=_LIKE_ESCAPE),
+    ]
+
+    ticket_id = _parse_ticket_id(term)
+    if ticket_id is not None:
+        text_matches.append(Ticket.id == ticket_id)
+
+    return or_(*text_matches)
+
+
+def _escape_like(value: str) -> str:
+    return (
+        value.replace(_LIKE_ESCAPE, _LIKE_ESCAPE + _LIKE_ESCAPE)
+        .replace("%", f"{_LIKE_ESCAPE}%")
+        .replace("_", f"{_LIKE_ESCAPE}_")
+    )
+
+
+def _parse_ticket_id(term: str) -> int | None:
+    digits = term.removeprefix("#")
+    if not digits or not digits.isascii() or not digits.isdigit():
+        return None
+
+    ticket_id = int(digits)
+    if ticket_id < 1 or ticket_id > MAX_INTEGER:
+        return None
+
+    return ticket_id
 
 
 def _sort_order(query: TicketListQuery) -> tuple[ColumnElement[Any], ...]:

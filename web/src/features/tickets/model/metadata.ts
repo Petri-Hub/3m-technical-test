@@ -1,7 +1,9 @@
+import { ALL_STATUSES, type HomeStatusFilter } from "./homeSearch"
 import {
   Category,
   Priority,
   SortOrder,
+  TicketEventType,
   TicketSort,
   TicketStatus,
 } from "@/api/model"
@@ -41,6 +43,11 @@ export const statusLabels: Record<TicketStatus, string> = {
   [TicketStatus.CLOSED]: "Closed",
 }
 
+export const homeStatusFilterLabels: Record<HomeStatusFilter, string> = {
+  ...statusLabels,
+  [ALL_STATUSES]: "All",
+}
+
 export const statusBadgeClasses: Record<TicketStatus, string> = {
   [TicketStatus.OPEN]:
     "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300",
@@ -57,6 +64,24 @@ export const statusMarkerClasses: Record<TicketStatus, string> = {
   [TicketStatus.IN_PROGRESS]: "bg-amber-500 dark:bg-amber-400",
   [TicketStatus.RESOLVED]: "bg-green-600 dark:bg-green-400",
   [TicketStatus.CLOSED]: "bg-neutral-500 dark:bg-neutral-400",
+}
+
+export const statusGlowClasses: Record<TicketStatus, string> = {
+  [TicketStatus.OPEN]:
+    "bg-[radial-gradient(ellipse_55%_130%_at_100%_0%,color-mix(in_oklch,var(--color-blue-500)_10%,transparent),transparent_70%)]",
+  [TicketStatus.IN_PROGRESS]:
+    "bg-[radial-gradient(ellipse_55%_130%_at_100%_0%,color-mix(in_oklch,var(--color-amber-500)_12%,transparent),transparent_70%)]",
+  [TicketStatus.RESOLVED]:
+    "bg-[radial-gradient(ellipse_55%_130%_at_100%_0%,color-mix(in_oklch,var(--color-green-500)_10%,transparent),transparent_70%)]",
+  [TicketStatus.CLOSED]:
+    "bg-[radial-gradient(ellipse_55%_130%_at_100%_0%,color-mix(in_oklch,var(--color-neutral-500)_10%,transparent),transparent_70%)]",
+}
+
+export const priorityIconClasses: Record<Priority, string> = {
+  [Priority.LOW]: "text-blue-600 dark:text-blue-400",
+  [Priority.MEDIUM]: "text-amber-500 dark:text-amber-400",
+  [Priority.HIGH]: "text-orange-600 dark:text-orange-400",
+  [Priority.URGENT]: "text-red-600 dark:text-red-400",
 }
 
 export const priorityLabels: Record<Priority, string> = {
@@ -92,4 +117,31 @@ export const sortLabels: Record<TicketSort, string> = {
 export const orderLabels: Record<SortOrder, string> = {
   [SortOrder.desc]: "Descending",
   [SortOrder.asc]: "Ascending",
+}
+
+export const eventTypeLabels: Record<TicketEventType, string> = {
+  [TicketEventType.CREATED]: "Created",
+  [TicketEventType.EDITED]: "Edited",
+  [TicketEventType.RECLASSIFIED]: "Reclassified",
+  [TicketEventType.STATUS_CHANGED]: "Status changed",
+}
+
+export function formatReclassifiedEvent(
+  category: Category | null | undefined,
+  priority: Priority | null | undefined,
+): string {
+  const parts = [
+    category != null ? categoryLabels[category] : null,
+    priority != null ? priorityLabels[priority] : null,
+  ].filter(isDefinedText)
+
+  if (parts.length === 0) {
+    return eventTypeLabels[TicketEventType.RECLASSIFIED]
+  }
+
+  return `${eventTypeLabels[TicketEventType.RECLASSIFIED]} as ${parts.join(" · ")}`
+}
+
+function isDefinedText(value: string | null): value is string {
+  return value !== null
 }

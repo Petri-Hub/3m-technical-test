@@ -2,20 +2,25 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
-  redirect,
   stripSearchParams,
   type RouterHistory,
 } from "@tanstack/react-router"
 import { authRedirectSearch } from "@/features/auth/model/redirect"
 import { RegisterPage } from "@/features/auth/pages/RegisterPage"
 import { SignInPage } from "@/features/auth/pages/SignInPage"
+import { WelcomePage } from "@/features/auth/pages/WelcomePage"
 import {
   ticketListSearchDefaults,
   ticketListSearchSchema,
 } from "@/features/tickets/model/search"
+import {
+  homeSearchDefaults,
+  homeSearchSchema,
+} from "@/features/tickets/model/homeSearch"
 import { NewTicketPage } from "@/features/tickets/pages/NewTicketPage"
 import { TicketDetailPage } from "@/features/tickets/pages/TicketDetailPage"
 import { TicketListPage } from "@/features/tickets/pages/TicketListPage"
+import { HomeByRole } from "./layouts/HomeByRole"
 import { RootLayout } from "./layouts/RootLayout"
 import { NotFoundPage } from "./NotFoundPage"
 
@@ -27,10 +32,11 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  beforeLoad: () => {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router redirect() is designed to be thrown from beforeLoad
-    throw redirect({ to: "/tickets" })
+  validateSearch: homeSearchSchema,
+  search: {
+    middlewares: [stripSearchParams(homeSearchDefaults)],
   },
+  component: HomeByRole,
 })
 
 const signInRoute = createRoute({
@@ -45,6 +51,13 @@ const registerRoute = createRoute({
   path: "/register",
   validateSearch: authRedirectSearch,
   component: RegisterPage,
+})
+
+const welcomeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/welcome",
+  validateSearch: authRedirectSearch,
+  component: WelcomePage,
 })
 
 const ticketsRoute = createRoute({
@@ -73,6 +86,7 @@ const routeTree = rootRoute.addChildren([
   indexRoute,
   signInRoute,
   registerRoute,
+  welcomeRoute,
   ticketsRoute,
   newTicketRoute,
   ticketDetailRoute,
