@@ -14,7 +14,7 @@ from helpdesk.core.security import (
     decode_session_token,
 )
 from helpdesk.core.settings import Settings
-from helpdesk.features.auth.schemas import Registration
+from helpdesk.features.auth.schemas import Registration, SignIn
 from helpdesk.features.tickets.models import Category, Priority
 from helpdesk.features.tickets.schemas import NewTicket, TicketEdit
 
@@ -106,3 +106,55 @@ def test_request_schemas_strip_strings_and_forbid_extra_fields() -> None:
 
     with pytest.raises(ValidationError):
         Registration(email="sam@example.com", name="Sam", password="too-short")
+
+
+def test_registration_accepts_password_meeting_every_policy_rule() -> None:
+    registration = Registration(
+        email="sam@example.com",
+        name="Sam",
+        password="Correct-Horse-9",
+    )
+
+    assert registration.password == "Correct-Horse-9"
+
+
+@pytest.mark.parametrize(
+    ("password", "expected_message"),
+    [
+        ("lowercase-1234!", "Add an uppercase letter"),
+        ("UPPERCASE-1234!", "Add a lowercase letter"),
+        ("NoDigitsHere!!!", "Add a number"),
+        ("NoSpecialChar12", "Add a special character"),
+        ("alllowercase12", "Add an uppercase letter and a special character"),
+        (
+            "alllowercaseonly",
+            "Add an uppercase letter, a number and a special character",
+        ),
+        (
+            "123456789012",
+            "Add an uppercase letter, a lowercase letter and a special character",
+        ),
+        (
+            "!!!!!!!!!!!!",
+            "Add an uppercase letter, a lowercase letter and a number",
+        ),
+    ],
+)
+def test_registration_rejects_passwords_missing_required_character_classes(
+    password: str,
+    expected_message: str,
+) -> None:
+    with pytest.raises(ValidationError) as exc_info:
+        Registration(email="sam@example.com", name="Sam", password=password)
+
+    errors = exc_info.value.errors()
+    assert len(errors) == 1
+    assert errors[0]["loc"] == ("password",)
+    assert errors[0]["msg"] == expected_message
+    assert not errors[0]["msg"].startswith("Value error,")
+
+
+def test_sign_in_does_not_enforce_registration_password_policy() -> None:
+    credentials = SignIn(email="sam@example.com", password="legacy")
+
+    assert credentials.password == "legacy"
