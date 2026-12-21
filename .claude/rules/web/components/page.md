@@ -19,7 +19,7 @@ paths:
 | **Read route state through `getRouteApi`** | Call `getRouteApi("/sign-in").useSearch()` or `.useParams()` to read URL state — untyped `window.location` parsing drifts from the router's validated schema and skips type checks |
 | **Keep pages as thin compositions** | Delegate form state, mutations and visual framing to feature components in `../components/` — putting field markup and request wiring directly in a page turns screens into monoliths that are hard to reuse or test |
 | **Preserve safe redirect links between auth screens** | Forward validated search parameters such as `redirect` on `<Link search={...}>` between `/sign-in` and `/register` — dropping the query parameter loses the page the user originally asked for |
-| **Keep every page suffix as `Page`** | Name the file and exported component `<ScreenName>Page`, such as `SignInPage` or `RegisterPage` — the suffix marks route entry points cleanly in `src/app/router.tsx` |
+| **Keep every page suffix as `Page`** | Name the file and exported component `<ScreenName>Page`, such as `EmployeeHomePage`, `SignInPage` or `RegisterPage` — the suffix marks route entry points cleanly in `src/app/router.tsx` |
 | **Expose one `<h1>` per screen** | Render a single light-weight `<h1>` title describing the screen (via the shell or page header) — duplicate or missing top-level headings break screen-reader landmarks and accessibility tests |
 
 ### 🚫 Don't
@@ -35,7 +35,7 @@ paths:
 
 | Responsibility | Where it belongs | Example |
 |---|---|---|
-| Session and guest route guards | `src/app/layouts/` | `RequireSessionLayout`, `GuestOnlyLayout` |
+| Session, guest and role route guards | `src/app/layouts/` | `RequireSessionLayout`, `GuestOnlyLayout`, `HomeByRole` |
 | URL search param schema | `src/features/<feature>/model/` | `authRedirectSearch` in `redirect.ts` |
 | Reading typed search params | `src/features/<feature>/pages/` | `getRouteApi("/sign-in").useSearch()` |
 | Forms, panels and interactive UI | `src/features/<feature>/components/` | `SignInForm`, `DemoSignIn`, `AuthShell` |
