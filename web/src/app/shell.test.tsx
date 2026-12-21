@@ -2,6 +2,12 @@ import { RouterProvider, createMemoryHistory } from "@tanstack/react-router"
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
+import {
+  getGetCurrentUserMockHandler,
+  getGetCurrentUserResponseMock,
+} from "@/api/endpoints/auth/auth.msw"
+import { Role } from "@/api/model"
+import { mockApi } from "@/test/mock-api"
 import { AppProviders, createQueryClient } from "./providers"
 import { createAppRouter } from "./router"
 
@@ -12,7 +18,7 @@ describe("Helpdesk shell", () => {
     const header = await screen.findByRole("banner")
     expect(
       within(header).getByRole("link", { name: "Helpdesk" }),
-    ).toBeInTheDocument()
+    ).toHaveAttribute("href", "/")
 
     const primaryNav = within(header).getByRole("navigation", {
       name: "Primary navigation",
@@ -62,7 +68,13 @@ describe("Helpdesk shell", () => {
     ).toBeInTheDocument()
   })
 
-  it("redirects the root path to the tickets page", async () => {
+  it("redirects support agents from the root path to the tickets page", async () => {
+    mockApi.use(
+      getGetCurrentUserMockHandler(
+        getGetCurrentUserResponseMock({ role: Role.SUPPORT }),
+      ),
+    )
+
     renderApp("/")
 
     expect(
