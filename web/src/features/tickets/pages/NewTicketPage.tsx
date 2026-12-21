@@ -9,7 +9,7 @@ import {
 } from "@/api/endpoints/tickets/tickets"
 import type { NewTicket, TicketDetail } from "@/api/model"
 import { BackLink } from "../components/BackLink"
-import { TicketForm } from "../components/TicketForm"
+import { TicketComposer } from "../components/TicketComposer"
 import { backLinkFor } from "../model/backLink"
 
 export function NewTicketPage() {
@@ -52,7 +52,7 @@ export function NewTicketPage() {
       <div className="-mx-4 -mt-8 border-b border-border bg-[image:var(--glow)] px-4 pt-8 pb-6 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <BackLink target={backLinkFor(currentUserQuery.data?.role)} />
 
-        <p className="mt-3 font-mono text-xs tracking-widest text-muted-foreground uppercase">
+        <p className="mt-6 font-mono text-xs tracking-widest text-muted-foreground uppercase">
           New request
         </p>
 
@@ -62,7 +62,7 @@ export function NewTicketPage() {
       </div>
 
       <div className="max-w-2xl">
-        <TicketForm onSubmit={handleCreateTicket} />
+        <TicketComposer onSubmit={handleCreateTicket} />
       </div>
     </section>
   )

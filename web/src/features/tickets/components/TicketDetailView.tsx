@@ -25,7 +25,7 @@ import { HistoryTimeline } from "./HistoryTimeline"
 import { TicketContentCard } from "./TicketContentCard"
 import { TicketDetailError } from "./TicketDetailError"
 import { TicketDetailSkeleton } from "./TicketDetailSkeleton"
-import type { TicketFormValues } from "./TicketForm"
+import type { TicketEditValues } from "./TicketEditForm"
 import { TicketMetadataPanel } from "./TicketMetadataPanel"
 import { TicketNotFound } from "./TicketNotFound"
 
@@ -149,7 +149,7 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
     editMutation.mutate({ ticketId: ticket.id, data })
   }
 
-  async function handleEditTicket(values: TicketFormValues) {
+  async function handleEditTicket(values: TicketEditValues) {
     clearConflictNotice()
 
     try {
@@ -169,7 +169,7 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
     setConflictMessage(null)
   }
 
-  async function saveTicketEdit(values: TicketFormValues) {
+  async function saveTicketEdit(values: TicketEditValues) {
     await editMutation.mutateAsync({
       ticketId: ticket.id,
       data: {

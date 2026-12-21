@@ -119,8 +119,8 @@ export async function createTicket(
 
   await expect(page.getByRole("heading", { name: "New ticket" })).toBeVisible()
 
-  await fillTicketForm(page, input)
-  await submitTicketForm(page, input.title)
+  await fillTicketComposer(page, input)
+  await submitNewTicket(page, input.title)
 }
 
 export async function returnToTicketsQueue(page: Page): Promise<void> {
@@ -318,19 +318,8 @@ async function submitTicketComposer(page: Page, title: string): Promise<void> {
   ).toBeVisible()
 }
 
-async function fillTicketForm(
-  page: Page,
-  input: NewTicketInput,
-): Promise<void> {
-  await page.getByLabel("Title").fill(input.title)
-  await page.getByLabel("Description").fill(input.description)
-
-  await selectFormOption(page, "Category", input.category)
-  await selectFormOption(page, "Priority", input.priority)
-}
-
-async function submitTicketForm(page: Page, title: string): Promise<void> {
-  await page.getByRole("button", { name: /Create ticket/ }).click()
+async function submitNewTicket(page: Page, title: string): Promise<void> {
+  await page.getByRole("button", { name: /^Send/ }).click()
 
   await expect(page).toHaveURL(/\/tickets\/\d+$/)
   await expect(
