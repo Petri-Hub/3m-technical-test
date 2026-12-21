@@ -4,15 +4,27 @@ import { avatarColorFor } from "../model/avatar"
 
 interface PersonNameProps {
   name: string
+  size?: "regular" | "small"
 }
 
-export function PersonName({ name }: PersonNameProps) {
+const NAME_GAP: Record<NonNullable<PersonNameProps["size"]>, string> = {
+  regular: "gap-2",
+  small: "gap-1.5",
+}
+
+const AVATAR_SIZE: Record<NonNullable<PersonNameProps["size"]>, string> = {
+  regular: "size-6 text-[11px]",
+  small: "size-4 text-[9px]",
+}
+
+export function PersonName({ name, size = "regular" }: PersonNameProps) {
   return (
-    <span className="inline-flex min-w-0 items-center gap-2">
+    <span className={cn("inline-flex min-w-0 items-center", NAME_GAP[size])}>
       <span
         aria-hidden="true"
         className={cn(
-          "flex size-6 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] font-medium uppercase",
+          "flex shrink-0 items-center justify-center rounded-full border font-mono font-medium uppercase",
+          AVATAR_SIZE[size],
           avatarColorFor(name),
         )}
       >

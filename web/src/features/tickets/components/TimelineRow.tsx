@@ -5,6 +5,7 @@ import {
   formatShortTimestamp,
 } from "../model/relativeTime"
 import type { TimelineEntry } from "./HistoryTimeline"
+import { PersonName } from "./PersonName"
 
 export function TimelineRow({
   entry,
@@ -36,7 +37,9 @@ export function TimelineRow({
         <p className="text-sm font-medium text-foreground">{summary}</p>
 
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] tracking-wider text-muted-foreground">
-          <span className="text-foreground/80">{event.actor.name}</span>
+          <span className="text-foreground/80">
+            <PersonName name={event.actor.name} size="small" />
+          </span>
 
           <span aria-hidden="true">·</span>
 
