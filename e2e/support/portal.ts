@@ -8,6 +8,12 @@ export type TicketCategory = "IT" | "Facilities" | "HR" | "Other"
 export type TicketPriority = "Low" | "Medium" | "High" | "Urgent"
 export type TicketStatusLabel = "Open" | "In progress" | "Resolved" | "Closed"
 
+export interface RegistrationInput {
+  readonly name: string
+  readonly email: string
+  readonly password: string
+}
+
 export interface NewTicketInput {
   readonly title: string
   readonly description: string
@@ -45,6 +51,43 @@ export async function signInWithDemo(
 
   await expect(page).toHaveURL(/\/tickets/)
   await expect(page.getByRole("heading", { name: "Tickets" })).toBeVisible()
+}
+
+export async function registerAccount(
+  page: Page,
+  input: RegistrationInput,
+): Promise<void> {
+  await page.goto("/register")
+
+  await expect(
+    page.getByRole("heading", { name: "Create an account" }),
+  ).toBeVisible()
+
+  await page.getByLabel("Name").fill(input.name)
+  await page.getByLabel("Email").fill(input.email)
+  await page.getByLabel("Password").fill(input.password)
+  await page.getByRole("button", { name: /Create account/ }).click()
+
+  const firstName = input.name.trim().split(/\s+/, 1)[0] ?? input.name
+
+  await expect(page).toHaveURL(/\/welcome/)
+  await expect(
+    page.getByRole("heading", { name: `Welcome, ${firstName}` }),
+  ).toBeVisible()
+}
+
+export async function continueFromWelcome(
+  page: Page,
+  userName: string,
+): Promise<void> {
+  await page.getByRole("button", { name: /Go to your home/ }).click()
+
+  await expect(page).not.toHaveURL(/\/welcome/)
+  await expect(
+    page
+      .getByRole("banner")
+      .getByRole("button", { name: new RegExp(userName) }),
+  ).toBeVisible()
 }
 
 export async function openTicketsQueue(page: Page): Promise<void> {
