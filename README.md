@@ -16,13 +16,17 @@
 
 ## Showcase
 
-https://github.com/user-attachments/assets/d604a3ad-191d-4f56-8bdd-c73c9b56601d
+https://github.com/user-attachments/assets/28e67330-b0b3-41f5-b1c2-a321e64e88a3
 
-<p align="center"><i>A 40-second walkthrough: an employee filters the queue and opens a ticket, then a support agent claims and resolves it.</i></p>
+<p align="center"><i>A 36-second walkthrough: an employee describes a problem from their home page, then a support agent finds it with search, raises its priority, claims it and resolves it.</i></p>
 
-| Sign in | Ticket queue | Ticket detail |
-|---|---|---|
-| <img src="docs/images/showcase/sign-in.png" width="100%" alt="The sign-in page: an email and password form, two one-click demo buttons for an employee and a support agent, and the Helpdesk brand panel on a grid" /> | <img src="docs/images/showcase/ticket-list.png" width="100%" alt="The ticket queue: a filter bar, a hairline table with status and priority badges, and numbered pagination" /> | <img src="docs/images/showcase/ticket-detail.png" width="100%" alt="A ticket's page: title, description and history timeline on the left, the Resolve action and the ticket's details on the right" /> |
+| Sign in | Employee home |
+|---|---|
+| <img src="docs/images/showcase/sign-in.png" width="100%" alt="The sign-in page: an email and password form, one-click demo buttons for an employee and a support agent, and the Helpdesk brand panel on a grid" /> | <img src="docs/images/showcase/employee-home.png" width="100%" alt="An employee's home: a greeting, a What's wrong composer with category and priority on the right, and their recent tickets as cards filtered to Open" /> |
+
+| Ticket queue | Ticket detail |
+|---|---|
+| <img src="docs/images/showcase/ticket-list.png" width="100%" alt="The support queue: a search box and filters above a table with status and priority badges, category icons, reporters and assignees" /> | <img src="docs/images/showcase/ticket-detail.png" width="100%" alt="A ticket's page: description and a history with avatars on the left, and the Resolve action with editable priority and category on the right" /> |
 
 ## Direction
 
