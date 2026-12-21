@@ -92,3 +92,7 @@ export function canReclassifyTicket(
 
   return user.role === Role.SUPPORT && ticket.status !== TicketStatus.CLOSED
 }
+
+export function needsConfirmation(toStatus: TicketStatus): boolean {
+  return toStatus === TicketStatus.CLOSED
+}

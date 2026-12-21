@@ -17,7 +17,9 @@ import {
   canEditTicket,
   canReclassifyTicket,
   getAllowedTransitions,
+  needsConfirmation,
 } from "../model/workflow"
+import { ConfirmCloseDialog } from "./ConfirmCloseDialog"
 import { ConflictNotice } from "./ConflictNotice"
 import { HistoryTimeline } from "./HistoryTimeline"
 import { TicketContentCard } from "./TicketContentCard"
@@ -30,6 +32,9 @@ import { TicketNotFound } from "./TicketNotFound"
 export function TicketDetailView({ ticketId }: { ticketId: number }) {
   const [isEditing, setIsEditing] = useState(false)
   const [conflictMessage, setConflictMessage] = useState<string | null>(null)
+  const [statusToConfirm, setStatusToConfirm] = useState<TicketStatus | null>(
+    null,
+  )
 
   const currentUserQuery = useGetCurrentUser({ query: { retry: false } })
   const currentUser = currentUserQuery.data ?? null
@@ -98,6 +103,23 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
     : null
 
   function handleTransition(toStatus: TicketStatus) {
+    if (needsConfirmation(toStatus)) {
+      setStatusToConfirm(toStatus)
+      return
+    }
+
+    transitionTo(toStatus)
+  }
+
+  function confirmTransition() {
+    if (statusToConfirm !== null) {
+      transitionTo(statusToConfirm)
+    }
+
+    setStatusToConfirm(null)
+  }
+
+  function transitionTo(toStatus: TicketStatus) {
     clearConflictNotice()
     transitionMutation.mutate({
       ticketId: ticket.id,
@@ -164,6 +186,14 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
 
   return (
     <div className="space-y-6">
+      <ConfirmCloseDialog
+        open={statusToConfirm !== null}
+        onConfirm={confirmTransition}
+        onCancel={() => {
+          setStatusToConfirm(null)
+        }}
+      />
+
       {conflictMessage !== null && (
         <ConflictNotice
           message={conflictMessage}

@@ -11,6 +11,7 @@ import {
   canEditTicket,
   canReclassifyTicket,
   getAllowedTransitions,
+  needsConfirmation,
 } from "./workflow"
 
 const supportUser: UserProfile = {
@@ -117,3 +118,11 @@ function makeTicketDetail(overrides: Partial<TicketDetail> = {}): TicketDetail {
     ...overrides,
   }
 }
+
+describe("needsConfirmation", () => {
+  it("asks before closing, which can't be undone, and nothing else", () => {
+    expect(needsConfirmation(TicketStatus.CLOSED)).toBe(true)
+    expect(needsConfirmation(TicketStatus.RESOLVED)).toBe(false)
+    expect(needsConfirmation(TicketStatus.IN_PROGRESS)).toBe(false)
+  })
+})
