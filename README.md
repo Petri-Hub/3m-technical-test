@@ -28,8 +28,8 @@ https://github.com/user-attachments/assets/d604a3ad-191d-4f56-8bdd-c73c9b56601d
 
 > *"…código limpo e bem-organizado que reflita como você escreveria software de produção."*
 
-**Real engineering, sized to the problem.**<br>
-Deliberately not over-engineered: the production basics from the first commit (CI, linting, formatting, strict types, regression tests), and nothing this system doesn't need, which is why it runs on SQLite instead of Postgres.
+**Built to last, on purpose.**<br>
+The brief asks for production-quality code but doesn't say how long the system will live, how many people will change it or how much it has to grow. I built it as if a team would maintain it for years, so parts of it go beyond what a portal this size needs today: live updates, the generated API client, the decision records and the rules for coding agents. The runtime stays small, with one process and one SQLite file. For a short-lived internal tool I would drop most of those extras and keep the core: typed validation, the workflow rules, tests against a real database and CI. Where that line falls depends on context the brief doesn't give, and it's the first thing I'd settle with the team.
 
 **Tailored to work with AI agents.**<br>
 An AGENTS.md that agents read first, rules for Claude Code that load for the code being changed, and automated checks that catch an agent's mistakes, so anyone can direct an agent to extend it without breaking the design.
