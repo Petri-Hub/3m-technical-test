@@ -257,6 +257,121 @@ describe("TicketListPage", () => {
     expect(await screen.findByText("No tickets yet.")).toBeInTheDocument()
   })
 
+  it("debounces typing in the search input, updates the URL search param and resets page to 1", async () => {
+    const user = userEvent.setup()
+    const recordedUrls: URL[] = []
+
+    mockApi.use(
+      getListTicketsMockHandler(({ request }) => {
+        recordedUrls.push(new URL(request.url))
+        return makeTicketPage([makeTicket({ id: 1042 })], {
+          page: 1,
+          page_size: 25,
+          total: 60,
+        })
+      }),
+    )
+
+    const { history } = renderTicketsApp("/tickets?page=2")
+    await screen.findByRole("table")
+
+    const searchInput = screen.getByPlaceholderText("Search tickets or #id")
+    await user.type(searchInput, "vpn")
+
+    expect(history.location.href).not.toContain("search=vpn")
+
+    await waitFor(() => {
+      expect(history.location.href).toContain("search=vpn")
+      expect(history.location.href).not.toContain("page=2")
+      expect(recordedUrls.at(-1)?.searchParams.get("search")).toBe("vpn")
+      expect(recordedUrls.at(-1)?.searchParams.get("page")).toBe("1")
+    })
+
+    await user.click(screen.getByRole("button", { name: "Clear search" }))
+
+    await waitFor(() => {
+      expect(searchInput).toHaveValue("")
+      expect(history.location.href).not.toContain("search=")
+      expect(recordedUrls.at(-1)?.searchParams.get("search")).toBeNull()
+    })
+
+    history.back()
+
+    await waitFor(() => {
+      expect(searchInput).toHaveValue("vpn")
+      expect(history.location.href).toContain("search=vpn")
+    })
+  })
+
+  it("shows a search empty state and syncs the draft input when clearing filters", async () => {
+    const user = userEvent.setup()
+
+    mockApi.use(
+      getListTicketsMockHandler(({ request }) => {
+        const searchParam = new URL(request.url).searchParams.get("search")
+        if (searchParam === "nonexistent") {
+          return makeTicketPage([], { page: 1, page_size: 25, total: 0 })
+        }
+
+        return makeTicketPage([makeTicket({ id: 1042 })], {
+          page: 1,
+          page_size: 25,
+          total: 1,
+        })
+      }),
+    )
+
+    const { history } = renderTicketsApp("/tickets?search=nonexistent")
+
+    expect(
+      await screen.findByText("No tickets match “nonexistent”."),
+    ).toBeInTheDocument()
+
+    const searchInput = screen.getByPlaceholderText("Search tickets or #id")
+    expect(searchInput).toHaveValue("nonexistent")
+
+    const clearButtons = screen.getAllByRole("button", {
+      name: "Clear filters",
+    })
+    const emptyStateClear = clearButtons.at(-1)
+    expect(emptyStateClear).toBeDefined()
+    if (!emptyStateClear) {
+      return
+    }
+
+    await user.click(emptyStateClear)
+
+    await screen.findByRole("table")
+    expect(searchInput).toHaveValue("")
+    expect(history.location.href).not.toContain("search=")
+  })
+
+  it("updates the search input from the mobile filter sheet", async () => {
+    const user = userEvent.setup()
+
+    mockApi.use(
+      getListTicketsMockHandler(
+        makeTicketPage([makeTicket({ id: 1042 })], { total: 1 }),
+      ),
+    )
+
+    const { history } = renderTicketsApp("/tickets")
+    await screen.findByRole("table")
+
+    await user.click(screen.getByRole("button", { name: "Filters" }))
+
+    const dialog = await screen.findByRole("dialog")
+    const mobileSearchInput = within(dialog).getByPlaceholderText(
+      "Search tickets or #id",
+    )
+    await user.type(mobileSearchInput, "#1042")
+
+    await waitFor(() => {
+      expect(history.location.href).toContain("search=")
+      expect(decodeURIComponent(history.location.href)).toContain("#1042")
+    })
+  })
+
   it("shows an error state and retries when the queue request fails", async () => {
     const user = userEvent.setup()
     let shouldFail = true

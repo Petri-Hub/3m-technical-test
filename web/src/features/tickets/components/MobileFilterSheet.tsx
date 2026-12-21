@@ -25,6 +25,7 @@ import {
 import { toggleFilterValue, type TicketListSearch } from "../model/search"
 import { MobileFilterGroup } from "./MobileFilterGroup"
 import { MobileSingleSelectGroup } from "./MobileSingleSelectGroup"
+import { TicketSearchInput } from "./TicketSearchInput"
 
 interface MobileFilterSheetProps {
   value: TicketListSearch
@@ -70,6 +71,22 @@ export function MobileFilterSheet({
         </SheetHeader>
 
         <div className="divide-y divide-border px-4">
+          <div className="space-y-3 py-4">
+            <label
+              htmlFor="mobile-ticket-search"
+              className="block font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase"
+            >
+              Search
+            </label>
+            <TicketSearchInput
+              id="mobile-ticket-search"
+              value={value.search}
+              onChange={(search) => {
+                onPatch({ search })
+              }}
+            />
+          </div>
+
           <MobileFilterGroup
             label="Status"
             options={ticketStatuses}
