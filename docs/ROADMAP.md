@@ -2,7 +2,7 @@
 
 ## 🎯 In short
 
-> This roadmap orders every work package from initial planning to final QA against the **Sunday 2026-12-20 end-of-day (BRT)** deadline. The initial adversarial plan review is complete and its design updates are already reflected across `docs/`. Work splits into two isolated tracks: a `🔵 Main` track delivering all required functionality and end-to-end verification, and a `🟡 Bonus` track for optional enhancements built only after their main-track dependencies merge.
+> This roadmap orders every work package from initial planning to final QA. The initial adversarial plan review is complete and its design updates are already reflected across `docs/`. Work splits into two isolated tracks: a `🔵 Main` track delivering all required functionality and end-to-end verification, and a `🟡 Bonus` track for optional enhancements built only after their main-track dependencies merge.
 
 ## 🔄 How the work flows
 
@@ -85,62 +85,17 @@ flowchart LR
 | **B3** | ✔️ | Schemathesis schema fuzzing across every endpoint from `contract/openapi.json` ([docs](https://schemathesis.readthedocs.io)) | M4, M5 | Neon |
 | **B4** | ⏳ | Grafana LGTM profile in Docker Compose to inspect OpenTelemetry traces locally | M11 | Neon |
 
-## 📅 Timeline
-
-Planned times in BRT; the gap is the night.
-
-```mermaid
-gantt
-    title Planned schedule (BRT)
-    dateFormat YYYY-MM-DD HH:mm
-    axisFormat %a %H:%M
-    todayMarker off
-
-    section Planning
-    Requirements, decisions, review   :done, plan, 2026-12-19 15:50, 2026-12-19 19:00
-    Design direction (D1)             :done, d1, 2026-12-19 19:00, 45m
-
-    section Main · Saturday
-    Bootstrap (M0)                    :m0, 2026-12-19 19:00, 30m
-    API skeleton (M1)                 :m1, after m0, 90m
-    Web skeleton (M2)                 :m2, after d1, 90m
-    Contract and app shell (M3)       :m3, after m1 m2, 2h
-    Auth API (M4)                     :m4, after m3, 2h
-    Tickets API (M5)                  :m5, after m3, 3h
-    Web sign-in (M7)                  :m7, after m3, 2h
-    Ticket list and form (M8)         :m8, after m3, 3h
-    Observability (M11)               :m11, after m1, 90m
-    CI and Pages (M12)                :m12, after m2, 2h
-
-    section Main · Sunday
-    Ticket detail (M9)                :m9, 2026-12-20 08:30, 2h
-    Seed data (M10)                   :m10, 2026-12-20 08:30, 90m
-    Live updates (M6)                 :m6, after m9, 2h
-    API host decided                  :milestone, host, 2026-12-20 12:00, 0m
-    End-to-end tests (M13)            :m13, after m6, 2h
-    API deploy (M14)                  :m14, after m13, 2h
-    Final docs and README (M15)       :m15, after m14, 2h
-    Code review and QA (R2)           :r2, after m15, 3h
-    Submit                            :milestone, submit, 2026-12-20 22:00, 0m
-
-    section Bonus, as time allows
-    Kanban board (B1)                 :b1, 2026-12-20 12:00, 4h
-    Terraform, if Lightsail (B2)      :b2, 2026-12-20 13:00, 2h
-    Schemathesis (B3)                 :b3, 2026-12-20 13:30, 1h
-    Grafana LGTM (B4)                 :b4, 2026-12-20 14:30, 1h
-```
-
 ## 📌 Open decisions
 
 | Decision | Needed by | Where |
 |---|---|---|
-| **API host:** AWS Lightsail with Terraform (current lean), Fly.io or Northflank | Sunday 2026-12-20, 12:00 BRT | [Hosting and delivery](adrs/0009-hosting-and-delivery.md) |
+| **API host:** AWS Lightsail with Terraform (current lean), Fly.io or Northflank | Before the API deploy | [Hosting and delivery](adrs/0009-hosting-and-delivery.md) |
 | **Final subdomain names:** working names are `helpdesk-web.petri.zip` and `helpdesk-api.petri.zip` (`.zip` risk accepted unless a neutral domain is purchased) | Before API deploy | [Hosting and delivery](adrs/0009-hosting-and-delivery.md) |
 | **Reviewer model:** model chosen for the adversarial code review before release | Before code review and QA | Final QA |
 
 ## 🔁 Later
 
-Out of scope for this deadline. These items feed the README's "what we would improve with more time" section.
+Out of scope for this delivery. These items feed the README's "what we would improve with more time" section.
 
 <details>
 <summary>Deferred features and future improvements (12 items)</summary>
