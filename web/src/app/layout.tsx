@@ -5,6 +5,7 @@ import { useLiveTicketUpdates } from "@/features/tickets/hooks/useLiveTicketUpda
 import { MobileNavigation } from "./layouts/MobileNavigation"
 import { ThemeToggle } from "./layouts/ThemeToggle"
 import { navigationItemsFor } from "./navigation"
+import { BrandMark } from "@/shared/ui/brand-mark"
 
 export function AppLayout() {
   useLiveTicketUpdates()
@@ -24,7 +25,7 @@ export function AppLayout() {
               to="/"
               className="flex min-h-11 items-center gap-2.5 font-mono text-xs font-semibold tracking-[0.18em] text-foreground uppercase sm:min-h-0 focus-ring"
             >
-              <span className="size-2.5 shrink-0 bg-brand" aria-hidden="true" />
+              <BrandMark className="size-4" />
               <span>Helpdesk</span>
             </Link>
 
