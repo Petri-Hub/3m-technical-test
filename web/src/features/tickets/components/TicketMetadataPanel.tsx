@@ -18,6 +18,7 @@ import type { WorkflowAction } from "../model/workflow"
 import { ClassificationSelect } from "./ClassificationSelect"
 import { MetadataRow } from "./MetadataRow"
 import { PriorityBadge } from "./PriorityBadge"
+import { PriorityOption } from "./PriorityOption"
 import { StatusBadge } from "./StatusBadge"
 import { TransitionActions } from "./TransitionActions"
 
@@ -69,6 +70,9 @@ export function TicketMetadataPanel({
               labels={priorityLabels}
               disabled={isReclassifying}
               onChange={onChangePriority}
+              renderOption={(priority) => (
+                <PriorityOption priority={priority} />
+              )}
             />
           ) : (
             <PriorityBadge priority={ticket.priority} />

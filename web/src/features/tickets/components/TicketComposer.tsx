@@ -20,6 +20,7 @@ import {
   ticketPriorities,
 } from "../model/metadata"
 import { ComposerSelect } from "./ComposerSelect"
+import { PriorityOption } from "./PriorityOption"
 
 interface TicketComposerProps {
   onSubmit: (ticket: NewTicket) => Promise<void>
@@ -106,7 +107,7 @@ export function TicketComposer({ onSubmit }: TicketComposerProps) {
     >
       <div
         className={cn(
-          "border border-input bg-card transition-colors has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-ring has-[textarea:focus-visible]:ring-offset-2 has-[textarea:focus-visible]:ring-offset-background",
+          "grid border border-input bg-card transition-colors sm:grid-cols-[minmax(0,1fr)_15rem] has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-ring has-[textarea:focus-visible]:ring-offset-2 has-[textarea:focus-visible]:ring-offset-background",
           textError !== undefined && "border-destructive",
         )}
       >
@@ -130,14 +131,14 @@ export function TicketComposer({ onSubmit }: TicketComposerProps) {
                 aria-invalid={textError !== undefined}
                 aria-describedby={describedBy}
                 onKeyDown={handleTextareaKeyDown}
-                className="max-h-72 min-h-32 resize-none border-0 bg-transparent px-4 py-4 text-base leading-relaxed focus-visible:ring-0 focus-visible:ring-offset-0 aria-invalid:ring-0 dark:bg-transparent"
+                className="h-full max-h-72 min-h-32 resize-none sm:min-h-44 border-0 bg-transparent px-4 py-4 text-base leading-relaxed focus-visible:ring-0 focus-visible:ring-offset-0 aria-invalid:ring-0 dark:bg-transparent"
               />
             )}
           />
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-border bg-muted/20 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-4">
+        <div className="flex flex-col border-t border-border bg-muted/20 sm:border-t-0 sm:border-l">
+          <div className="divide-y divide-border border-b border-border">
             <ComposerSelect
               id="composer-category"
               label="Category"
@@ -154,16 +155,21 @@ export function TicketComposer({ onSubmit }: TicketComposerProps) {
               options={ticketPriorities}
               labels={priorityLabels}
               control={form.control}
+              renderOption={(priority) => (
+                <PriorityOption priority={priority} />
+              )}
             />
           </div>
 
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="min-h-11 w-full sm:min-h-9 sm:w-auto"
-          >
-            {isSubmitting ? "Sending..." : "Send →"}
-          </Button>
+          <div className="mt-auto p-3">
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="min-h-11 w-full sm:min-h-9"
+            >
+              {isSubmitting ? "Sending..." : "Send →"}
+            </Button>
+          </div>
         </div>
       </div>
 

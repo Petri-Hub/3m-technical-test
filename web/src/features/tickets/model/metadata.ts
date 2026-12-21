@@ -60,6 +60,13 @@ export const statusMarkerClasses: Record<TicketStatus, string> = {
   [TicketStatus.CLOSED]: "bg-neutral-500 dark:bg-neutral-400",
 }
 
+export const priorityMarkerClasses: Record<Priority, string> = {
+  [Priority.LOW]: "bg-neutral-400 dark:bg-neutral-500",
+  [Priority.MEDIUM]: "bg-neutral-700 dark:bg-neutral-300",
+  [Priority.HIGH]: "bg-orange-500 dark:bg-orange-400",
+  [Priority.URGENT]: "bg-red-600 dark:bg-red-400",
+}
+
 export const priorityLabels: Record<Priority, string> = {
   [Priority.LOW]: "Low",
   [Priority.MEDIUM]: "Medium",

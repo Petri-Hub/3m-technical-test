@@ -1,7 +1,7 @@
 import { RouterProvider, createMemoryHistory } from "@tanstack/react-router"
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it } from "vitest"
 import {
   getGetCurrentUserMockHandler,
   getGetCurrentUserResponseMock,
@@ -12,6 +12,14 @@ import { AppProviders, createQueryClient } from "./providers"
 import { createAppRouter } from "./router"
 
 describe("Helpdesk shell", () => {
+  beforeEach(() => {
+    mockApi.use(
+      getGetCurrentUserMockHandler(
+        getGetCurrentUserResponseMock({ role: Role.SUPPORT }),
+      ),
+    )
+  })
+
   it("shows the wordmark and primary navigation", async () => {
     renderApp("/tickets")
 

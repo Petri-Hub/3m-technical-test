@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { Controller, type Control } from "react-hook-form"
 import { Label } from "@/shared/ui/label"
 import {
@@ -19,6 +20,7 @@ interface ComposerSelectProps<
   options: readonly TOption[]
   labels: Record<TOption, string>
   control: Control<TicketComposerValues>
+  renderOption?: (option: TOption) => ReactNode
 }
 
 export function ComposerSelect<
@@ -31,12 +33,13 @@ export function ComposerSelect<
   options,
   labels,
   control,
+  renderOption,
 }: ComposerSelectProps<TName, TOption>) {
   return (
-    <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+    <div className="flex items-center justify-between gap-4 px-4 py-3">
       <Label
         htmlFor={id}
-        className="text-[11px] tracking-wider text-muted-foreground"
+        className="shrink-0 font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase"
       >
         {label}
       </Label>
@@ -48,7 +51,7 @@ export function ComposerSelect<
           <Select value={field.value} onValueChange={field.onChange}>
             <SelectTrigger
               id={id}
-              className="h-11 w-full bg-background sm:h-9 sm:w-auto sm:min-w-28"
+              className="h-11 min-h-11 w-32 bg-background sm:h-8 sm:min-h-8"
             >
               <SelectValue />
             </SelectTrigger>
@@ -56,7 +59,7 @@ export function ComposerSelect<
             <SelectContent>
               {options.map((option) => (
                 <SelectItem key={option} value={option}>
-                  {labels[option]}
+                  {renderOption?.(option) ?? labels[option]}
                 </SelectItem>
               ))}
             </SelectContent>

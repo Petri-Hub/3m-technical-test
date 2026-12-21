@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import {
   Select,
   SelectContent,
@@ -13,6 +14,7 @@ interface ClassificationSelectProps<TOption extends string> {
   labels: Record<TOption, string>
   disabled: boolean
   onChange: (nextValue: TOption) => void
+  renderOption?: (option: TOption) => ReactNode
 }
 
 export function ClassificationSelect<TOption extends string>({
@@ -22,6 +24,7 @@ export function ClassificationSelect<TOption extends string>({
   labels,
   disabled,
   onChange,
+  renderOption,
 }: ClassificationSelectProps<TOption>) {
   function handleValueChange(rawValue: string) {
     const matched = findMatchingOption(options, rawValue)
@@ -44,7 +47,7 @@ export function ClassificationSelect<TOption extends string>({
       <SelectContent>
         {options.map((option) => (
           <SelectItem key={option} value={option}>
-            {labels[option]}
+            {renderOption?.(option) ?? labels[option]}
           </SelectItem>
         ))}
       </SelectContent>
