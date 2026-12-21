@@ -2,7 +2,7 @@
 
 ## 🎯 In short
 
-> Helpdesk stores all state in three SQLite tables (`users`, `tickets` and `ticket_events`) inside a single database file on a persistent volume. Every primary key is a sequential integer, tickets carry an optimistic-lock `version` column, and every ticket creation, edit or status change appends an immutable event row in the same transaction. All timestamps are stored in UTC and formatted in the viewer's local time in the browser.
+> Helpdesk stores all state in three SQLite tables (`users`, `tickets` and `ticket_events`) inside a single database file on a persistent volume. Every primary key is a sequential integer, tickets carry an optimistic-lock `version` column, and every ticket creation, edit, reclassification or status change appends an immutable event row in the same transaction. All timestamps are stored in UTC and formatted in the viewer's local time in the browser.
 
 ## 🗄️ Entity-relationship diagram
 
@@ -37,6 +37,8 @@ erDiagram
         text type
         text from_status
         text to_status
+        text category
+        text priority
         int actor_id FK
         timestamp occurred_at
     }
@@ -82,9 +84,11 @@ erDiagram
 |---|---|---|
 | `id` | `INTEGER` | `PRIMARY KEY` |
 | `ticket_id` | `INTEGER` | `NOT NULL`, `FOREIGN KEY` → `tickets(id)` |
-| `type` | `TEXT` | `NOT NULL`, enum `CREATED` \| `STATUS_CHANGED` \| `EDITED` |
-| `from_status` | `TEXT` | `NULLABLE`; `NULL` on `CREATED`, prior status on `STATUS_CHANGED`, `OPEN` on `EDITED` |
-| `to_status` | `TEXT` | `NOT NULL`; `OPEN` on `CREATED` and `EDITED`, target status on `STATUS_CHANGED` |
+| `type` | `TEXT` | `NOT NULL`, enum `CREATED` \| `STATUS_CHANGED` \| `EDITED` \| `RECLASSIFIED` |
+| `from_status` | `TEXT` | `NULLABLE`; `NULL` on `CREATED` and `RECLASSIFIED`, prior status on `STATUS_CHANGED`, `OPEN` on `EDITED` |
+| `to_status` | `TEXT` | `NOT NULL`; `OPEN` on `CREATED` and `EDITED`, current status on `RECLASSIFIED`, target status on `STATUS_CHANGED` |
+| `category` | `TEXT` | `NULLABLE`, enum `IT` \| `FACILITIES` \| `HR` \| `OTHER`; classification after `RECLASSIFIED`, `NULL` for other event types |
+| `priority` | `TEXT` | `NULLABLE`, enum `LOW` \| `MEDIUM` \| `HIGH` \| `URGENT`; classification after `RECLASSIFIED`, `NULL` for other event types |
 | `actor_id` | `INTEGER` | `NOT NULL`, `FOREIGN KEY` → `users(id)` |
 | `occurred_at` | `TIMESTAMP` | `NOT NULL`, UTC |
 

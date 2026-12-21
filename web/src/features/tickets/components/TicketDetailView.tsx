@@ -1,13 +1,23 @@
 import { useState } from "react"
 import { useGetCurrentUser } from "@/api/endpoints/auth/auth"
 import { useGetTicket } from "@/api/endpoints/tickets/tickets"
-import type { TicketStatus } from "@/api/model"
+import type {
+  Category,
+  Priority,
+  TicketClassification,
+  TicketStatus,
+} from "@/api/model"
 import { isApiError } from "@/shared/lib/api"
 import { describeProblem } from "@/shared/lib/problem"
+import { useTicketClassification } from "../hooks/useTicketClassification"
 import { useTicketEdit } from "../hooks/useTicketEdit"
 import { useTicketTransition } from "../hooks/useTicketTransition"
 import { isTicketConflict } from "../model/conflict"
-import { canEditTicket, getAllowedTransitions } from "../model/workflow"
+import {
+  canEditTicket,
+  canReclassifyTicket,
+  getAllowedTransitions,
+} from "../model/workflow"
 import { ConflictNotice } from "./ConflictNotice"
 import { HistoryTimeline } from "./HistoryTimeline"
 import { TicketContentCard } from "./TicketContentCard"
@@ -48,6 +58,16 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
     },
   })
 
+  const classificationMutation = useTicketClassification({
+    ticketId,
+    onConflict: (message) => {
+      setConflictMessage(message)
+    },
+    onResolved: () => {
+      setConflictMessage(null)
+    },
+  })
+
   if (ticketQuery.isPending) {
     return <TicketDetailSkeleton />
   }
@@ -70,19 +90,37 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
   const ticket = ticketQuery.data
   const actions = getAllowedTransitions(ticket.status, currentUser)
   const canEdit = canEditTicket(ticket, currentUser)
+  const canReclassify = canReclassifyTicket(ticket, currentUser)
   const showEditForm = isEditing && canEdit
   const pendingStatus: TicketStatus | null = transitionMutation.isPending
     ? transitionMutation.variables.data.to_status
     : null
 
   function handleTransition(toStatus: TicketStatus) {
-    setConflictMessage(null)
+    clearConflictNotice()
     transitionMutation.mutate({
       ticketId: ticket.id,
       data: {
         to_status: toStatus,
         version: ticket.version,
       },
+    })
+  }
+
+  function handleChangeCategory(category: Category) {
+    clearConflictNotice()
+    saveClassification({ category, version: ticket.version })
+  }
+
+  function handleChangePriority(priority: Priority) {
+    clearConflictNotice()
+    saveClassification({ priority, version: ticket.version })
+  }
+
+  function saveClassification(data: TicketClassification) {
+    classificationMutation.mutate({
+      ticketId: ticket.id,
+      data,
     })
   }
 
@@ -158,7 +196,11 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
             ticket={ticket}
             actions={actions}
             pendingStatus={pendingStatus}
+            canReclassify={canReclassify}
+            isReclassifying={classificationMutation.isPending}
             onTransition={handleTransition}
+            onChangeCategory={handleChangeCategory}
+            onChangePriority={handleChangePriority}
           />
         </div>
       </div>

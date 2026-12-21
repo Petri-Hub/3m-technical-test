@@ -47,6 +47,21 @@ class TicketEdit(BaseModel):
         return self
 
 
+class TicketClassification(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    category: Category | None = None
+    priority: Priority | None = None
+    version: int = Field(ge=1, le=MAX_INTEGER)
+
+    @model_validator(mode="after")
+    def _require_at_least_one_field(self) -> Self:
+        if self.category is None and self.priority is None:
+            raise ValueError("At least one classification field must be provided")
+
+        return self
+
+
 class TransitionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
@@ -83,6 +98,8 @@ class TicketEventView(BaseModel):
     type: TicketEventType
     from_status: TicketStatus | None = None
     to_status: TicketStatus
+    category: Category | None = None
+    priority: Priority | None = None
     actor: PersonRef
     occurred_at: datetime
 

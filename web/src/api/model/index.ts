@@ -18,6 +18,7 @@ export * from './registration.ts';
 export * from './role.ts';
 export * from './signIn.ts';
 export * from './sortOrder.ts';
+export * from './ticketClassification.ts';
 export * from './ticketDetail.ts';
 export * from './ticketEdit.ts';
 export * from './ticketEventType.ts';

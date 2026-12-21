@@ -5,6 +5,7 @@ import { HttpResponse, http } from "msw"
 import { beforeAll, describe, expect, it } from "vitest"
 import { getGetCurrentUserMockHandler } from "@/api/endpoints/auth/auth.msw"
 import {
+  getClassifyTicketMockHandler,
   getEditTicketMockHandler,
   getGetTicketMockHandler,
   getTransitionTicketMockHandler,
@@ -15,6 +16,7 @@ import {
   Role,
   TicketEventType,
   TicketStatus,
+  type TicketClassification,
   type TicketDetail,
   type TicketEdit,
   type TransitionRequest,
@@ -591,6 +593,261 @@ describe("TicketDetailPage", () => {
     expect(
       await screen.findByRole("heading", { name: "Recovered detail" }),
     ).toBeInTheDocument()
+  })
+
+  it("lets a support agent change priority and category immediately, disables both selects while saving, and shows a toast", async () => {
+    const user = userEvent.setup()
+    let receivedPayload: TicketClassification | null = null
+    let finishClassification: () => void = () => undefined
+    let currentTicket = makeTicketDetail({
+      id: 1042,
+      status: TicketStatus.IN_PROGRESS,
+      category: Category.IT,
+      priority: Priority.LOW,
+      assignee: { id: supportAgent.id, name: supportAgent.name },
+      version: 2,
+    })
+
+    mockApi.use(
+      getGetCurrentUserMockHandler(supportAgent),
+      getGetTicketMockHandler(() => currentTicket),
+      getClassifyTicketMockHandler(async ({ request }) => {
+        receivedPayload = await request.json()
+
+        await new Promise<void>((resolve) => {
+          finishClassification = resolve
+        })
+
+        const nextCategory = receivedPayload.category ?? currentTicket.category
+        const nextPriority = receivedPayload.priority ?? currentTicket.priority
+
+        currentTicket = {
+          ...currentTicket,
+          category: nextCategory,
+          priority: nextPriority,
+          version: currentTicket.version + 1,
+          history: [
+            ...currentTicket.history,
+            {
+              id: currentTicket.history.length + 10,
+              type: TicketEventType.RECLASSIFIED,
+              from_status: null,
+              to_status: currentTicket.status,
+              category: nextCategory,
+              priority: nextPriority,
+              actor: { id: supportAgent.id, name: supportAgent.name },
+              occurred_at: "2026-12-18T16:00:00Z",
+            },
+          ],
+        }
+
+        return currentTicket
+      }),
+    )
+
+    renderTicketDetailApp("/tickets/1042")
+
+    const prioritySelect = await screen.findByRole("combobox", {
+      name: "Priority",
+    })
+    const categorySelect = screen.getByRole("combobox", { name: "Category" })
+
+    await user.click(prioritySelect)
+    await user.click(screen.getByRole("option", { name: "High" }))
+
+    expect(prioritySelect).toHaveTextContent("High")
+    expect(prioritySelect).toBeDisabled()
+    expect(categorySelect).toBeDisabled()
+
+    finishClassification()
+
+    expect(await screen.findByText("Priority set to High")).toBeInTheDocument()
+    await waitFor(() => {
+      expect(prioritySelect).toBeEnabled()
+      expect(categorySelect).toBeEnabled()
+    })
+    expect(receivedPayload).toEqual({
+      priority: Priority.HIGH,
+      version: 2,
+    })
+    expect(screen.getByText("Reclassified as IT · High")).toBeInTheDocument()
+
+    await user.click(categorySelect)
+    await user.click(screen.getByRole("option", { name: "Facilities" }))
+    finishClassification()
+
+    expect(
+      await screen.findByText("Category set to Facilities"),
+    ).toBeInTheDocument()
+    expect(receivedPayload).toEqual({
+      category: Category.FACILITIES,
+      version: 3,
+    })
+  })
+
+  it("shows read-only classification values for employees and closed tickets", async () => {
+    const openTicket = makeTicketDetail({
+      id: 1042,
+      status: TicketStatus.OPEN,
+      category: Category.IT,
+      priority: Priority.HIGH,
+    })
+
+    mockApi.use(
+      getGetCurrentUserMockHandler(reporterEmployee),
+      getGetTicketMockHandler(openTicket),
+    )
+
+    const employeeView = renderTicketDetailApp("/tickets/1042")
+
+    await screen.findByRole("heading", { name: openTicket.title })
+    const employeeMetadata = screen.getByRole("complementary", {
+      name: "Ticket metadata",
+    })
+    expect(within(employeeMetadata).queryByRole("combobox")).toBeNull()
+    expect(within(employeeMetadata).getByText("High")).toBeInTheDocument()
+    expect(within(employeeMetadata).getByText("IT")).toBeInTheDocument()
+
+    employeeView.unmount()
+
+    const closedTicket = makeTicketDetail({
+      id: 1042,
+      status: TicketStatus.CLOSED,
+      category: Category.HR,
+      priority: Priority.URGENT,
+    })
+
+    mockApi.use(
+      getGetCurrentUserMockHandler(supportAgent),
+      getGetTicketMockHandler(closedTicket),
+    )
+
+    renderTicketDetailApp("/tickets/1042")
+
+    await screen.findByRole("heading", { name: closedTicket.title })
+    const closedMetadata = screen.getByRole("complementary", {
+      name: "Ticket metadata",
+    })
+    expect(within(closedMetadata).queryByRole("combobox")).toBeNull()
+    expect(within(closedMetadata).getByText("Urgent")).toBeInTheDocument()
+    expect(within(closedMetadata).getByText("HR")).toBeInTheDocument()
+  })
+
+  it("rolls back an optimistic reclassification on a 409 conflict and shows the conflict notice", async () => {
+    const user = userEvent.setup()
+    let latestTicket = makeTicketDetail({
+      id: 1042,
+      status: TicketStatus.IN_PROGRESS,
+      category: Category.IT,
+      priority: Priority.LOW,
+      version: 1,
+    })
+    let rejectClassification: () => void = () => undefined
+
+    const conflictingTicket = makeTicketDetail({
+      id: 1042,
+      status: TicketStatus.IN_PROGRESS,
+      category: Category.FACILITIES,
+      priority: Priority.MEDIUM,
+      version: 2,
+    })
+
+    mockApi.use(
+      getGetCurrentUserMockHandler(supportAgent),
+      getGetTicketMockHandler(() => latestTicket),
+      http.patch("*/api/v1/tickets/:ticketId/classification", async () => {
+        await new Promise<void>((resolve) => {
+          rejectClassification = resolve
+        })
+
+        latestTicket = conflictingTicket
+
+        return HttpResponse.json(
+          {
+            type: "/problems/version-conflict",
+            title: "Someone changed this ticket first",
+            status: 409,
+            detail: "Ticket #1042 was updated by Marta Rocha",
+            current: conflictingTicket,
+            changed_by: { id: 8, name: "Marta Rocha" },
+          },
+          {
+            status: 409,
+            headers: { "Content-Type": "application/problem+json" },
+          },
+        )
+      }),
+    )
+
+    renderTicketDetailApp("/tickets/1042")
+
+    const prioritySelect = await screen.findByRole("combobox", {
+      name: "Priority",
+    })
+    await user.click(prioritySelect)
+    await user.click(screen.getByRole("option", { name: "Urgent" }))
+
+    expect(prioritySelect).toHaveTextContent("Urgent")
+
+    rejectClassification()
+
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveTextContent(
+      "Marta Rocha changed this ticket first. Showing the latest version.",
+    )
+
+    await waitFor(() => {
+      expect(prioritySelect).toHaveTextContent("Medium")
+      expect(
+        screen.getByRole("combobox", { name: "Category" }),
+      ).toHaveTextContent("Facilities")
+    })
+  })
+
+  it("renders reclassified events in the history timeline with actor and timestamp", async () => {
+    const ticket = makeTicketDetail({
+      id: 1042,
+      status: TicketStatus.IN_PROGRESS,
+      category: Category.IT,
+      priority: Priority.HIGH,
+      history: [
+        {
+          id: 1,
+          type: TicketEventType.CREATED,
+          from_status: null,
+          to_status: TicketStatus.OPEN,
+          category: null,
+          priority: null,
+          actor: { id: 4, name: "Ana Lima" },
+          occurred_at: "2026-12-18T14:20:00Z",
+        },
+        {
+          id: 2,
+          type: TicketEventType.RECLASSIFIED,
+          from_status: null,
+          to_status: TicketStatus.IN_PROGRESS,
+          category: Category.IT,
+          priority: Priority.HIGH,
+          actor: { id: 7, name: "Jo Silva" },
+          occurred_at: "2026-12-18T15:10:00Z",
+        },
+      ],
+    })
+
+    mockApi.use(
+      getGetCurrentUserMockHandler(reporterEmployee),
+      getGetTicketMockHandler(ticket),
+    )
+
+    renderTicketDetailApp("/tickets/1042")
+
+    const historySection = await screen.findByRole("region", {
+      name: "History",
+    })
+    expect(
+      within(historySection).getByText("Reclassified as IT · High"),
+    ).toBeInTheDocument()
+    expect(within(historySection).getByText("Jo Silva")).toBeInTheDocument()
   })
 })
 

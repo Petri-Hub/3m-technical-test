@@ -16,7 +16,7 @@ from helpdesk.core.security import (
 from helpdesk.core.settings import Settings
 from helpdesk.features.auth.schemas import Registration
 from helpdesk.features.tickets.models import Category, Priority
-from helpdesk.features.tickets.schemas import NewTicket, TicketEdit
+from helpdesk.features.tickets.schemas import NewTicket, TicketClassification, TicketEdit
 
 
 def test_session_token_round_trips_principal(settings: Settings) -> None:
@@ -79,6 +79,19 @@ def test_ticket_edit_requires_at_least_one_editable_field() -> None:
 
     valid = TicketEdit(title="  Updated VPN title  ", version=2)
     assert valid.title == "Updated VPN title"
+    assert valid.version == 2
+
+
+def test_ticket_classification_requires_at_least_one_field_and_forbids_extras() -> None:
+    with pytest.raises(ValidationError):
+        TicketClassification(version=1)
+
+    with pytest.raises(ValidationError):
+        TicketClassification.model_validate({"priority": "HIGH", "version": 1, "status": "CLOSED"})
+
+    valid = TicketClassification(priority=Priority.URGENT, version=2)
+    assert valid.category is None
+    assert valid.priority is Priority.URGENT
     assert valid.version == 2
 
 

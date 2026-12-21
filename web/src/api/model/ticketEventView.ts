@@ -4,16 +4,20 @@
  * Helpdesk API
  * OpenAPI spec version: 0.1.0
  */
+import type { Category } from './category.ts';
 import type { PersonRef } from './personRef.ts';
+import type { Priority } from './priority.ts';
 import type { TicketEventType } from './ticketEventType.ts';
 import type { TicketStatus } from './ticketStatus.ts';
 
 export interface TicketEventView {
   actor: PersonRef;
+  category?: Category | null;
   from_status?: TicketStatus | null;
   /** @minimum 1 */
   id: number;
   occurred_at: string;
+  priority?: Priority | null;
   to_status: TicketStatus;
   type: TicketEventType;
 }

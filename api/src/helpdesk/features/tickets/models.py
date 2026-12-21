@@ -36,6 +36,7 @@ class TicketEventType(StrEnum):
     CREATED = "CREATED"
     STATUS_CHANGED = "STATUS_CHANGED"
     EDITED = "EDITED"
+    RECLASSIFIED = "RECLASSIFIED"
 
 
 PRIORITY_RANKS: Final[dict[Priority, int]] = {
@@ -129,6 +130,14 @@ class TicketEvent(Base):
     to_status: Mapped[TicketStatus] = mapped_column(
         Enum(TicketStatus, native_enum=False, length=16),
         nullable=False,
+    )
+    category: Mapped[Category | None] = mapped_column(
+        Enum(Category, native_enum=False, length=16),
+        nullable=True,
+    )
+    priority: Mapped[Priority | None] = mapped_column(
+        Enum(Priority, native_enum=False, length=16),
+        nullable=True,
     )
     actor_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     occurred_at: Mapped[datetime] = mapped_column(nullable=False, default=utc_now)

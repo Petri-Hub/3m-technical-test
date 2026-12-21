@@ -1,10 +1,21 @@
-import type { TicketDetail, TicketStatus } from "@/api/model"
-import { categoryLabels } from "../model/metadata"
+import type {
+  Category,
+  Priority,
+  TicketDetail,
+  TicketStatus,
+} from "@/api/model"
+import {
+  categoryLabels,
+  priorityLabels,
+  ticketCategories,
+  ticketPriorities,
+} from "../model/metadata"
 import {
   formatAbsoluteTimestamp,
   formatShortTimestamp,
 } from "../model/relativeTime"
 import type { WorkflowAction } from "../model/workflow"
+import { ClassificationSelect } from "./ClassificationSelect"
 import { MetadataRow } from "./MetadataRow"
 import { PriorityBadge } from "./PriorityBadge"
 import { StatusBadge } from "./StatusBadge"
@@ -14,14 +25,22 @@ interface TicketMetadataPanelProps {
   ticket: TicketDetail
   actions: readonly WorkflowAction[]
   pendingStatus: TicketStatus | null
+  canReclassify: boolean
+  isReclassifying: boolean
   onTransition: (toStatus: TicketStatus) => void
+  onChangeCategory: (category: Category) => void
+  onChangePriority: (priority: Priority) => void
 }
 
 export function TicketMetadataPanel({
   ticket,
   actions,
   pendingStatus,
+  canReclassify,
+  isReclassifying,
   onTransition,
+  onChangeCategory,
+  onChangePriority,
 }: TicketMetadataPanelProps) {
   return (
     <aside
@@ -42,11 +61,33 @@ export function TicketMetadataPanel({
         </MetadataRow>
 
         <MetadataRow label="Priority">
-          <PriorityBadge priority={ticket.priority} />
+          {canReclassify ? (
+            <ClassificationSelect
+              label="Priority"
+              value={ticket.priority}
+              options={ticketPriorities}
+              labels={priorityLabels}
+              disabled={isReclassifying}
+              onChange={onChangePriority}
+            />
+          ) : (
+            <PriorityBadge priority={ticket.priority} />
+          )}
         </MetadataRow>
 
         <MetadataRow label="Category">
-          {categoryLabels[ticket.category]}
+          {canReclassify ? (
+            <ClassificationSelect
+              label="Category"
+              value={ticket.category}
+              options={ticketCategories}
+              labels={categoryLabels}
+              disabled={isReclassifying}
+              onChange={onChangeCategory}
+            />
+          ) : (
+            categoryLabels[ticket.category]
+          )}
         </MetadataRow>
 
         <MetadataRow label="Reporter">{ticket.reporter.name}</MetadataRow>

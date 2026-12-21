@@ -315,8 +315,14 @@ async def test_support_event_stream_receives_all_ticket_changes(
             headers=agent_headers,
             json={"to_status": "IN_PROGRESS", "version": 1},
         )
+        await client.patch(
+            f"/api/v1/tickets/{second_ticket['id']}/classification",
+            headers=agent_headers,
+            json={"priority": "URGENT", "version": 2},
+        )
 
         received = [
+            _parse_sse_event(await support_stream.next_frame()),
             _parse_sse_event(await support_stream.next_frame()),
             _parse_sse_event(await support_stream.next_frame()),
             _parse_sse_event(await support_stream.next_frame()),
@@ -326,6 +332,7 @@ async def test_support_event_stream_receives_all_ticket_changes(
         ("ticket.created", {"ticket_id": first_ticket["id"], "version": 1}),
         ("ticket.created", {"ticket_id": second_ticket["id"], "version": 1}),
         ("ticket.updated", {"ticket_id": second_ticket["id"], "version": 2}),
+        ("ticket.updated", {"ticket_id": second_ticket["id"], "version": 3}),
     ]
 
 

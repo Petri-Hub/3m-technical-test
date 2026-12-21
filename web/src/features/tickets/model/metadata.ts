@@ -2,6 +2,7 @@ import {
   Category,
   Priority,
   SortOrder,
+  TicketEventType,
   TicketSort,
   TicketStatus,
 } from "@/api/model"
@@ -92,4 +93,31 @@ export const sortLabels: Record<TicketSort, string> = {
 export const orderLabels: Record<SortOrder, string> = {
   [SortOrder.desc]: "Descending",
   [SortOrder.asc]: "Ascending",
+}
+
+export const eventTypeLabels: Record<TicketEventType, string> = {
+  [TicketEventType.CREATED]: "Created",
+  [TicketEventType.EDITED]: "Edited",
+  [TicketEventType.RECLASSIFIED]: "Reclassified",
+  [TicketEventType.STATUS_CHANGED]: "Status changed",
+}
+
+export function formatReclassifiedEvent(
+  category: Category | null | undefined,
+  priority: Priority | null | undefined,
+): string {
+  const parts = [
+    category != null ? categoryLabels[category] : null,
+    priority != null ? priorityLabels[priority] : null,
+  ].filter(isDefinedText)
+
+  if (parts.length === 0) {
+    return eventTypeLabels[TicketEventType.RECLASSIFIED]
+  }
+
+  return `${eventTypeLabels[TicketEventType.RECLASSIFIED]} as ${parts.join(" · ")}`
+}
+
+function isDefinedText(value: string | null): value is string {
+  return value !== null
 }

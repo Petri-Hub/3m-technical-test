@@ -11,6 +11,7 @@ from helpdesk.features.tickets.dependencies import CurrentTicketService
 from helpdesk.features.tickets.schemas import (
     MAX_INTEGER,
     NewTicket,
+    TicketClassification,
     TicketDetail,
     TicketEdit,
     TicketListQuery,
@@ -79,6 +80,21 @@ async def edit_ticket(
     service: CurrentTicketService,
 ) -> TicketDetail:
     return await service.edit(ticket_id, payload, principal)
+
+
+@router.patch(
+    "/tickets/{ticket_id}/classification",
+    operation_id="classifyTicket",
+    response_model=TicketDetail,
+    responses=problem_responses(400, 401, 403, 404, 409, 422),
+)
+async def classify_ticket(
+    ticket_id: TicketId,
+    payload: TicketClassification,
+    agent: SupportAgent,
+    service: CurrentTicketService,
+) -> TicketDetail:
+    return await service.classify(ticket_id, payload, agent)
 
 
 @router.post(

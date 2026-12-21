@@ -148,11 +148,13 @@ export const CreateTicketResponse = zod.object({
   "id": zod.int().min(createTicketResponseHistoryItemActorIdMin),
   "name": zod.string().min(createTicketResponseHistoryItemActorNameMin).max(createTicketResponseHistoryItemActorNameMax)
 }),
+  "category": zod.union([zod.enum(['IT', 'FACILITIES', 'HR', 'OTHER']),zod.null()]).optional(),
   "from_status": zod.union([zod.enum(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']),zod.null()]).optional(),
   "id": zod.int().min(createTicketResponseHistoryItemIdMin),
   "occurred_at": zod.iso.datetime({"offset":true}),
+  "priority": zod.union([zod.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),zod.null()]).optional(),
   "to_status": zod.enum(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']),
-  "type": zod.enum(['CREATED', 'STATUS_CHANGED', 'EDITED'])
+  "type": zod.enum(['CREATED', 'STATUS_CHANGED', 'EDITED', 'RECLASSIFIED'])
 })),
   "id": zod.int().min(createTicketResponseIdMin),
   "priority": zod.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),
@@ -220,11 +222,13 @@ export const GetTicketResponse = zod.object({
   "id": zod.int().min(getTicketResponseHistoryItemActorIdMin),
   "name": zod.string().min(getTicketResponseHistoryItemActorNameMin).max(getTicketResponseHistoryItemActorNameMax)
 }),
+  "category": zod.union([zod.enum(['IT', 'FACILITIES', 'HR', 'OTHER']),zod.null()]).optional(),
   "from_status": zod.union([zod.enum(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']),zod.null()]).optional(),
   "id": zod.int().min(getTicketResponseHistoryItemIdMin),
   "occurred_at": zod.iso.datetime({"offset":true}),
+  "priority": zod.union([zod.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),zod.null()]).optional(),
   "to_status": zod.enum(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']),
-  "type": zod.enum(['CREATED', 'STATUS_CHANGED', 'EDITED'])
+  "type": zod.enum(['CREATED', 'STATUS_CHANGED', 'EDITED', 'RECLASSIFIED'])
 })),
   "id": zod.int().min(getTicketResponseIdMin),
   "priority": zod.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),
@@ -311,11 +315,13 @@ export const EditTicketResponse = zod.object({
   "id": zod.int().min(editTicketResponseHistoryItemActorIdMin),
   "name": zod.string().min(editTicketResponseHistoryItemActorNameMin).max(editTicketResponseHistoryItemActorNameMax)
 }),
+  "category": zod.union([zod.enum(['IT', 'FACILITIES', 'HR', 'OTHER']),zod.null()]).optional(),
   "from_status": zod.union([zod.enum(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']),zod.null()]).optional(),
   "id": zod.int().min(editTicketResponseHistoryItemIdMin),
   "occurred_at": zod.iso.datetime({"offset":true}),
+  "priority": zod.union([zod.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),zod.null()]).optional(),
   "to_status": zod.enum(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']),
-  "type": zod.enum(['CREATED', 'STATUS_CHANGED', 'EDITED'])
+  "type": zod.enum(['CREATED', 'STATUS_CHANGED', 'EDITED', 'RECLASSIFIED'])
 })),
   "id": zod.int().min(editTicketResponseIdMin),
   "priority": zod.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),
@@ -327,6 +333,91 @@ export const EditTicketResponse = zod.object({
   "title": zod.string().min(editTicketResponseTitleMin).max(editTicketResponseTitleMax),
   "updated_at": zod.iso.datetime({"offset":true}),
   "version": zod.int().min(editTicketResponseVersionMin)
+})
+
+/**
+ * @summary Classify Ticket
+ */
+export const classifyTicketPathTicketIdMin = 1;
+export const classifyTicketPathTicketIdMax = 2147483647;
+
+
+
+export const ClassifyTicketParams = zod.object({
+  "ticket_id": zod.int().min(classifyTicketPathTicketIdMin).max(classifyTicketPathTicketIdMax)
+})
+
+export const classifyTicketBodyVersionMin = 1;
+export const classifyTicketBodyVersionMax = 2147483647;
+
+
+
+export const ClassifyTicketBody = zod.object({
+  "category": zod.union([zod.enum(['IT', 'FACILITIES', 'HR', 'OTHER']),zod.null()]).optional(),
+  "priority": zod.union([zod.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),zod.null()]).optional(),
+  "version": zod.int().min(classifyTicketBodyVersionMin).max(classifyTicketBodyVersionMax)
+})
+
+export const classifyTicketResponseAssigneeOneIdMin = 1;
+
+export const classifyTicketResponseAssigneeOneNameMin = 1;
+export const classifyTicketResponseAssigneeOneNameMax = 120;
+
+export const classifyTicketResponseDescriptionMin = 1;
+export const classifyTicketResponseDescriptionMax = 5000;
+
+export const classifyTicketResponseHistoryItemActorIdMin = 1;
+
+export const classifyTicketResponseHistoryItemActorNameMin = 1;
+export const classifyTicketResponseHistoryItemActorNameMax = 120;
+
+export const classifyTicketResponseHistoryItemIdMin = 1;
+
+export const classifyTicketResponseIdMin = 1;
+
+export const classifyTicketResponseReporterIdMin = 1;
+
+export const classifyTicketResponseReporterNameMin = 1;
+export const classifyTicketResponseReporterNameMax = 120;
+
+export const classifyTicketResponseTitleMin = 3;
+export const classifyTicketResponseTitleMax = 120;
+
+export const classifyTicketResponseVersionMin = 1;
+
+
+
+export const ClassifyTicketResponse = zod.object({
+  "assignee": zod.union([zod.object({
+  "id": zod.int().min(classifyTicketResponseAssigneeOneIdMin),
+  "name": zod.string().min(classifyTicketResponseAssigneeOneNameMin).max(classifyTicketResponseAssigneeOneNameMax)
+}),zod.null()]).optional(),
+  "category": zod.enum(['IT', 'FACILITIES', 'HR', 'OTHER']),
+  "created_at": zod.iso.datetime({"offset":true}),
+  "description": zod.string().min(classifyTicketResponseDescriptionMin).max(classifyTicketResponseDescriptionMax),
+  "history": zod.array(zod.object({
+  "actor": zod.object({
+  "id": zod.int().min(classifyTicketResponseHistoryItemActorIdMin),
+  "name": zod.string().min(classifyTicketResponseHistoryItemActorNameMin).max(classifyTicketResponseHistoryItemActorNameMax)
+}),
+  "category": zod.union([zod.enum(['IT', 'FACILITIES', 'HR', 'OTHER']),zod.null()]).optional(),
+  "from_status": zod.union([zod.enum(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']),zod.null()]).optional(),
+  "id": zod.int().min(classifyTicketResponseHistoryItemIdMin),
+  "occurred_at": zod.iso.datetime({"offset":true}),
+  "priority": zod.union([zod.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),zod.null()]).optional(),
+  "to_status": zod.enum(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']),
+  "type": zod.enum(['CREATED', 'STATUS_CHANGED', 'EDITED', 'RECLASSIFIED'])
+})),
+  "id": zod.int().min(classifyTicketResponseIdMin),
+  "priority": zod.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),
+  "reporter": zod.object({
+  "id": zod.int().min(classifyTicketResponseReporterIdMin),
+  "name": zod.string().min(classifyTicketResponseReporterNameMin).max(classifyTicketResponseReporterNameMax)
+}),
+  "status": zod.enum(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']),
+  "title": zod.string().min(classifyTicketResponseTitleMin).max(classifyTicketResponseTitleMax),
+  "updated_at": zod.iso.datetime({"offset":true}),
+  "version": zod.int().min(classifyTicketResponseVersionMin)
 })
 
 /**
@@ -393,11 +484,13 @@ export const TransitionTicketResponse = zod.object({
   "id": zod.int().min(transitionTicketResponseHistoryItemActorIdMin),
   "name": zod.string().min(transitionTicketResponseHistoryItemActorNameMin).max(transitionTicketResponseHistoryItemActorNameMax)
 }),
+  "category": zod.union([zod.enum(['IT', 'FACILITIES', 'HR', 'OTHER']),zod.null()]).optional(),
   "from_status": zod.union([zod.enum(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']),zod.null()]).optional(),
   "id": zod.int().min(transitionTicketResponseHistoryItemIdMin),
   "occurred_at": zod.iso.datetime({"offset":true}),
+  "priority": zod.union([zod.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),zod.null()]).optional(),
   "to_status": zod.enum(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED']),
-  "type": zod.enum(['CREATED', 'STATUS_CHANGED', 'EDITED'])
+  "type": zod.enum(['CREATED', 'STATUS_CHANGED', 'EDITED', 'RECLASSIFIED'])
 })),
   "id": zod.int().min(transitionTicketResponseIdMin),
   "priority": zod.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']),
