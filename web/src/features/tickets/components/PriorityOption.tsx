@@ -1,17 +1,34 @@
-import type { Priority } from "@/api/model"
+import {
+  ChevronDown,
+  ChevronsUp,
+  ChevronUp,
+  Equal,
+  type LucideIcon,
+} from "lucide-react"
+import { Priority } from "@/api/model"
 import { cn } from "@/shared/lib/utils"
-import { priorityLabels, priorityMarkerClasses } from "../model/metadata"
+import { priorityIconClasses, priorityLabels } from "../model/metadata"
 
 interface PriorityOptionProps {
   priority: Priority
 }
 
+const PRIORITY_ICONS: Record<Priority, LucideIcon> = {
+  [Priority.LOW]: ChevronDown,
+  [Priority.MEDIUM]: Equal,
+  [Priority.HIGH]: ChevronUp,
+  [Priority.URGENT]: ChevronsUp,
+}
+
 export function PriorityOption({ priority }: PriorityOptionProps) {
+  const Icon = PRIORITY_ICONS[priority]
+
   return (
     <span className="flex items-center gap-2">
-      <span
+      <Icon
         aria-hidden="true"
-        className={cn("size-2 shrink-0", priorityMarkerClasses[priority])}
+        strokeWidth={2.5}
+        className={cn("size-4 shrink-0", priorityIconClasses[priority])}
       />
       {priorityLabels[priority]}
     </span>

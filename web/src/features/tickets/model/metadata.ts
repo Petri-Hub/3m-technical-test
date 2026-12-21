@@ -77,11 +77,11 @@ export const statusGlowClasses: Record<TicketStatus, string> = {
     "bg-[radial-gradient(ellipse_55%_130%_at_100%_0%,color-mix(in_oklch,var(--color-neutral-500)_10%,transparent),transparent_70%)]",
 }
 
-export const priorityMarkerClasses: Record<Priority, string> = {
-  [Priority.LOW]: "bg-neutral-400 dark:bg-neutral-500",
-  [Priority.MEDIUM]: "bg-neutral-700 dark:bg-neutral-300",
-  [Priority.HIGH]: "bg-orange-500 dark:bg-orange-400",
-  [Priority.URGENT]: "bg-red-600 dark:bg-red-400",
+export const priorityIconClasses: Record<Priority, string> = {
+  [Priority.LOW]: "text-blue-600 dark:text-blue-400",
+  [Priority.MEDIUM]: "text-amber-500 dark:text-amber-400",
+  [Priority.HIGH]: "text-orange-600 dark:text-orange-400",
+  [Priority.URGENT]: "text-red-600 dark:text-red-400",
 }
 
 export const priorityLabels: Record<Priority, string> = {
