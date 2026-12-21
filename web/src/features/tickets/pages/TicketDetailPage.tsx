@@ -1,7 +1,9 @@
 import { getRouteApi } from "@tanstack/react-router"
-import { BackToTicketsLink } from "../components/BackToTicketsLink"
+import { useGetCurrentUser } from "@/api/endpoints/auth/auth"
+import { BackLink } from "../components/BackLink"
 import { TicketDetailView } from "../components/TicketDetailView"
 import { TicketNotFound } from "../components/TicketNotFound"
+import { backLinkFor } from "../model/backLink"
 
 const ticketDetailRoute = getRouteApi("/tickets/$ticketId")
 const POSITIVE_INTEGER_PATTERN = /^[1-9]\d*$/
@@ -9,10 +11,11 @@ const POSITIVE_INTEGER_PATTERN = /^[1-9]\d*$/
 export function TicketDetailPage() {
   const params = ticketDetailRoute.useParams()
   const ticketId = parseTicketId(params.ticketId)
+  const currentUserQuery = useGetCurrentUser({ query: { retry: false } })
 
   return (
     <section className="space-y-6">
-      <BackToTicketsLink />
+      <BackLink target={backLinkFor(currentUserQuery.data?.role)} />
 
       {ticketId === null ? (
         <TicketNotFound />

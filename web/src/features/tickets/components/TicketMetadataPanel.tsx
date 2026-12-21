@@ -18,6 +18,7 @@ import type { WorkflowAction } from "../model/workflow"
 import { CategoryLabel } from "./CategoryLabel"
 import { ClassificationSelect } from "./ClassificationSelect"
 import { MetadataRow } from "./MetadataRow"
+import { PersonName } from "./PersonName"
 import { PriorityBadge } from "./PriorityBadge"
 import { PriorityOption } from "./PriorityOption"
 import { StatusBadge } from "./StatusBadge"
@@ -96,10 +97,14 @@ export function TicketMetadataPanel({
           )}
         </MetadataRow>
 
-        <MetadataRow label="Reporter">{ticket.reporter.name}</MetadataRow>
+        <MetadataRow label="Reporter">
+          <PersonName name={ticket.reporter.name} />
+        </MetadataRow>
 
         <MetadataRow label="Assignee">
-          {ticket.assignee?.name ?? (
+          {ticket.assignee ? (
+            <PersonName name={ticket.assignee.name} />
+          ) : (
             <span className="text-muted-foreground">—</span>
           )}
         </MetadataRow>
