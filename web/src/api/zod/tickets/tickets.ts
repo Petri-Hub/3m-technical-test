@@ -15,6 +15,8 @@ export const StreamTicketEventsResponse = zod.unknown()
 /**
  * @summary List Tickets
  */
+export const listTicketsQuerySearchOneMax = 100;
+
 export const listTicketsQueryPageDefault = 1;
 export const listTicketsQueryPageMin = 1;
 export const listTicketsQueryPageMax = 2147483647;
@@ -29,6 +31,7 @@ export const ListTicketsQueryParams = zod.object({
   "status": zod.array(zod.enum(['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'])).optional(),
   "category": zod.array(zod.enum(['IT', 'FACILITIES', 'HR', 'OTHER'])).optional(),
   "priority": zod.array(zod.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT'])).optional(),
+  "search": zod.union([zod.string().max(listTicketsQuerySearchOneMax),zod.null()]).optional(),
   "sort": zod.enum(['created', 'priority']).optional(),
   "order": zod.enum(['desc', 'asc']).optional(),
   "page": zod.int().min(listTicketsQueryPageMin).max(listTicketsQueryPageMax).default(listTicketsQueryPageDefault),

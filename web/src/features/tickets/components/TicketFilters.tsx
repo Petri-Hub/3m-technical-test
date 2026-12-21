@@ -15,14 +15,15 @@ import {
 import { MobileFilterSheet } from "./MobileFilterSheet"
 import { MultiSelectFilterMenu } from "./MultiSelectFilterMenu"
 import { SingleSelectMenu } from "./SingleSelectMenu"
-
-const MENU_ICON_CLASS = "size-3.5 text-muted-foreground"
+import { TicketSearchInput } from "./TicketSearchInput"
 
 interface TicketFiltersProps {
   value: TicketListSearch
   total?: number
   onChange: (next: TicketListSearch) => void
 }
+
+const MENU_ICON_CLASS = "size-3.5 text-muted-foreground"
 
 export function TicketFilters({ value, total, onChange }: TicketFiltersProps) {
   const activeFilterCount = countActiveFilters(value)
@@ -47,6 +48,14 @@ export function TicketFilters({ value, total, onChange }: TicketFiltersProps) {
     <div className="space-y-3">
       <div className="hidden flex-wrap items-center justify-between gap-3 sm:flex">
         <div className="flex flex-wrap items-center gap-2">
+          <TicketSearchInput
+            value={value.search}
+            compact
+            className="w-56 lg:w-64"
+            onChange={(search) => {
+              patchSearch({ search })
+            }}
+          />
           <MultiSelectFilterMenu
             label="Status"
             options={metadata.ticketStatuses}

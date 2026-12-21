@@ -79,6 +79,7 @@ export function TicketListPage() {
       ) : tickets.length === 0 ? (
         <TicketListEmpty
           hasFilters={hasFilters}
+          searchQuery={search.search}
           hasTotalTickets={total > 0}
           onClearFilters={handleClearFilters}
           onResetPage={() => {

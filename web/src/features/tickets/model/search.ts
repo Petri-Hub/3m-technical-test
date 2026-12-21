@@ -13,13 +13,20 @@ import {
   listTicketsQueryPageSizeDefault,
   listTicketsQueryPageSizeMax,
   listTicketsQueryPageSizeMin,
+  listTicketsQuerySearchOneMax,
 } from "@/api/zod/tickets/tickets"
+
+export type TicketListSearch = z.output<typeof ticketListSearchSchema>
 
 const statusSchema = z.enum(TicketStatus)
 const categorySchema = z.enum(Category)
 const prioritySchema = z.enum(Priority)
 const sortSchema = z.enum(TicketSort)
 const orderSchema = z.enum(SortOrder)
+const searchTextSchema = z
+  .union([z.string(), z.number(), z.boolean()])
+  .transform(String)
+  .pipe(z.string().trim().max(listTicketsQuerySearchOneMax))
 
 export const ticketListSearchSchema = z.object({
   status: z
@@ -37,6 +44,10 @@ export const ticketListSearchSchema = z.object({
     .optional()
     .catch(undefined)
     .transform(toUniqueArray),
+  search: searchTextSchema
+    .optional()
+    .catch(undefined)
+    .transform(normalizeSearchTerm),
   sort: sortSchema
     .optional()
     .catch(undefined)
@@ -62,12 +73,11 @@ export const ticketListSearchSchema = z.object({
     .transform((value) => value ?? listTicketsQueryPageSizeDefault),
 })
 
-export type TicketListSearch = z.output<typeof ticketListSearchSchema>
-
 export const ticketListSearchDefaults: TicketListSearch = {
   status: [],
   category: [],
   priority: [],
+  search: undefined,
   sort: TicketSort.created,
   order: SortOrder.desc,
   page: listTicketsQueryPageDefault,
@@ -81,6 +91,7 @@ export function toListTicketsParams(
     status: search.status.length > 0 ? search.status : undefined,
     category: search.category.length > 0 ? search.category : undefined,
     priority: search.priority.length > 0 ? search.priority : undefined,
+    search: search.search,
     sort: search.sort,
     order: search.order,
     page: search.page,
@@ -89,7 +100,14 @@ export function toListTicketsParams(
 }
 
 export function countActiveFilters(search: TicketListSearch): number {
-  return search.status.length + search.category.length + search.priority.length
+  const searchCount = search.search !== undefined ? 1 : 0
+
+  return (
+    search.status.length +
+    search.category.length +
+    search.priority.length +
+    searchCount
+  )
 }
 
 export function clearFilters(search: TicketListSearch): TicketListSearch {
@@ -98,6 +116,7 @@ export function clearFilters(search: TicketListSearch): TicketListSearch {
     status: [],
     category: [],
     priority: [],
+    search: undefined,
     page: 1,
   }
 }
@@ -123,4 +142,12 @@ function toUniqueArray<T>(value: T | T[] | undefined): T[] {
   }
 
   return [value]
+}
+
+function normalizeSearchTerm(value: string | undefined): string | undefined {
+  if (value === undefined || value.length === 0) {
+    return undefined
+  }
+
+  return value
 }

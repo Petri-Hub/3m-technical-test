@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, Final
 
-from sqlalchemy import ColumnElement, func, select, update
+from sqlalchemy import ColumnElement, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -12,12 +12,15 @@ from helpdesk.features.tickets.models import (
     TicketStatus,
 )
 from helpdesk.features.tickets.schemas import (
+    MAX_INTEGER,
     NewTicket,
     SortOrder,
     TicketEdit,
     TicketListQuery,
     TicketSort,
 )
+
+_LIKE_ESCAPE: Final = "\\"
 
 
 def page_offset(page: int, page_size: int) -> int:
@@ -229,7 +232,44 @@ def _filter_conditions(
     if query.priority:
         conditions.append(Ticket.priority.in_(query.priority))
 
+    if query.search is not None:
+        conditions.append(_search_condition(query.search))
+
     return conditions
+
+
+def _search_condition(term: str) -> ColumnElement[bool]:
+    pattern = f"%{_escape_like(term)}%"
+    text_matches: list[ColumnElement[bool]] = [
+        Ticket.title.ilike(pattern, escape=_LIKE_ESCAPE),
+        Ticket.description.ilike(pattern, escape=_LIKE_ESCAPE),
+    ]
+
+    ticket_id = _parse_ticket_id(term)
+    if ticket_id is not None:
+        text_matches.append(Ticket.id == ticket_id)
+
+    return or_(*text_matches)
+
+
+def _escape_like(value: str) -> str:
+    return (
+        value.replace(_LIKE_ESCAPE, _LIKE_ESCAPE + _LIKE_ESCAPE)
+        .replace("%", f"{_LIKE_ESCAPE}%")
+        .replace("_", f"{_LIKE_ESCAPE}_")
+    )
+
+
+def _parse_ticket_id(term: str) -> int | None:
+    digits = term.removeprefix("#")
+    if not digits or not digits.isascii() or not digits.isdigit():
+        return None
+
+    ticket_id = int(digits)
+    if ticket_id < 1 or ticket_id > MAX_INTEGER:
+        return None
+
+    return ticket_id
 
 
 def _sort_order(query: TicketListQuery) -> tuple[ColumnElement[Any], ...]:
