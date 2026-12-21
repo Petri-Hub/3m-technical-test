@@ -100,6 +100,7 @@ export function RegisterForm({ redirectTarget }: RegisterFormProps) {
           id="register-password"
           type="password"
           autoComplete="new-password"
+          placeholder="Choose a password"
           aria-invalid={Boolean(errors.password)}
           aria-describedby={passwordDescribedBy}
           {...form.register("password")}
