@@ -52,8 +52,13 @@ describe("Helpdesk shell", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(true)
   })
 
-  it("opens the mobile menu sheet and displays navigation links", async () => {
+  it("opens the mobile menu sheet and displays navigation links for support agents", async () => {
     const user = userEvent.setup()
+    mockApi.use(
+      getGetCurrentUserMockHandler(
+        getGetCurrentUserResponseMock({ role: Role.SUPPORT }),
+      ),
+    )
     renderApp("/tickets")
 
     const menuButton = await screen.findByRole("button", { name: "Open menu" })
@@ -66,6 +71,21 @@ describe("Helpdesk shell", () => {
     expect(
       within(mobileNav).getByRole("link", { name: "Tickets" }),
     ).toBeInTheDocument()
+  })
+
+  it("hides the ticket queue navigation from employees", async () => {
+    mockApi.use(
+      getGetCurrentUserMockHandler(
+        getGetCurrentUserResponseMock({ role: Role.EMPLOYEE }),
+      ),
+    )
+    renderApp("/")
+
+    await screen.findByRole("heading", { name: "How can we help?" })
+    expect(
+      screen.queryByRole("navigation", { name: "Primary navigation" }),
+    ).toBeNull()
+    expect(screen.queryByRole("button", { name: "Open menu" })).toBeNull()
   })
 
   it("redirects support agents from the root path to the tickets page", async () => {

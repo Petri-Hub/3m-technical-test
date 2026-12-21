@@ -10,9 +10,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/shared/ui/sheet"
-import { navigationItems } from "../navigation"
+import type { NavigationItem } from "../navigation"
 
-export function MobileNavigation() {
+interface MobileNavigationProps {
+  items: readonly NavigationItem[]
+}
+
+export function MobileNavigation({ items }: MobileNavigationProps) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -40,7 +44,7 @@ export function MobileNavigation() {
         </SheetHeader>
 
         <nav aria-label="Mobile navigation" className="flex flex-col p-2">
-          {navigationItems.map((item) => (
+          {items.map((item) => (
             <Link
               key={item.to}
               to={item.to}

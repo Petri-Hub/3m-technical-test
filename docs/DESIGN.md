@@ -64,7 +64,7 @@ Tokens follow shadcn's variable names and live in one theme file in the web app.
 | `RESOLVED` | green | `HIGH` | orange |
 | `CLOSED` | neutral | `URGENT` | red |
 
-**The gradient** is one token, `--glow`: a radial gradient from the brand red at about 6% opacity to transparent, a little stronger in dark mode.
+**The gradient** is one token, `--glow`: a radial gradient from the brand red at about 6% opacity to transparent, a little stronger in dark mode. It is centred at the top and fades out before the sides and the bottom, so it never ends at a hard line.
 
 ## 🔤 Typography
 

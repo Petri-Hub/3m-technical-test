@@ -283,7 +283,11 @@ describe("EmployeeHomePage", () => {
         name: /Badge printer in lobby jams/,
       }),
     ).toBeInTheDocument()
-    expect(await screen.findByText("Ticket #1099 created")).toBeInTheDocument()
+    expect(
+      await screen.findByText(
+        "Your issue was submitted. You can already close Helpdesk.",
+      ),
+    ).toBeInTheDocument()
     expect(textarea).toHaveValue("")
     expect(history.location.pathname).toBe("/")
     expect(receivedBody).toEqual({

@@ -40,7 +40,7 @@ export function EmployeeHomePage() {
 
     cacheTicket(ticket)
     refreshTicketList()
-    showCreatedToast(ticket)
+    showSubmittedToast()
   }
 
   async function createTicket(values: NewTicket): Promise<TicketDetail> {
@@ -121,6 +121,6 @@ function hasMoreToShow(
   return total > shown && visibleCount < listTicketsQueryPageSizeMax
 }
 
-function showCreatedToast(ticket: TicketDetail) {
-  toast.success(`Ticket #${String(ticket.id)} created`)
+function showSubmittedToast() {
+  toast.success("Your issue was submitted. You can already close Helpdesk.")
 }
