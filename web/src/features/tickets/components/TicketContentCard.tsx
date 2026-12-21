@@ -51,7 +51,7 @@ export function TicketContentCard({
             category: ticket.category,
             priority: ticket.priority,
           }}
-          version={ticket.version}
+          includeClassification={false}
           submitLabel="Save changes →"
           pendingLabel="Saving..."
           onCancel={onCancelEdit}

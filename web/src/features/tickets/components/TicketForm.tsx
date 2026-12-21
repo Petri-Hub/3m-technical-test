@@ -27,7 +27,7 @@ export type TicketFormValues = NewTicket
 
 interface TicketFormProps {
   defaultValues?: TicketFormValues
-  version?: number
+  includeClassification?: boolean
   submitLabel?: string
   pendingLabel?: string
   onCancel?: () => void
@@ -48,25 +48,23 @@ export function TicketForm({
   defaultValues = EMPTY_TICKET_DEFAULTS,
   submitLabel = "Create ticket →",
   pendingLabel = "Creating...",
+  includeClassification = true,
   onCancel,
   className,
   onSubmit,
 }: TicketFormProps) {
   const [serverError, setServerError] = useState<string | null>(null)
 
-  const {
-    control,
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors, isSubmitting },
-  } = useForm<TicketFormValues>({
+  const form = useForm<TicketFormValues>({
     resolver: zodResolver(CreateTicketBody),
     defaultValues,
   })
 
-  const titleValue = useWatch({ control, name: "title" })
-  const descriptionValue = useWatch({ control, name: "description" })
+  const titleValue = useWatch({ control: form.control, name: "title" })
+  const descriptionValue = useWatch({
+    control: form.control,
+    name: "description",
+  })
 
   async function submitTicket(values: TicketFormValues) {
     setServerError(null)
@@ -81,7 +79,7 @@ export function TicketForm({
   function applySubmissionError(error: unknown) {
     for (const fieldError of extractFieldErrors(error)) {
       if (isTicketFormField(fieldError.field)) {
-        setError(fieldError.field, {
+        form.setError(fieldError.field, {
           type: "server",
           message: fieldError.message,
         })
@@ -95,7 +93,7 @@ export function TicketForm({
     <form
       noValidate
       onSubmit={(event) => {
-        void handleSubmit(submitTicket)(event)
+        void form.handleSubmit(submitTicket)(event)
       }}
       className={cn("border border-border bg-card", className)}
     >
@@ -122,18 +120,20 @@ export function TicketForm({
             id="ticket-title"
             type="text"
             placeholder="Brief summary of the issue"
-            aria-invalid={errors.title !== undefined}
-            aria-describedby={errors.title ? "ticket-title-error" : undefined}
-            {...register("title")}
+            aria-invalid={form.formState.errors.title !== undefined}
+            aria-describedby={
+              form.formState.errors.title ? "ticket-title-error" : undefined
+            }
+            {...form.register("title")}
           />
 
-          {errors.title?.message && (
+          {form.formState.errors.title?.message && (
             <p
               id="ticket-title-error"
               role="alert"
               className="text-xs text-destructive"
             >
-              {errors.title.message}
+              {form.formState.errors.title.message}
             </p>
           )}
         </div>
@@ -151,47 +151,51 @@ export function TicketForm({
             id="ticket-description"
             rows={6}
             placeholder="Include what happened, where it occurs and any error details"
-            aria-invalid={errors.description !== undefined}
+            aria-invalid={form.formState.errors.description !== undefined}
             aria-describedby={
-              errors.description ? "ticket-description-error" : undefined
+              form.formState.errors.description
+                ? "ticket-description-error"
+                : undefined
             }
-            {...register("description")}
+            {...form.register("description")}
           />
 
-          {errors.description?.message && (
+          {form.formState.errors.description?.message && (
             <p
               id="ticket-description-error"
               role="alert"
               className="text-xs text-destructive"
             >
-              {errors.description.message}
+              {form.formState.errors.description.message}
             </p>
           )}
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2">
-          <TicketSelectField
-            id="ticket-category"
-            label="Category"
-            name="category"
-            placeholder="Select category"
-            options={ticketCategories}
-            labels={categoryLabels}
-            control={control}
-            errorMessage={errors.category?.message}
-          />
+        {includeClassification && (
+          <div className="grid gap-6 sm:grid-cols-2">
+            <TicketSelectField
+              id="ticket-category"
+              label="Category"
+              name="category"
+              placeholder="Select category"
+              options={ticketCategories}
+              labels={categoryLabels}
+              control={form.control}
+              errorMessage={form.formState.errors.category?.message}
+            />
 
-          <TicketSelectField
-            id="ticket-priority"
-            label="Priority"
-            name="priority"
-            placeholder="Select priority"
-            options={ticketPriorities}
-            labels={priorityLabels}
-            control={control}
-            errorMessage={errors.priority?.message}
-          />
-        </div>
+            <TicketSelectField
+              id="ticket-priority"
+              label="Priority"
+              name="priority"
+              placeholder="Select priority"
+              options={ticketPriorities}
+              labels={priorityLabels}
+              control={form.control}
+              errorMessage={form.formState.errors.priority?.message}
+            />
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col-reverse gap-3 border-t border-border px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
@@ -199,7 +203,7 @@ export function TicketForm({
           <Button
             type="button"
             variant="outline"
-            disabled={isSubmitting}
+            disabled={form.formState.isSubmitting}
             onClick={onCancel}
             className="min-h-11 sm:min-h-9"
           >
@@ -218,10 +222,10 @@ export function TicketForm({
 
         <Button
           type="submit"
-          disabled={isSubmitting}
+          disabled={form.formState.isSubmitting}
           className="min-h-11 sm:min-h-9"
         >
-          {isSubmitting ? pendingLabel : submitLabel}
+          {form.formState.isSubmitting ? pendingLabel : submitLabel}
         </Button>
       </div>
     </form>

@@ -91,6 +91,7 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
   const actions = getAllowedTransitions(ticket.status, currentUser)
   const canEdit = canEditTicket(ticket, currentUser)
   const canReclassify = canReclassifyTicket(ticket, currentUser)
+  const canChangeClassification = canReclassify || canEdit
   const showEditForm = isEditing && canEdit
   const pendingStatus: TicketStatus | null = transitionMutation.isPending
     ? transitionMutation.variables.data.to_status
@@ -118,10 +119,12 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
   }
 
   function saveClassification(data: TicketClassification) {
-    classificationMutation.mutate({
-      ticketId: ticket.id,
-      data,
-    })
+    if (canReclassify) {
+      classificationMutation.mutate({ ticketId: ticket.id, data })
+      return
+    }
+
+    editMutation.mutate({ ticketId: ticket.id, data })
   }
 
   async function handleEditTicket(values: TicketFormValues) {
@@ -150,8 +153,6 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
       data: {
         title: values.title,
         description: values.description,
-        category: values.category,
-        priority: values.priority,
         version: ticket.version,
       },
     })
@@ -196,8 +197,10 @@ export function TicketDetailView({ ticketId }: { ticketId: number }) {
             ticket={ticket}
             actions={actions}
             pendingStatus={pendingStatus}
-            canReclassify={canReclassify}
-            isReclassifying={classificationMutation.isPending}
+            canReclassify={canChangeClassification}
+            isReclassifying={
+              classificationMutation.isPending || editMutation.isPending
+            }
             onTransition={handleTransition}
             onChangeCategory={handleChangeCategory}
             onChangePriority={handleChangePriority}

@@ -411,8 +411,6 @@ describe("TicketDetailPage", () => {
     expect(receivedEdit).toEqual({
       title: "Office printer jams on both trays",
       description: "Tray 1 and tray 2 jam every page.",
-      category: Category.FACILITIES,
-      priority: Priority.MEDIUM,
       version: 2,
     })
 
@@ -685,12 +683,57 @@ describe("TicketDetailPage", () => {
     })
   })
 
-  it("shows read-only classification values for employees and closed tickets", async () => {
-    const openTicket = makeTicketDetail({
+  it("lets the reporter change priority from the panel while the ticket is open", async () => {
+    const user = userEvent.setup()
+    let receivedEdit: TicketEdit | null = null
+    let currentTicket = makeTicketDetail({
       id: 1042,
       status: TicketStatus.OPEN,
       category: Category.IT,
+      priority: Priority.LOW,
+      reporter: { id: reporterEmployee.id, name: reporterEmployee.name },
+      version: 4,
+    })
+
+    mockApi.use(
+      getGetCurrentUserMockHandler(reporterEmployee),
+      getGetTicketMockHandler(() => currentTicket),
+      getEditTicketMockHandler(async ({ request }) => {
+        receivedEdit = await request.json()
+        currentTicket = {
+          ...currentTicket,
+          priority: receivedEdit.priority ?? currentTicket.priority,
+          version: currentTicket.version + 1,
+        }
+
+        return currentTicket
+      }),
+    )
+
+    renderTicketDetailApp("/tickets/1042")
+
+    const prioritySelect = await screen.findByRole("combobox", {
+      name: "Priority",
+    })
+    await user.click(prioritySelect)
+    await user.click(screen.getByRole("option", { name: "Urgent" }))
+
+    await waitFor(() => {
+      expect(receivedEdit).toEqual({ priority: Priority.URGENT, version: 4 })
+    })
+    expect(
+      screen.queryByRole("textbox", { name: "Title" }),
+    ).not.toBeInTheDocument()
+  })
+
+  it("shows read-only classification values once a ticket is claimed and for closed tickets", async () => {
+    const openTicket = makeTicketDetail({
+      id: 1042,
+      status: TicketStatus.IN_PROGRESS,
+      category: Category.IT,
       priority: Priority.HIGH,
+      reporter: { id: reporterEmployee.id, name: reporterEmployee.name },
+      assignee: { id: supportAgent.id, name: supportAgent.name },
     })
 
     mockApi.use(
