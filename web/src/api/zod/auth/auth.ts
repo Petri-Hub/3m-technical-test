@@ -101,7 +101,7 @@ export const registerBodyPasswordMax = 128;
 export const RegisterBody = zod.object({
   "email": zod.email().max(registerBodyEmailMax),
   "name": zod.string().min(registerBodyNameMin).max(registerBodyNameMax),
-  "password": zod.string().min(registerBodyPasswordMin).max(registerBodyPasswordMax)
+  "password": zod.string().min(registerBodyPasswordMin).max(registerBodyPasswordMax).describe('12 to 128 characters, including at least one uppercase letter, one lowercase letter, one number and one special character.')
 })
 
 export const registerResponseEmailMax = 254;

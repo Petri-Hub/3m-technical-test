@@ -20,7 +20,7 @@ async def test_register_creates_lowercase_employee_hashes_password_and_sets_sess
     client: AsyncClient,
     database: Database,
 ) -> None:
-    plaintext_password = "long-unique-passphrase"
+    plaintext_password = "Long-Unique-Passphrase-7"
 
     response = await client.post(
         "/api/v1/auth/register",
@@ -93,6 +93,51 @@ async def test_register_rejects_short_password_and_extra_fields_with_validation_
     body = response.json()
     assert body["type"] == "/problems/validation-error"
     assert body["status"] == 422
+
+
+async def test_register_returns_clean_password_policy_message_in_validation_problem(
+    client: AsyncClient,
+) -> None:
+    response = await client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "taylor@helpdesk.example",
+            "name": "Taylor",
+            "password": "alllowercase12",
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.headers["content-type"] == PROBLEM_MEDIA_TYPE
+    body = response.json()
+    assert body["type"] == "/problems/validation-error"
+    assert body["errors"] == [
+        {
+            "field": "password",
+            "message": "Add an uppercase letter and a special character",
+        }
+    ]
+
+
+async def test_sign_in_still_accepts_existing_password_that_fails_registration_policy(
+    client: AsyncClient,
+    database: Database,
+) -> None:
+    legacy_password = "legacy-lowercase-only"
+    await persist_user(
+        database,
+        email="legacy.user@helpdesk.example",
+        name="Legacy User",
+        password=legacy_password,
+    )
+
+    response = await client.post(
+        "/api/v1/auth/login",
+        json={"email": "legacy.user@helpdesk.example", "password": legacy_password},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["email"] == "legacy.user@helpdesk.example"
 
 
 async def test_sign_in_authenticates_case_insensitively_and_sets_session_cookie(

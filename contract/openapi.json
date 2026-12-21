@@ -169,6 +169,7 @@
             "type": "string"
           },
           "password": {
+            "description": "12 to 128 characters, including at least one uppercase letter, one lowercase letter, one number and one special character.",
             "maxLength": 128,
             "minLength": 12,
             "title": "Password",
