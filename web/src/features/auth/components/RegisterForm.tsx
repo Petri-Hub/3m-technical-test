@@ -1,27 +1,26 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { useRegister } from "@/api/endpoints/auth/auth"
 import type { Registration } from "@/api/model"
-import {
-  RegisterBody,
-  registerBodyPasswordMax,
-  registerBodyPasswordMin,
-} from "@/api/zod/auth/auth"
 import { extractFieldErrors } from "@/shared/lib/problem"
 import { Button } from "@/shared/ui/button"
 import { Input } from "@/shared/ui/input"
 import { Label } from "@/shared/ui/label"
-import { useCompleteAuthentication } from "../hooks/useCompleteAuthentication"
+import { useCompleteRegistration } from "../hooks/useCompleteRegistration"
+import { registrationFormSchema } from "../model/passwordRules"
 import { AuthErrorAlert } from "./AuthErrorAlert"
+import { PasswordRequirements } from "./PasswordRequirements"
 
 interface RegisterFormProps {
   readonly redirectTarget: string | undefined
 }
 
+type RegistrationField = keyof Registration
+
 export function RegisterForm({ redirectTarget }: RegisterFormProps) {
-  const completeAuthentication = useCompleteAuthentication(redirectTarget)
+  const completeRegistration = useCompleteRegistration(redirectTarget)
   const form = useForm<Registration>({
-    resolver: zodResolver(RegisterBody),
+    resolver: zodResolver(registrationFormSchema),
     defaultValues: {
       name: "",
       email: "",
@@ -29,10 +28,12 @@ export function RegisterForm({ redirectTarget }: RegisterFormProps) {
     },
   })
 
+  const password = useWatch({ control: form.control, name: "password" })
+
   const registerMutation = useRegister({
     mutation: {
       onSuccess: async (user) => {
-        await completeAuthentication(user)
+        await completeRegistration(user)
       },
       onError: (error) => {
         applyServerFieldErrors(error, form.setError)
@@ -47,8 +48,8 @@ export function RegisterForm({ redirectTarget }: RegisterFormProps) {
 
   const { errors } = form.formState
   const passwordDescribedBy = errors.password
-    ? "register-password-hint register-password-error"
-    : "register-password-hint"
+    ? "register-password-requirements register-password-error"
+    : "register-password-requirements"
 
   return (
     <form
@@ -105,12 +106,10 @@ export function RegisterForm({ redirectTarget }: RegisterFormProps) {
           aria-describedby={passwordDescribedBy}
           {...form.register("password")}
         />
-        <p
-          id="register-password-hint"
-          className="font-mono text-xs text-muted-foreground"
-        >
-          {registerBodyPasswordMin}–{registerBodyPasswordMax} characters
-        </p>
+        <PasswordRequirements
+          id="register-password-requirements"
+          password={password}
+        />
         {errors.password ? (
           <p id="register-password-error" className="text-xs text-destructive">
             {errors.password.message}
@@ -138,15 +137,15 @@ function applyServerFieldErrors(
   setError: ReturnType<typeof useForm<Registration>>["setError"],
 ) {
   for (const fieldError of extractFieldErrors(error)) {
-    if (
-      fieldError.field === "name" ||
-      fieldError.field === "email" ||
-      fieldError.field === "password"
-    ) {
+    if (isRegistrationField(fieldError.field)) {
       setError(fieldError.field, {
         type: "server",
         message: fieldError.message,
       })
     }
   }
+}
+
+function isRegistrationField(field: string): field is RegistrationField {
+  return field === "name" || field === "email" || field === "password"
 }

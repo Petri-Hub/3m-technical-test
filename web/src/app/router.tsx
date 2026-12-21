@@ -9,6 +9,7 @@ import {
 import { authRedirectSearch } from "@/features/auth/model/redirect"
 import { RegisterPage } from "@/features/auth/pages/RegisterPage"
 import { SignInPage } from "@/features/auth/pages/SignInPage"
+import { WelcomePage } from "@/features/auth/pages/WelcomePage"
 import {
   ticketListSearchDefaults,
   ticketListSearchSchema,
@@ -47,6 +48,13 @@ const registerRoute = createRoute({
   component: RegisterPage,
 })
 
+const welcomeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/welcome",
+  validateSearch: authRedirectSearch,
+  component: WelcomePage,
+})
+
 const ticketsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/tickets",
@@ -73,6 +81,7 @@ const routeTree = rootRoute.addChildren([
   indexRoute,
   signInRoute,
   registerRoute,
+  welcomeRoute,
   ticketsRoute,
   newTicketRoute,
   ticketDetailRoute,
