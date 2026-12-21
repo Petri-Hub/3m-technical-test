@@ -8,7 +8,7 @@
 
 ## 🧭 Context
 
-Strong engineering judgment includes knowing what not to build. Under a weekend deadline for a small internal support portal, speculative infrastructure adds failure modes, operational burden and cognitive noise without solving a real problem. Recording each deliberate omission explains why the stack stays lean.
+Strong engineering judgment includes knowing what not to build. For a small internal support portal, speculative infrastructure adds failure modes, operational burden and cognitive noise without solving a real problem. Recording each deliberate omission explains why the stack stays lean.
 
 ## ✅ Decision
 

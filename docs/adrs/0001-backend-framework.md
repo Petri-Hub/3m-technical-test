@@ -34,7 +34,7 @@ The brief lets us pick FastAPI, Flask or Django. The backend must enforce strict
 | **Django (DRF or Django Ninja)** | Built-in auth, ORM, migrations and admin add weight this app does not need; OpenAPI requires add-ons and SSE requires ASGI plus extra wiring. |
 | **Flask** | Minimal, but WSGI ties a worker thread to every open SSE stream, and validation and OpenAPI rely on separate extensions. |
 | **SQLModel** | Sharing one class between table and API schema reduces boilerplate but couples storage layout directly to the HTTP contract. |
-| **Python 3.15** | Only two months old; nothing in it justifies wheel-compatibility risk under a tight deadline. |
+| **Python 3.15** | Only two months old; nothing in it justifies the wheel-compatibility risk. |
 
 ## 🔗 Related
 

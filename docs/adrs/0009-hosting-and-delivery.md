@@ -4,7 +4,7 @@
 
 ## 🎯 In short
 
-> The React SPA deploys statically to GitHub Pages under `helpdesk-web.petri.zip` while the FastAPI + SQLite container runs on a sibling subdomain `helpdesk-api.petri.zip`, keeping frontend and API release lifecycles independent while staying same-site for httpOnly cookie auth. This ADR remains Proposed solely because the São Paulo API host (AWS Lightsail with Terraform as current lean, Fly.io or Northflank) must be finalized by Sunday 2026-12-20 at 12:00 BRT.
+> The React SPA deploys statically to GitHub Pages under `helpdesk-web.petri.zip` while the FastAPI + SQLite container runs on a sibling subdomain `helpdesk-api.petri.zip`, keeping frontend and API release lifecycles independent while staying same-site for httpOnly cookie auth. This ADR remains Proposed because the API host (AWS Lightsail with Terraform as current lean, Fly.io or Northflank) is not chosen yet, and the deploy is deferred.
 
 ## 🧭 Context
 
