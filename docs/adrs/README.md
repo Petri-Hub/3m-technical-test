@@ -20,6 +20,7 @@ Statuses: `✅ Accepted` (agreed and active) · `📝 Proposed` (written, pendin
 | [0008](0008-frontend-stack-and-api-contract.md) | Frontend stack and a generated API client | ✅ Accepted |
 | [0009](0009-hosting-and-delivery.md) | Hosting and delivery | 📝 Proposed |
 | [0010](0010-what-we-left-out.md) | What we left out, and what would bring it back | ✅ Accepted |
+| [0011](0011-coding-agents-and-enforced-rules.md) | Coding agents follow written rules, and tools enforce the important ones | ✅ Accepted |
 
 ## 🧱 Template
 

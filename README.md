@@ -20,17 +20,16 @@ https://github.com/user-attachments/assets/d604a3ad-191d-4f56-8bdd-c73c9b56601d
 
 <p align="center"><i>A 40-second walkthrough: an employee filters the queue and opens a ticket, then a support agent claims and resolves it.</i></p>
 
-| Ticket queue | Ticket detail |
-|---|---|
-| <img src="docs/images/showcase/ticket-list.png" width="100%" alt="The ticket queue: a filter bar, a hairline table with status and priority badges, and numbered pagination" /> | <img src="docs/images/showcase/ticket-detail.png" width="100%" alt="A ticket's page: title, description and history timeline on the left, the Resolve action and the ticket's details on the right" /> |
-| <img src="docs/images/showcase/ticket-list-phone.png" width="100%" alt="The ticket queue on a phone as a stacked list" /> | <img src="docs/images/showcase/ticket-detail-phone.png" width="100%" alt="A ticket's page on a phone, with the actions and details on top" /> |
+| Sign in | Ticket queue | Ticket detail |
+|---|---|---|
+| <img src="docs/images/showcase/sign-in.png" width="100%" alt="The sign-in page: an email and password form, two one-click demo buttons for an employee and a support agent, and the Helpdesk brand panel on a grid" /> | <img src="docs/images/showcase/ticket-list.png" width="100%" alt="The ticket queue: a filter bar, a hairline table with status and priority badges, and numbered pagination" /> | <img src="docs/images/showcase/ticket-detail.png" width="100%" alt="A ticket's page: title, description and history timeline on the left, the Resolve action and the ticket's details on the right" /> |
 
 ## Direction
 
 > *"…código limpo e bem-organizado que reflita como você escreveria software de produção."*
 
-**Real engineering, sized to the problem.**<br>
-Deliberately not over-engineered: the production basics from the first commit (CI, linting, formatting, strict types, regression tests, automated deploys), and nothing this system doesn't need, which is why it runs on SQLite instead of Postgres.
+**Built to last, on purpose.**<br>
+The brief asks for production-quality code but doesn't say how long the system will live, how many people will change it or how much it has to grow. I built it as if a team would maintain it for years, so parts of it go beyond what a portal this size needs today: live updates, the generated API client, the decision records and the rules for coding agents. The runtime stays small, with one process and one SQLite file. For a short-lived internal tool I would drop most of those extras and keep the core: typed validation, the workflow rules, tests against a real database and CI. Where that line falls depends on context the brief doesn't give, and it's the first thing I'd settle with the team.
 
 **Tailored to work with AI agents.**<br>
 An AGENTS.md that agents read first, rules for Claude Code that load for the code being changed, and automated checks that catch an agent's mistakes, so anyone can direct an agent to extend it without breaking the design.
@@ -58,7 +57,91 @@ Written to be maintained for months by people who weren't here: every decision i
 
 **Everyone works on the same live queue.** When a ticket changes, the API tells every open screen over a live stream, and each one reloads what it shows. If two agents claim the same ticket at once, the first one wins and the second is told who took it, so nobody works a ticket twice.
 
+**One contract keeps the two apps in step.** FastAPI generates the OpenAPI document from its Pydantic models, and Orval turns it into the web app's typed client, hooks, form schemas and test mocks. CI fails when the two drift apart, so a changed endpoint breaks the build instead of someone's screen.
+
+**Both apps are cut by feature, not by layer.** Each feature, `auth` and `tickets`, keeps what it needs in one folder, features never import each other, and shared code lives in one place. Linters enforce those boundaries, so crossing one fails the build.
+
+### API
+
+A request goes through the router, which speaks HTTP only, then the service, which applies the rules inside one transaction, then the repository, which runs the queries. Failures are raised as exceptions and come back to the browser as Problem Details (RFC 9457).
+
+```mermaid
+flowchart LR
+    Browser --> Router["Router<br/>HTTP only"]
+    Router --> Service["Service<br/>rules and transactions"]
+    Service --> Repository["Repository<br/>queries"]
+    Repository --> Models["Models<br/>tables"]
+    Models --> SQLite[("SQLite")]
+```
+
+```text
+api/
+├── src/helpdesk/
+│   ├── main.py                  # create_app(): the one place the app is wired
+│   ├── core/                    # settings, database, security, errors and the live stream
+│   │
+│   ├── features/
+│   │   ├── auth/                # accounts, sign-in and demo sign-in
+│   │   ├── health/              # GET /health
+│   │   └── tickets/
+│   │       ├── router.py        # the endpoints, HTTP only
+│   │       ├── service.py       # the rules and the transactions
+│   │       ├── workflow.py      # the allowed status moves
+│   │       ├── repository.py    # the queries
+│   │       ├── models.py        # the tables
+│   │       ├── schemas.py       # request and response models
+│   │       └── errors.py        # version conflict, not editable, invalid move
+│   │
+│   └── seed/                    # demo users and tickets for an empty database
+│
+├── migrations/                  # Alembic migrations
+└── tests/                       # unit tests, and integration tests against a real SQLite file
+```
+
+### Web
+
+A page owns its route: it reads the URL and fetches the data. Components only render what they are given, hooks hold the server state and its optimistic updates, and model files hold plain logic with no React in them. Tests sit next to the file they cover.
+
+```mermaid
+flowchart LR
+    URL["URL<br/>filters, sort, page"] --> Page["Page<br/>owns the route"]
+    Page --> Components["Components<br/>render only"]
+    Page --> Hooks["Hooks<br/>server state"]
+    Hooks --> Client["Generated client<br/>from the contract"]
+    Client --> API
+    API -. "live updates" .-> Hooks
+```
+
+```text
+web/
+├── src/
+│   ├── app/                     # wiring: routes, providers and theme
+│   │   ├── router.tsx           # every route and the schema of its search params
+│   │   ├── providers.tsx        # TanStack Query and the theme
+│   │   ├── theme.css            # design tokens for light and dark
+│   │   └── layouts/             # the app shell and the signed-in and guest guards
+│   │
+│   ├── features/
+│   │   ├── auth/                # sign-in, registration, demo sign-in and the user menu
+│   │   └── tickets/
+│   │       ├── pages/           # one per route: the queue, a new ticket, a ticket
+│   │       ├── components/      # table, filters, form, history timeline and actions
+│   │       ├── hooks/           # optimistic edits and status changes, live updates
+│   │       └── model/           # workflow rules, the URL search schema and labels
+│   │
+│   ├── shared/
+│   │   ├── ui/                  # shadcn components, restyled with square corners
+│   │   ├── hooks/               # useServerEvents for the live stream
+│   │   └── lib/                 # apiFetch, ApiError and the Problem Details helpers
+│   │
+│   └── api/                     # generated by Orval from the contract, never edited by hand
+│
+└── plugins/                     # the Vite plugin that writes the Content Security Policy
+```
+
 ## Trade-offs
+
+Every choice here gave something up. Each row names what we picked, what we set aside, why, and what it costs, and links the record with the full reasoning.
 
 | We chose | Over | Because | What it costs | Decision record |
 |---|---|---|---|---|
@@ -70,8 +153,11 @@ Written to be maintained for months by people who weren't here: every decision i
 | **Integer ids and offset pagination** | UUIDs, cursor pagination | `#1042` is what people say, and numbered pages are simpler and fit a table | Ids hint at how many tickets exist, and rows can shift between pages while tickets change | [0005-identifiers-and-pagination.md](docs/adrs/0005-identifiers-and-pagination.md) |
 | **Stateless JWT authentication** | Server-side sessions | No session store to run | A session can't be ended before it expires | [0006-authentication-and-abuse-protection.md](docs/adrs/0006-authentication-and-abuse-protection.md) |
 | **OpenAPI-generated client (Orval)** | A hand-written client | The web app can't drift from the API | One more build step, and generated code in diffs | [0008-frontend-stack-and-api-contract.md](docs/adrs/0008-frontend-stack-and-api-contract.md) |
-| **Split deploys: GitHub Pages and an API host** | One container serving both | A UI release never restarts the API | Two deploys that must stay compatible | [0009-hosting-and-delivery.md](docs/adrs/0009-hosting-and-delivery.md) |
+| **A single-page app built with Vite** | Next.js | An internal tool behind sign-in needs neither server rendering nor SEO | The first visit loads the whole app before anything shows | [0008-frontend-stack-and-api-contract.md](docs/adrs/0008-frontend-stack-and-api-contract.md) |
+| **Filters, sort and page in the URL** | A client store such as Redux | Links can be shared, and the back button and a reload keep the view | Every search param needs a schema on its route | [0008-frontend-stack-and-api-contract.md](docs/adrs/0008-frontend-stack-and-api-contract.md) |
 | **Feature-sliced architecture** | Clean or hexagonal architecture | Nothing to swap, so no interfaces to maintain | Some thin files in small features | [0007-feature-sliced-architecture.md](docs/adrs/0007-feature-sliced-architecture.md) |
+| **Tests against a real database** | Mocking our own code | They catch real SQL, locking and migration bugs | A slower suite than pure unit tests | [TESTING.md](docs/TESTING.md) |
+| **Rules for coding agents, enforced by tools** | Agents with no project rules | Code from every agent follows one style and one architecture | About 2,200 lines of rules to keep in step with the code | [0011-coding-agents-and-enforced-rules.md](docs/adrs/0011-coding-agents-and-enforced-rules.md) |
 
 ## Assumptions
 
@@ -140,14 +226,19 @@ You need Docker. `make dev` builds and starts the whole stack in demo mode with 
 
 ## With more time
 
-- **Revocable sessions,** with short-lived access tokens and refresh tokens.
-- **Reassigning tickets.** Today whoever claims a ticket stays its assignee.
-- **Resolution confirmation,** so the employee accepts a fix before the ticket closes.
-- **Comments and attachments** on tickets.
-- **Business-hour SLAs** and notifications on status changes.
-- **Full-text search** with SQLite's built-in FTS5, before any search engine.
-- **Off-site backups.**
-- **Postgres and a second API instance,** if the load ever needs them.
+This project wasn't built over a free weekend. **I was away from home on some of the days, so a few things were left out, and there is still plenty I would improve in the codebase.**
+
+### For the code
+
+- **A deeper pass on code quality in the backend and the frontend.** Much of this code was written with AI agents, and it meets about 70% of my own standard. I would clean up the generated parts that are longer, more repetitive or more indirect than they need to be.
+- **SOLID, DRY and KISS across the whole codebase,** with smaller modules that each do one job, one place for each rule, and the simplest code that does the work.
+
+### For the project
+
+- **Off-site backups,** copying the SQLite file to cloud storage on a schedule, so a lost disk or a bad deploy never loses the tickets.
+- **Ranked full-text search,** moving today's simple text match to SQLite's built-in FTS5, so results come back by relevance and match whole words in a ticket's title or description.
+- **Comments and attachments,** so employees and support agents can talk on a ticket and upload screenshots, photos or logs to it.
+- **A Kanban board,** with a column for each status, so the support team sees the whole queue at a glance and moves a ticket by dragging its card to the next column.
 
 ## Where it started
 
