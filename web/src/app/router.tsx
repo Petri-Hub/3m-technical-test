@@ -2,7 +2,6 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
-  redirect,
   stripSearchParams,
   type RouterHistory,
 } from "@tanstack/react-router"
@@ -16,6 +15,7 @@ import {
 import { NewTicketPage } from "@/features/tickets/pages/NewTicketPage"
 import { TicketDetailPage } from "@/features/tickets/pages/TicketDetailPage"
 import { TicketListPage } from "@/features/tickets/pages/TicketListPage"
+import { HomeByRole } from "./layouts/HomeByRole"
 import { RootLayout } from "./layouts/RootLayout"
 import { NotFoundPage } from "./NotFoundPage"
 
@@ -27,10 +27,7 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  beforeLoad: () => {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router redirect() is designed to be thrown from beforeLoad
-    throw redirect({ to: "/tickets" })
-  },
+  component: HomeByRole,
 })
 
 const signInRoute = createRoute({

@@ -43,8 +43,22 @@ export async function signInWithDemo(
 
   await page.getByRole("button", { name: DEMO_BUTTON_LABELS[role] }).click()
 
+  await expectRoleLanding(page, role)
+}
+
+export async function composeTicket(
+  page: Page,
+  input: NewTicketInput,
+): Promise<void> {
+  await fillTicketComposer(page, input)
+  await submitTicketComposer(page, input.title)
+}
+
+export async function openAllTicketsFromHome(page: Page): Promise<void> {
+  await page.getByRole("link", { name: /All your tickets/ }).click()
+
   await expect(page).toHaveURL(/\/tickets/)
-  await expect(page.getByRole("heading", { name: "Tickets" })).toBeVisible()
+  await expect(page.getByRole("table")).toBeVisible()
 }
 
 export async function openTicketsQueue(page: Page): Promise<void> {
@@ -224,6 +238,41 @@ export async function expectDetailShowsHistory(
   for (const entry of entries) {
     await expect(main.getByText(entry).first()).toBeVisible()
   }
+}
+
+async function expectRoleLanding(page: Page, role: DemoRole): Promise<void> {
+  if (role === "employee") {
+    await expect(page).toHaveURL(/\/$/)
+    await expect(
+      page.getByRole("heading", { name: "How can we help?" }),
+    ).toBeVisible()
+    return
+  }
+
+  await expect(page).toHaveURL(/\/tickets/)
+  await expect(page.getByRole("heading", { name: "Tickets" })).toBeVisible()
+}
+
+async function fillTicketComposer(
+  page: Page,
+  input: NewTicketInput,
+): Promise<void> {
+  await page
+    .getByLabel("What's wrong?")
+    .fill(`${input.title}\n${input.description}`)
+
+  await selectFormOption(page, "Category", input.category)
+  await selectFormOption(page, "Priority", input.priority)
+}
+
+async function submitTicketComposer(page: Page, title: string): Promise<void> {
+  await page.getByRole("button", { name: /^Send/ }).click()
+
+  await expect(
+    page
+      .getByRole("list", { name: "Recent tickets" })
+      .getByRole("link", { name: title }),
+  ).toBeVisible()
 }
 
 async function fillTicketForm(

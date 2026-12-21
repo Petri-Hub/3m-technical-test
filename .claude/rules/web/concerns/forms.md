@@ -1,6 +1,7 @@
 ---
 paths:
   - "web/src/features/*/components/*Form.tsx"
+  - "web/src/features/*/components/*Composer.tsx"
   - "web/src/features/*/pages/*.tsx"
 ---
 

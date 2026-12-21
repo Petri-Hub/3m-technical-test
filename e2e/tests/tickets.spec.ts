@@ -3,6 +3,7 @@ import {
   DEMO_EMPLOYEE_NAME,
   DEMO_SUPPORT_NAME,
   claimTicket,
+  composeTicket,
   createTicket,
   expectAllVisibleTicketsHaveStatus,
   expectAllVisibleTicketsReportedBy,
@@ -11,11 +12,11 @@ import {
   expectTicketRow,
   filterQueueByStatus,
   findTicketReportedBySomeoneOtherThan,
+  openAllTicketsFromHome,
   openTicketFromQueue,
   openTicketsQueue,
   readQueueTotal,
   resolveTicket,
-  returnToTicketsQueue,
   signInWithDemo,
   type NewTicketInput,
 } from "../support/portal"
@@ -33,8 +34,8 @@ test("an employee signs in with the demo button, creates a ticket and sees it in
 
   await signInWithDemo(page, "employee")
 
-  await createTicket(page, ticket)
-  await returnToTicketsQueue(page)
+  await composeTicket(page, ticket)
+  await openAllTicketsFromHome(page)
 
   await expectTicketRow(page, {
     title: ticket.title,

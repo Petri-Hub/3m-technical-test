@@ -36,7 +36,7 @@ flowchart LR
   agent["<b>Support agent</b><br/><i>[Person]</i><br/>Claims, works and resolves tickets"]
 
   subgraph helpdesk["Helpdesk · software system"]
-    web["<b>Web app</b><br/><i>[Container: React 19, TypeScript, Vite]</i><br/>Ticket list, detail, forms and sign-in"]
+    web["<b>Web app</b><br/><i>[Container: React 19, TypeScript, Vite]</i><br/>Employee home, ticket list, detail, forms and sign-in"]
     api["<b>API</b><br/><i>[Container: Python 3.14, FastAPI]</i><br/>REST under /api/v1 and a live stream of changes"]
     db[("<b>Database</b><br/><i>[Container: SQLite, WAL mode]</i><br/>Users, tickets and their history")]
   end

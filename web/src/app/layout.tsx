@@ -16,7 +16,7 @@ export function AppLayout() {
             <MobileNavigation />
 
             <Link
-              to="/tickets"
+              to="/"
               className="flex min-h-11 items-center gap-2.5 font-mono text-xs font-semibold tracking-[0.18em] text-foreground uppercase sm:min-h-0 focus-ring"
             >
               <span className="size-2.5 shrink-0 bg-brand" aria-hidden="true" />

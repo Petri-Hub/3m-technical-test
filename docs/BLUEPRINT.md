@@ -84,6 +84,7 @@ web/
     │   ├── router.tsx          # the route tree, composed from feature pages
     │   ├── providers.tsx       # QueryClient, theme, toaster
     │   ├── layout.tsx          # top bar, navigation, responsive shell
+    │   ├── layouts/            # RootLayout, RequireSessionLayout, GuestOnlyLayout, HomeByRole
     │   └── theme.css           # the design tokens
     ├── features/
     │   ├── auth/
@@ -91,11 +92,13 @@ web/
     │   │   ├── components/     # SignInForm, DemoSignIn
     │   │   └── hooks/          # useSession
     │   └── tickets/
-    │       ├── pages/          # TicketListPage, TicketDetailPage, NewTicketPage
-    │       ├── components/     # TicketTable, TicketFilters, StatusBadge, PriorityBadge,
-    │       │                   # HistoryTimeline, TransitionActions, TicketForm
+    │       ├── pages/          # EmployeeHomePage, TicketListPage, TicketDetailPage, NewTicketPage
+    │       ├── components/     # TicketComposer, RecentTicketList, RecentTicketCard, TicketTable,
+    │       │                   # TicketFilters, StatusBadge, PriorityBadge, HistoryTimeline,
+    │       │                   # TransitionActions, TicketForm
     │       ├── hooks/          # useTicketTransition, useLiveTicketUpdates
-    │       └── model/          # search.ts: the list's typed search params;
+    │       └── model/          # composer.ts: title derivation from free text;
+    │                           # search.ts: the list's typed search params;
     │                           # workflow.ts: the UI's copy of the transition table
     ├── shared/
     │   ├── ui/                 # shadcn components

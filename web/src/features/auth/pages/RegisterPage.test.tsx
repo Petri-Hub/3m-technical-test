@@ -51,14 +51,14 @@ describe("Registration page", () => {
     await user.click(screen.getByRole("button", { name: /Create account/ }))
 
     expect(
-      await screen.findByRole("heading", { name: "Tickets" }),
+      await screen.findByRole("heading", { name: "How can we help?" }),
     ).toBeInTheDocument()
     expect(submittedBody).toEqual({
       name: "Marina Costa",
       email: "marina@company.example",
       password: "a-strong-twelve-plus-passphrase",
     })
-    expect(router.state.location.pathname).toBe("/tickets")
+    expect(router.state.location.pathname).toBe("/")
     expect(
       screen.getByRole("button", { name: /Marina Costa/ }),
     ).toBeInTheDocument()
